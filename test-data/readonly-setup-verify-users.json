@@ -1,0 +1,44 @@
+{
+ "CLROAll01": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ },
+ "CLRONoEdit01": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": true,
+  "tooltip": "User not authorized for this task. CM_Edit_Items"
+ },
+ "CLRONoLock01": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ },
+ "CLRONoFdMaint01": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ },
+ "CLRONoWebFd01": {
+  "tiles": 58,
+  "fdTile": false,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ },
+ "CLRONoLtF101": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ },
+ "CLRONoLtFD01": {
+  "tiles": 59,
+  "fdTile": true,
+  "createNewItemDisabled": false,
+  "tooltip": ""
+ }
+}

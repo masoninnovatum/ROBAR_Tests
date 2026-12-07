@@ -1,0 +1,29 @@
+{
+ "groups": {
+  "CLROAllGrp": {
+   "processes": 386
+  },
+  "CLRONoLtF1Grp": {
+   "unauthorized": [
+    "LT_CLROLtF1"
+   ],
+   "authorized": 385
+  },
+  "CLRONoLtFDGrp": {
+   "unauthorized": [
+    "LT_CLROLtFD"
+   ],
+   "authorized": 385
+  }
+ },
+ "users": [
+  {
+   "id": "CLRONoLtF101",
+   "group": "CLRONoLtF1Grp"
+  },
+  {
+   "id": "CLRONoLtFD01",
+   "group": "CLRONoLtFDGrp"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "labelTypes": [
+  "CLROLtP1",
+  "CLROLtP2",
+  "CLROLtF1",
+  "CLROLtF2",
+  "CLROLtFD"
+ ],
+ "plain": [
+  "CLROLtP1",
+  "CLROLtP2"
+ ],
+ "withFd": [
+  "CLROLtF1",
+  "CLROLtF2",
+  "CLROLtFD"
+ ],
+ "state": {
+  "created": [
+   "CLROLtP1",
+   "CLROLtP2",
+   "CLROLtF1",
+   "CLROLtF2",
+   "CLROLtFD",
+   "FD:CLROLtF1",
+   "FD:CLROLtF2",
+   "FD:CLROLtFD"
+  ],
+  "f2Caption": "CL Caption F2"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "groups": {
+  "CLROAllGrp": {
+   "processes": 381,
+   "authorized": 381
+  },
+  "CLRONoEditGrp": {
+   "unauthorized": [
+    "CM_Edit_Items"
+   ],
+   "authorized": 380
+  },
+  "CLRONoLockGrp": {
+   "unauthorized": [
+    "CM_LockTemplateVersion"
+   ],
+   "authorized": 380
+  },
+  "CLRONoFdMaintGrp": {
+   "unauthorized": [
+    "FD_Maintain_FieldDefs"
+   ],
+   "authorized": 380
+  },
+  "CLRONoWebFdGrp": {
+   "unauthorized": [
+    "Web_Field_Definitions"
+   ],
+   "authorized": 380
+  }
+ },
+ "users": [
+  {
+   "id": "CLROAll01",
+   "group": "CLROAllGrp"
+  },
+  {
+   "id": "CLRONoEdit01",
+   "group": "CLRONoEditGrp"
+  },
+  {
+   "id": "CLRONoLock01",
+   "group": "CLRONoLockGrp"
+  },
+  {
+   "id": "CLRONoFdMaint01",
+   "group": "CLRONoFdMaintGrp"
+  },
+  {
+   "id": "CLRONoWebFd01",
+   "group": "CLRONoWebFdGrp"
+  }
+ ],
+ "facility": "Atlanta Plant",
+ "passwordNote": "seed password (sec.TEST_PASSWORD)"
+}
