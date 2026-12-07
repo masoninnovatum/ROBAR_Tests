@@ -56,7 +56,7 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
       await pb.f.locator(`#${P}deLot_txtLotU2`).fill(batch);
     }
     await pb.next();
-    await bartender.confirmSentinelLaunchPrompt(page, pb.pid).catch(() => {});
+    await bartender.confirmSentinelLaunchPrompt(page, pb.pid, 20).catch((e) => console.log('Sentinel prompt confirm failed: ' + String(e).slice(0, 200)));
     await page.waitForTimeout(6000);
     pb.f = await pb.frame();
     const copy = await pb.f.locator(`#${P}posPrintOptions_txtCopies`).inputValue();
@@ -73,7 +73,7 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
     await page.getByRole('button', { name: 'Multi Document Printing', exact: true }).click();
     await page.waitForTimeout(4000);
     const pid = await bartender.resolveBrowserPid(page);
-    await bartender.confirmSentinelLaunchPrompt(page, pid).catch(() => {});
+    await bartender.confirmSentinelLaunchPrompt(page, pid, 20).catch((e) => console.log('Sentinel prompt confirm failed: ' + String(e).slice(0, 200)));
     const frame = (): Frame => page.frames().filter((x) => x.url().includes('MultiDocPrinting/MultiDocumentPrinting')).pop()!;
     let f = frame();
     for (let i = 0; i < 20 && !(f && (await f.locator('input[name="FlexLot_OrderNum"]').count())); i++) {
