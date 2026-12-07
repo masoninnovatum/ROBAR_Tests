@@ -33,8 +33,10 @@ export async function reopenDynamicUi(page: Page, tile: string): Promise<Frame> 
 
 /** Sets filter row 0 (adding it only if no row exists), Retrieves, and returns the grid rows' normalised texts. */
 export async function retrieve(page: Page, f: Frame, column: string, operator: string, value: string, { expectRows = true }: { expectRows?: boolean } = {}): Promise<string[]> {
-  if ((await f.locator('select[name="dvFilters[0].Column"]').count()) === 0) {
+  // The Add Filter click can be lost when it lands while the page is still settling (seen 2026-12-07): retry until the row exists.
+  for (let attempt = 0; attempt < 3 && (await f.locator('select[name="dvFilters[0].Column"]').count()) === 0; attempt++) {
     await f.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
+    await f.locator('select[name="dvFilters[0].Column"]').waitFor({ state: 'attached', timeout: 4000 }).catch(() => {});
     await delay(500);
   }
   await f.locator('select[name="dvFilters[0].Column"]').selectOption(column, { timeout: 5000 });
