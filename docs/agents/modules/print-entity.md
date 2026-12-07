@@ -16,3 +16,12 @@
 - **Helper note:** `loginAs` now waits up to 45 s (then reloads once) for the login form: a fresh context intermittently failed to show it after heavy runs.
 
 
+
+
+## Print Entity Management (the entity maintenance page) - Playwright-confirmed 2026-12-07 (TST703, headless; `Print-Entity/Print_Entity_Management.spec.ts` + `Print_Entity_Management_Security.spec.ts`, 3/3 each)
+
+- **Page:** `InnoPages/PrintEntity/Management` (tile "Print Entity Management"; the tile text also matches "User Print Entity Management": match it exactly). jqGrid with columns Print Entity / Print Entity Description / Active, criteria filter (columns Print Entity, Description, Active; operators Contains, Does Not Match, Does Not Contain, In, Not In, Greater Than, Less Than, Exactly Matches, Is Blank, Is Not Blank; Active only offers Exactly Matches with a Yes/No drop-down whose values are True/False). The Value editor holds BOTH a text box and a hidden `<select>` for every column: fill the visible one (Exactly Matches on Print Entity turns it into a list of existing names, so use Contains for a name that may not exist yet).
+- **State:** the page saves its last filter set and re-applies it AND loads the grid on open (no Retrieve needed; deviation from F.1.8). Reset clears the filter rows but reloads the whole grid (deviation from F.1.13). A spec must Reset and reopen to start from a known state.
+- **Dialog:** Add (+) / Edit (pencil, disabled until a row is selected; a double click on a row also edits) open the jqGrid dialog: `#printentity` (disabled on edit), `#description`, `#active` (unchecked by default), buttons Submit (`#sData`) / Cancel (`#cData`). Blank name -> "Print Entity: Field is required"; duplicate (case-insensitive) -> "Print Entity already exists." and the button stays usable; Cancel saves nothing. Each add / edit writes an X_PrintEntity row (ChangeType A for add, ChangeReason "Print Entity Management", ChangeUser = the user). Entities cannot be deleted from the page (no delete icon).
+- **Security:** `PE_View_PrintEntityMgmt` = tile + page; without `PE_Maintain_PrintEntity` the Add icon and the Edit icon are disabled and a double click on a row shows "User not authorized to edit. 'PE_Maintain_PrintEntity'" (OK + Continue dialog).
+- **Test data:** one inactive entity `CLPEMgmt` ("Playwright test print entity"), reused by the spec; inactive entities do not appear on the print screens. TST703 seed entities: ROBAR, England, MLAUser1, Vendors (active), Mars, 1240 Germany (inactive).
