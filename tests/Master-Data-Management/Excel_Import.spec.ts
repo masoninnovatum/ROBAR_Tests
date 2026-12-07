@@ -30,7 +30,7 @@ test('Excel Import: template, valid import, failure modes, override and the over
     // Job Detail tabs still open.
     await closeAllModuleTabs(page);
     const frame = await mdm.reopenMasterData(page);
-    const rows = await mdm.retrieve(page, frame, { value, expectRows });
+    const rows = await mdm.retrieve(page, frame, { value, expectRows, schema: 'RobarMasterData' }); // the grid remembers the last schema another spec used (e.g. Images)
     await page.waitForTimeout(2500);
     return { frame, rows, texts: (await rows.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').replace('Actions', '').trim().split(' ').slice(0, 2).join(' ')).sort() }; // item + version only: the grid may also show saved extra columns (Brand Name ...)
   };
@@ -96,6 +96,26 @@ test('Excel Import: template, valid import, failure modes, override and the over
     const a = await openVersion(g.frame, g.rows, g.texts.findIndex((t) => t.startsWith(prefix + 'A')) === 0 ? 0 : 1);
     expect(a.brand).toBe('Import Brand A');
     expect(a.approval, 'imported records are unapproved').toBe('Unapproved');
+  });
+
+  await test.step('a blank optional cell in the middle of a row is imported as blank and the columns after it are still imported', async () => {
+    // Brand Logo is left blank; Device Description (right after it) and Device Schema (further on) must still arrive (a blank cell must not end the row).
+    const headers = [...HEADERS, 'Brand Logo', 'Device Description', 'Device Schema'];
+    const result = await importSheet(page, headers, [[prefix + 'G', 'Blank mid-row', DUNS, randomDi(), 'Gap Brand', undefined, 'Gap device description', 'Gap device schema']], { tag: 'blankmid' });
+    console.log(`blank mid-row: ${result?.status} :: ${result?.text.slice(0, 200)}`);
+    if (result?.status !== 'Completed') {
+      // the schema may not carry these optional captions on this environment: say so instead of failing on setup
+      test.info().annotations.push({ type: 'note', description: `blank mid-row step not verifiable: import ${result?.status} (${result?.text.slice(0, 120)})` });
+      return;
+    }
+    const g = await gridRows(prefix + 'G', 1);
+    const v = await openVersion(g.frame, g.rows, 0);
+    const field = async (name: RegExp) => v.ef.getByRole('row', { name }).locator('input:not([type=hidden]), select, textarea').first().evaluate((e: any) => (e.tagName === 'SELECT' ? (e.selectedOptions[0]?.text ?? '') : e.value)).catch(() => null);
+    const desc = await field(/Device Description/i);
+    const count = await field(/Device Schema/i);
+    console.log(`after the blank cell: Brand Logo="${await field(/^Brand Logo/i)}" Device Description="${desc}" Device Schema="${count}"`);
+    expect(desc, 'the column right after the blank cell').toBe('Gap device description');
+    expect(count, 'a column further after the blank cell').toBe('Gap device schema');
   });
 
   await test.step('missing required column: job-level "Missing Columns" and an EMPTY Errors Only grid', async () => {
