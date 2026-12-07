@@ -41,13 +41,16 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
   };
   const dialogText = async () => (await f.locator('.ui-dialog:visible').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
   const deletePreset = async (preset: string) => {
-    if (!(await presets()).includes(preset)) return;
-    await choose(preset);
-    await f.locator('#btDeletePreset').click({ timeout: 5000 });
-    await page.waitForTimeout(1000);
-    console.log(`delete confirm: ${await dialogText()}`);
-    await f.locator('.ui-dialog:visible .ui-dialog-buttonpane button').filter({ hasText: /^(Yes|OK|Delete)$/ }).first().click({ timeout: 5000 });
-    await page.waitForTimeout(2200);
+    // a click can be lost on this server: repeat until the preset is gone
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!(await presets()).includes(preset)) return;
+      await choose(preset);
+      await f.locator('#btDeletePreset').click({ timeout: 5000 });
+      await page.waitForTimeout(1000);
+      console.log(`delete confirm: ${await dialogText()}`);
+      await f.locator('.ui-dialog:visible .ui-dialog-buttonpane button').filter({ hasText: /^(Yes|OK|Delete)$/ }).first().click({ timeout: 5000 });
+      await page.waitForTimeout(2200);
+    }
   };
 
   // leftovers from an interrupted earlier run
@@ -55,6 +58,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
 
   try {
     await test.step('page: preset list and the Create New Preset dialog validation', async () => {
+      await expect.poll(async () => (await presets()).length, { message: 'the preset list loads', timeout: 20_000 }).toBeGreaterThan(1);
       const list = await presets();
       expect(list[0]).toBe('(Select a Preset)');
       expect(list).toEqual(expect.arrayContaining(['ROBAR Only', 'MBPreset1']));
@@ -155,6 +159,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await f.locator('#btDeleteStep').click();
       await page.waitForTimeout(2200);
       expect(await f.locator('.ui-dialog:visible').count(), 'no confirmation dialog for Delete Step in Preset Management').toBe(0);
+      await expect.poll(async () => (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' '), { message: 'the remaining step is shown again after the delete', timeout: 15_000 }).toContain('Claude01');
       const left = (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' ');
       expect(left).toContain('Claude01');
       expect(left).not.toContain('MBUser1');
@@ -179,6 +184,38 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await expect(f.locator('#ddlSelectPreset').evaluate((s) => (s as HTMLSelectElement).selectedOptions[0].text)).resolves.toBe(saveAs);
       expect(await f.locator('#steps-container').innerText(), 'the steps were cloned').toContain('Claude01');
       await expect(f.locator('#txtPresetDescription')).toHaveValue('Playwright Save As');
+    });
+
+    await test.step('a preset saved with an empty description and deactivated right away can be selected again without a script error', async () => {
+      const submitChanges = f.locator('button.button-class-long');
+      const emptyDesc = `${name}ED`;
+      const pageErrors: string[] = [];
+      page.on('pageerror', (e) => pageErrors.push(e.message));
+      await choose(name);
+      await f.getByRole('button', { name: 'Save As' }).click({ timeout: 5000 });
+      await page.waitForTimeout(1200);
+      await f.locator('#txtSaveAsName').fill(emptyDesc);
+      await expect(f.locator('#txtSaveAsDescription'), 'the Save As description starts empty').toHaveValue('');
+      await f.locator('.ui-dialog:visible .ui-dialog-buttonpane button').filter({ hasText: 'Submit' }).click();
+      await page.waitForTimeout(3000);
+      f = await findFrame(page, 'PresetManagement');
+      await f.locator('#ddlSelectPreset').waitFor({ timeout: 15_000 });
+      expect(await presets()).toContain(emptyDesc);
+      await f.locator('#chkActive').uncheck();
+      await expect(submitChanges).toBeEnabled({ timeout: 5000 });
+      await submitChanges.click({ timeout: 5000 });
+      await page.waitForTimeout(3000);
+      if ((await f.locator('.ui-dialog:visible').count()) > 0) await f.locator('.ui-dialog:visible .ui-dialog-buttonpane button').first().click({ timeout: 5000 });
+      f = await findFrame(page, 'PresetManagement');
+      const before = pageErrors.length;
+      await choose(name);
+      await choose(emptyDesc);
+      await expect(f.locator('#ddlSelectPreset').evaluate((s) => (s as HTMLSelectElement).selectedOptions[0].text)).resolves.toBe(emptyDesc);
+      await expect(f.locator('#chkActive'), 'the deactivated preset shows Active off').not.toBeChecked();
+      await expect(f.locator('#txtPresetDescription')).toHaveValue('');
+      expect(await f.locator('#steps-container').innerText(), 'its steps are shown').toContain('Claude01');
+      expect(pageErrors.slice(before), 'script errors while selecting the deactivated preset').toEqual([]);
+      await deletePreset(emptyDesc);
     });
 
     await test.step('description edit and the Active checkbox persist; an inactive preset stays in the list', async () => {

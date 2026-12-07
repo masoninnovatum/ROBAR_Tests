@@ -281,6 +281,48 @@ test('New web menu - login, landing page, Modules, tabs, favorites, Settings, Lo
         await ctx.close();
       }
     });
+
+    await test.step('With the longest language name selected and ten module tabs open, no tab covers the user name, Language, Log off or Help', async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1400, height: 800 } });
+      const p4 = await ctx.newPage();
+      const mods = ['Password Change', 'Schemas', 'Codes Management', 'Link Management', 'Lot Management', 'Dictionary Management', 'Security Management', 'Print History Inquiry', 'Label Control', 'Label Type Management'];
+      const measure = () => p4.evaluate(() => {
+        const rect = (e: Element | null) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+        const hit = (a: { l: number; r: number; t: number; b: number }, o: { l: number; r: number; t: number; b: number } | null) => !!o && a.r > o.l && a.l < o.r && a.b > o.t && a.t < o.b;
+        const tabs = Array.from(document.querySelectorAll('#moduleList > li')).filter((li) => (li as HTMLElement).offsetWidth > 0).map((li) => ({ text: (li.textContent || '').trim().slice(0, 20), ...rect(li)! }));
+        const targets = [rect(document.querySelector('.navbar-right')), rect(document.querySelector('.loggedOnUserIDLabel')), rect(document.querySelector('#moduleDialogToggle'))];
+        const overlapping = tabs.filter((t) => targets.some((o) => hit(t, o))).map((t) => t.text);
+        const visible = (sel: string) => { const e = document.querySelector(sel) as HTMLElement | null; if (!e || !e.offsetWidth) return false; const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth; };
+        return { tabs: tabs.length, overlapping, user: visible('.loggedOnUserIDLabel'), lang: visible('#langSelect'), logoff: visible('#logoffBtnA'), help: visible('#helpBtnA') };
+      });
+      try {
+        await p4.goto(NEW_URL);
+        await p4.locator('#langSelect').waitFor({ timeout: 60_000 });
+        const options = await p4.locator('#langSelect option').evaluateAll((os) => (os as HTMLOptionElement[]).map((o) => ({ value: o.value, text: o.text })));
+        const longest = [...options].sort((a, b) => b.text.length - a.text.length)[0];
+        await p4.selectOption('#langSelect', longest.value);
+        await p4.waitForLoadState('networkidle');
+        await p4.waitForTimeout(1500);
+        await p4.fill('#userIDInput', USERNAME);
+        await p4.fill('#passwordInput', PASSWORD);
+        await p4.click('input[type=submit]');
+        await p4.waitForSelector('#moduleDialogToggle', { timeout: 60_000 });
+        await p4.waitForTimeout(2000);
+        for (const m of mods) {
+          await p4.mouse.move(700, 500); // keeps the inactivity timer alive
+          await openModuleNew(p4, m);
+          await p4.waitForTimeout(1500);
+          const r = await measure();
+          expect(r.overlapping, `tabs covering the header group after opening ${m} (language "${longest.text}")`).toEqual([]);
+        }
+        const last = await measure();
+        expect(last.tabs, 'dashboard tab plus ten modules').toBeGreaterThanOrEqual(11);
+        expect([last.user, last.lang, last.logoff, last.help], 'user name, Language, Log off and Help stay visible').toEqual([true, true, true, true]);
+        await p4.click('#logoffBtnA');
+      } finally {
+        await ctx.close();
+      }
+    });
   } finally {
     if (favoritesTouched) {
       // leave the seed user without favorites

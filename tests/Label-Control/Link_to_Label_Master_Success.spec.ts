@@ -18,7 +18,8 @@
 import { test, expect } from '@playwright/test';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame, Page } from '@playwright/test';
-import { openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
+import { openMenuItem, findFrame, loginAs, USERNAME, PASSWORD } from '../support/robar';
+import * as sec from '../support/security';
 import * as cm from '../support/campaign-manager';
 
 const LC_TAB_CLOSE = 'li.ui-tabs-tab:has-text("Label Control") .ui-icon-close';
@@ -83,7 +84,7 @@ async function fillSignature(jobFrame: Frame, reasonLabel: string | { index: num
   await jobFrame.fill('#sigComments', 'Playwright Link to Label Master (success) test', { timeout: 5000 });
 }
 
-test('Link to Label Master: exact match, latest fallback, already-linked and update-existing branches', async ({ page }) => {
+test('Link to Label Master: exact match, latest fallback, already-linked and update-existing branches', async ({ page, browser }) => {
   test.setTimeout(900_000);
   // No login() here: cm.openCampaignManager logs in itself (a second login stalls on the missing form).
 
@@ -239,5 +240,45 @@ test('Link to Label Master: exact match, latest fallback, already-linked and upd
     const { job, row } = await runLinkJob(lcnV0(), { updateExisting: true }, 'D v0 update existing');
     expect(row[4]).toBe('Updated');
     expect(job.status).toBe('Completed');
+  });
+
+  await test.step('E. View Label Master offers the View Master link for the linked item to a user without ViewUnapprovedLabelMasters', async () => {
+    // A user holding ViewUnapprovedLabelMasters always gets the link, which would hide a missing-link fault: the restricted group gets only Login_WebMenu + LM_View_LabelMaster for this step.
+    const GROUP = 'MBPWLoginGrp';
+    const USER = 'MBPWLogin01';
+    sec.assertMb(GROUP);
+    let sf = await sec.openSecurity(page);
+    await sec.setView(sf, 'GROUP');
+    await sec.selectRow(page, sf, sec.groupRow(sf, GROUP));
+    const cur = await sec.readProcesses(sf);
+    const original = Object.keys(cur).filter((k) => cur[k]).sort();
+    const ctx = await browser.newContext();
+    try {
+      await sec.setGroupProcesses(page, GROUP, ['Login_WebMenu', 'LM_View_LabelMaster']);
+      const p2 = await ctx.newPage();
+      await loginAs(p2, USER, PASSWORD);
+      await p2.waitForTimeout(2000);
+      await openMenuItem(p2, 'View Label Master');
+      const vf = await findFrame(p2, 'itemlabelmasterview');
+      await vf.waitForSelector('#btnRetrieveItems');
+      await p2.waitForTimeout(2500);
+      await vf.locator("select[name$='Column']").first().selectOption({ label: 'ItemNumber' });
+      await vf.locator("select[name$='Operator']").first().selectOption({ label: 'Exactly Matches' });
+      await vf.locator("input[name$='Value']").first().fill(itemNumber);
+      await vf.locator('#queryModeDd').selectOption({ label: 'With Masters' });
+      await vf.locator('#btnRetrieveItems').click();
+      await p2.waitForTimeout(5000);
+      const rows = vf.locator('#gridResults tr.jqgrow');
+      await expect(rows, 'the item with a Label Master is listed').not.toHaveCount(0);
+      const text = await vf.locator('#gridResults').innerText();
+      expect(text, 'a linked master must not be reported as unlinked').not.toContain('Master must be linked');
+      const link = vf.locator('#gridResults tr.jqgrow a[id^="detail-"]');
+      await expect(link, 'one View Master link per listed master').toHaveCount(await rows.count());
+      await link.first().click();
+      await expect(vf.locator('#imageDiv')).toBeVisible({ timeout: 20_000 });
+    } finally {
+      await ctx.close();
+      await sec.setGroupProcesses(page, GROUP, original);
+    }
   });
 });
