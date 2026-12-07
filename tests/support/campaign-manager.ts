@@ -293,8 +293,10 @@ export async function submitSignatureDialog(
  * just needs to confirm the item's resulting state.
  */
 export async function goToItem(page: Page, itemNumber: string, labelType = LABEL_TYPE): Promise<void> {
+  // same server as the Web Menu in use (ROBAR_BASE_URL, e.g. VAL703); TST703 when unset
+  const origin = new URL(process.env.ROBAR_BASE_URL ?? 'http://vmsrvtst703/innovatum/WebMenu/').origin;
   await page.goto(
-    `http://vmsrvtst703/InnoPages/items/Edit?itemNumber=${encodeURIComponent(itemNumber)}&labelType=${encodeURIComponent(labelType)}&versionNumber=0`
+    `${origin}/InnoPages/items/Edit?itemNumber=${encodeURIComponent(itemNumber)}&labelType=${encodeURIComponent(labelType)}&versionNumber=0`
   );
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForTimeout(500);

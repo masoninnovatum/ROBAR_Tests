@@ -10,21 +10,30 @@ import * as bartender from '../../support/bartender';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const flaui = require('../../../scripts/flaui_bridge.js');
 
-test.use({ headless: false, actionTimeout: 20_000 });
+test.use({ headless: false, actionTimeout: 20_000, viewport: { width: 1400, height: 800 } });
 
-const SHOTS = String.raw`C:\Users\Mason\AppData\Local\Temp\claude\C--DB-Copies-703-20198\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6617_exec`;
-const shot = (n: number): void => {
-  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.resolve('scripts/screenshot-desktop.ps1'), '-Path', path.join(SHOTS, `step_${String(n).padStart(2, '0')}.png`)]);
-};
+const SHOTS = process.env.UAT_OUT || String.raw`C:\Users\Mason\AppData\Local\Temp\claude\C--DB-Copies-703-20198\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6617_exec`;
+let pg: import('@playwright/test').Page;
+/** OS-level screenshot of the BROWSER WINDOW only (address bar visible, no other windows): whole desktop capture, then crop to the window rectangle. */
+async function shot(n: number): Promise<string> {
+  const p = path.join(SHOTS, `step_${String(n).padStart(2, '0')}.png`);
+  await pg.bringToFront();
+  await pg.waitForTimeout(900);
+  const w = await pg.evaluate(() => ({ x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight }));
+  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.resolve('scripts/screenshot-desktop.ps1'), '-Path', p]);
+  execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.resolve('scripts/crop-image.ps1'), '-Path', p, '-X', String(w.x), '-Y', String(w.y), '-W', String(w.w - 12), '-H', String(w.h - 16)]);
+  return p;
+}
 
 const FIRST = 'input[id$="customControl_txtItemNumber"]';
 
 test('UAT 6617 execution', async ({ page }) => {
+  pg = page;
   test.setTimeout(300_000);
   fs.mkdirSync(SHOTS, { recursive: true });
   await login(page);
   await page.waitForTimeout(2000);
-  shot(1); // Main Menu with the Flex Printing tile
+  await shot(1); // Main Menu with the Flex Printing tile
 
   let pid = 0;
   const openFlex = async () => {
@@ -48,7 +57,7 @@ test('UAT 6617 execution', async ({ page }) => {
   let f = await openFlex();
   const s1 = await state(f);
   console.log('OPEN ' + JSON.stringify(s1));
-  shot(2);
+  await shot(2);
 
   // Step 3: type like a scanner, without clicking. CDP keystrokes do not reach the iframe, so real OS key presses are sent (VirtualKeyShort names) to the foreground browser window.
   await page.bringToFront();
@@ -57,7 +66,7 @@ test('UAT 6617 execution', async ({ page }) => {
   await page.waitForTimeout(600);
   const s2 = await state(f);
   console.log('TYPED ' + JSON.stringify(s2));
-  shot(3);
+  await shot(3);
 
   // Step 4: Reset, then reopen the screen from the Main Menu: cursor again in the first field
   await f.getByRole('button', { name: 'Reset' }).click().catch(() => f.locator('input[value="Reset"]').click());
@@ -65,7 +74,7 @@ test('UAT 6617 execution', async ({ page }) => {
   f = await openFlex();
   const s3 = await state(f);
   console.log('REOPEN ' + JSON.stringify(s3));
-  shot(4);
+  await shot(4);
 
   fs.writeFileSync(path.join(SHOTS, 'result.json'), JSON.stringify({ open: s1, typed: s2, reopen: s3 }, null, 2));
   expect.soft(s1.activeIndex, 'cursor already in the first input field when the screen opens').toBe(0);

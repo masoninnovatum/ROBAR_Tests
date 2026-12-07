@@ -36,7 +36,7 @@ export const NO_API_GROUP = 'MBPWLoginGrp';
 
 export const API_USER = 'CLAPI01'; // authorized API caller
 export const NO_API_USER = 'CLAPINoApi01'; // valid credentials, no API_* process
-export const FACILITY = 'Atlanta Test';
+export const FACILITY = process.env.ROBAR_FACILITY ?? 'Atlanta Test'; // VAL703 has no "Atlanta Test": use ROBAR_FACILITY="Atlanta Plant" there
 
 export const API_FIXTURE_USERS: Array<{ id: string; group: string; fullName: string }> = [
   { id: API_USER, group: API_GROUP, fullName: 'Playwright API fixture (authorized API user)' },

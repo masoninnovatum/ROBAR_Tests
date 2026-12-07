@@ -35,6 +35,9 @@ test('UAT 6631 execution', async ({ page }) => {
   const frame = await mdm.openMasterData(page);
   await mdm.selectSchema(frame, 'RobarMasterData');
   await page.waitForTimeout(2500);
+  if ((await frame.locator("select[name$='Operator']").count()) === 0) { await frame.locator('.criteriaFilter-AddButton').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(1500); } // a fresh user has no saved filter row yet
+  // the operator list depends on the column; on VAL703 the first column (Active) only offers Exactly Matches, so pick a text column
+  if (process.env.UAT_MDM_COLUMN) { await frame.locator("select[name$='Column']").first().selectOption({ label: process.env.UAT_MDM_COLUMN }).catch(() => {}); await page.waitForTimeout(800); }
   const opSel = frame.locator("select[name$='Operator']").first();
   const hasFilterRow = (await opSel.count()) > 0;
   await shot(1);
@@ -94,6 +97,13 @@ test('UAT 6631 execution', async ({ page }) => {
     const dialogGone = (await frame.locator('#ddlSpreadsheetSelect:visible').count()) === 0;
     const gridText = (await frame.locator('#gridView').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const listedNow = /CL_ExternalFilter_DIT6631/i.test(gridText);
+    // evidence only: the grid also lists other users' workbooks, so use the grid's own Search box to show just the uploaded workbook
+    if (process.env.UAT_MDM_COLUMN) {
+      const searchBtn = frame.getByRole('button', { name: 'Search', exact: true });
+      await searchBtn.locator('xpath=preceding::input[@type="text"][1]').fill('CL_ExternalFilter_DIT6631').catch(() => {});
+      await searchBtn.click({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(2500);
+    }
     await shot(7);
     rec(7, dialogGone && listedNow, `Filter Selections closed=${dialogGone}; workbook listed in External Filters grid=${listedNow}`);
   } else { await shot(7); rec(7, false, 'not reachable'); }
