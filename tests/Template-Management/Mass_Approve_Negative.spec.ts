@@ -18,13 +18,17 @@ test('Approve Templates: nothing selected, wrong password, incomplete form and a
   await page.waitForTimeout(3000);
 
   const search = async (name: string) => {
-    await f.click('#btnReset', { timeout: 5000 });
-    await page.waitForTimeout(1500);
-    f = await findFrame(page, 'TemplateManagement');
-    if (await f.locator('#chkFilterByDataSource').isChecked()) {
-      await f.locator('#chkFilterByDataSource').uncheck();
+    // Reset reloads the page: the filter row can vanish after the Add Filter click (race with the reload, seen 2026-12-07), so retry the reset + add until the row exists.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await f.click('#btnReset', { timeout: 5000 });
+      await page.waitForTimeout(attempt === 0 ? 3000 : 5000);
+      f = await findFrame(page, 'TemplateManagement');
+      if (await f.locator('#chkFilterByDataSource').isChecked()) {
+        await f.locator('#chkFilterByDataSource').uncheck();
+      }
+      await f.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
+      if (await f.locator('select[name="dvFilters[0].Column"]').waitFor({ timeout: 4000 }).then(() => true, () => false)) break;
     }
-    await f.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
     await f.locator('select[name="dvFilters[0].Column"]').selectOption('LabelName', { timeout: 5000 });
     await f.locator('select[name="dvFilters[0].Operator"]').selectOption('Contains', { timeout: 5000 });
     await f.locator('input[name="dvFilters[0].Value"]').fill(name, { timeout: 5000 });

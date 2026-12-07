@@ -43,7 +43,7 @@ test('Campaign Manager vs ValMaster: saved filters on load, default limit, Advan
 
   await test.step('117.0.2: the previous filters are loaded and results retrieved when the page loads', async () => {
     if ((await g.locator('.criteriaFilter-Filter').count()) === 0) await g.click('.criteriaFilter-AddButton');
-    await g.selectOption('select[name="Filters[0].Column"]', 'itemsItemNumber');
+    await g.selectOption('select[name="Filters[0].Column"]', 'ItemNumber');
     await g.selectOption('select[name="Filters[0].Operator"]', 'Contains');
     await g.fill('input[name="Filters[0].Value"]', 'MBBQ');
     await Promise.all([page.waitForResponse((r) => r.url().includes('/CampaignManager/GetData') && r.request().method() === 'POST', { timeout: 20_000 }), g.click('#btnRetrieveItems')]);
@@ -84,7 +84,7 @@ test('Campaign Manager vs ValMaster: saved filters on load, default limit, Advan
   await test.step('102.1: the header checkbox selects / deselects all rows, rows can be ticked individually', async () => {
     if ((await g.locator('#gridResults tr.jqgrow').count()) === 0) {
       // the sort clicks reload the grid; make sure rows are present before ticking
-      await g.selectOption('select[name="Filters[0].Column"]', 'itemsItemNumber');
+      await g.selectOption('select[name="Filters[0].Column"]', 'ItemNumber');
       await g.selectOption('select[name="Filters[0].Operator"]', 'Contains');
       await g.fill('input[name="Filters[0].Value"]', 'MBBQ');
       await g.click('#btnRetrieveItems');
@@ -111,7 +111,7 @@ test('Campaign Manager vs ValMaster: saved filters on load, default limit, Advan
   });
 
   await test.step('105.3: "No records to view" when nothing matches', async () => {
-    await g.selectOption('select[name="Filters[0].Column"]', 'itemsItemNumber');
+    await g.selectOption('select[name="Filters[0].Column"]', 'ItemNumber');
     await g.selectOption('select[name="Filters[0].Operator"]', 'ExactlyMatches').catch(() => {});
     const valueBox = g.locator('input[name="Filters[0].Value"]');
     if (await valueBox.count()) await valueBox.fill('zz_no_such_item_999');
@@ -141,7 +141,7 @@ test('Campaign Manager vs ValMaster: saved filters on load, default limit, Advan
 
   await test.step('106.4: a second filter offers AND / OR', async () => {
     // row 0 must be a complete filter first (the previous step left it on a drop-down column with no value)
-    await g.selectOption('select[name="Filters[0].Column"]', 'itemsItemNumber');
+    await g.selectOption('select[name="Filters[0].Column"]', 'ItemNumber');
     await g.selectOption('select[name="Filters[0].Operator"]', 'Contains');
     await g.fill('input[name="Filters[0].Value"]', 'MBBQ');
     await g.locator('.criteriaFilter-AddButton span:not(.ui-icon)').first().click() /* the span is the real click target (a click on the wrapper adds nothing) */;
