@@ -10,6 +10,7 @@
 // Note: the roles are read at LOGIN, so every state needs a fresh login.
 
 import { test, expect } from '@playwright/test';
+import { MBGDMD, MBSide, STD_LABEL_TYPE } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
@@ -29,7 +30,7 @@ test('Template Management: tile, label-type visibility and per-process action ga
   await sec.setView(f, 'GROUP');
   await sec.selectRow(page, f, sec.groupRow(f, GROUP));
   const names = Object.keys(await sec.readProcesses(f));
-  const LT = 'LT_Carton Label'; // the label type of every template this suite creates
+  const LT = `LT_${STD_LABEL_TYPE}`;// the label type of every template this suite creates
   expect(names).toEqual(expect.arrayContaining([LT, 'Web_Template_Management', 'Login_WebMenu', 'TM_Approve_Templates']));
 
   /** Makes the group hold exactly `procs`. */
@@ -111,14 +112,14 @@ test('Template Management: tile, label-type visibility and per-process action ga
 
   await test.step('without Web_Template_Management the tile is not shown', async () => {
     await setSet(BASE);
-    const o = await observe('MBGDMD');
+    const o = await observe(MBGDMD);
     console.log(`no Web_Template_Management: tiles ${JSON.stringify(o.tiles)}`);
     expect(o.tiles).not.toContain('Template Management');
   });
 
   await test.step('label type security: without LT_Carton Label the Carton Label templates are not searchable', async () => {
     await setSet([...BASE, 'Web_Template_Management']);
-    const o = await observe('MBGDMD');
+    const o = await observe(MBGDMD);
     expect(o.tiles).toContain('Template Management');
     expect(o.rows, 'no label types => no templates').toBe(0);
     expect(o.warning).toBe('Some search results are not included due to label type security.');
@@ -126,7 +127,7 @@ test('Template Management: tile, label-type visibility and per-process action ga
 
   await test.step('with the tile + LT_Carton Label but no TM_* process every action is flagged "User not authorized ... TM_x"', async () => {
     await setSet([...BASE, 'Web_Template_Management', LT]);
-    const o = await observe('MBGDMD'); // unapproved templates, so approval does not interfere
+    const o = await observe(MBGDMD); // unapproved templates, so approval does not interfere
     expect(o.rows).toBeGreaterThan(0);
     console.log(`row titles: ${JSON.stringify(o.rowTitles)}`);
     console.log(`bulk titles: ${JSON.stringify(o.bulkTitles)}`);
@@ -160,7 +161,7 @@ test('Template Management: tile, label-type visibility and per-process action ga
   for (const m of MAPPING) {
     await test.step(`${m.process} alone enables exactly: ${[...m.row, ...m.bulk.map((b) => 'bulk ' + b)].join(', ')}`, async () => {
       await setSet([...BASE, 'Web_Template_Management', LT, m.process]);
-      const o = await observe('MBGDMD');
+      const o = await observe(MBGDMD);
       const enabled = (t: Titles) => Object.keys(t).filter((k) => t[k] === '').sort();
       const alwaysOpen = ['View Label Characteristics', 'View/Edit Template'];
       expect(enabled(o.rowTitles), `row actions enabled with only ${m.process}`).toEqual([...alwaysOpen, ...m.row].sort());
@@ -170,13 +171,13 @@ test('Template Management: tile, label-type visibility and per-process action ga
 
   await test.step('with every TM_* process the menus are open, but approved templates still block Replace Template / Edit Attributes', async () => {
     await setSet([...BASE, 'Web_Template_Management', LT, ...names.filter((n) => /^TM_/.test(n))]);
-    const approved = await observe('MBSide'); // approved templates
+    const approved = await observe(MBSide); // approved templates
     expect(approved.rows).toBeGreaterThan(0);
     expect(approved.rowTitles['Replace Template']).toBe('Template is approved.');
     expect(approved.rowTitles['Edit Attributes']).toBe('Template is approved.');
     for (const open of ['View/Edit Template', 'View/Edit Comments', 'View Label Characteristics', 'Download', 'Save As New']) expect(approved.rowTitles[open], open).toBe('');
     for (const b of Object.keys(approved.bulkTitles)) expect(approved.bulkTitles[b], `bulk ${b}`).toBe('');
-    const unapproved = await observe('MBGDMD');
+    const unapproved = await observe(MBGDMD);
     for (const r of Object.keys(unapproved.rowTitles)) expect(unapproved.rowTitles[r], `unapproved template, row ${r}`).toBe('');
   });
 

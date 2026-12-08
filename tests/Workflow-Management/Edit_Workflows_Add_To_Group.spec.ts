@@ -6,6 +6,7 @@
 // The Steps tab of the Detail dialog (User / Group / Department / Action) proves each result. Everything is closed and the preset deleted at the end.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_USER3, MB_USER4, MB_USER5 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
@@ -17,7 +18,7 @@ test('Edit Workflows: Add User > Add to Group (inside a group vs insert a new gr
   test.setTimeout(1_200_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame = await wf.openWorkflowManagement(page);
 

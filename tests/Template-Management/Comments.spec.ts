@@ -20,6 +20,7 @@
 // delete it.
 
 import { test, expect } from '@playwright/test';
+import { CLCommentsTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -38,7 +39,7 @@ test('view/edit comments supports adding, canceling an edit, editing, and deleti
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLCommentsTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLCommentsTest + Math.floor(Math.random() * 100000);
 
   await test.step('create a throwaway template to comment on', async () => {
     await frame.click('#drpMainActions');
@@ -48,7 +49,7 @@ test('view/edit comments supports adding, canceling an edit, editing, and deleti
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Comments)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Comments don't depend on the template's actual content, so a blank starter is fine.
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
@@ -111,7 +112,7 @@ test('view/edit comments supports adding, canceling an edit, editing, and deleti
 
   await test.step('dialog shows the expected header and empty state', async () => {
     await expect(commentsPage.locator('.control-panel')).toContainText(`Template Name: ${templateName}`);
-    await expect(commentsPage.locator('.control-panel')).toContainText('Label Type: Carton Label');
+    await expect(commentsPage.locator('.control-panel')).toContainText(`Label Type: ${STD_LABEL_TYPE}`);
     await expect(commentsPage.locator('.control-panel')).toContainText('Version: 0');
     await expect(commentsPage.getByText('No comments to display')).toBeVisible();
     await expect(newCommentSubmit).toBeDisabled();

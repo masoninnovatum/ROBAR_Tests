@@ -4,6 +4,7 @@
 // Sequence on ONE new order/lot: print 3 (total 3), print 2 (total 5 = allowed), print 1 (total 6 > 5 -> must be a reprint). 6 copies in all. The lot stays unless deleted in Lot Management (possible, verified 2026-10-09).
 
 import { test, expect } from '@playwright/test';
+import { CLBQR, STD_LABEL_TYPE } from '../support/fixtures';
 import * as fs from 'fs';
 import { login, PASSWORD } from '../support/robar';
 import * as printing from '../support/printing';
@@ -27,8 +28,8 @@ test('Batch Quantity reprint threshold: Reprint box forced on when printed + abo
   test.skip(rbq !== 'Y', `precondition not met: Print Config Print1 ReprintBasedOnBatchQty is ${rbq}, needs Y (the user flips it)`);
   const A = item('test-data/batchqty-item-a.json');
   const stamp = process.env.RESUME_STAMP ?? Date.now().toString().slice(-6);
-  const order = `CLBQR${stamp}`;
-  const lot = `CLBQR${stamp}L`;
+  const order = `${CLBQR}${stamp}`;
+  const lot = `${CLBQR}${stamp}L`;
   const pb = new PrintByLot(page, 'Print by order');
   console.log(`ORDER ${order} LOT ${lot}`);
   const states: Record<string, unknown> = {};
@@ -70,7 +71,7 @@ test('Batch Quantity reprint threshold: Reprint box forced on when printed + abo
       await pb.next();
     } else {
       // an existing lot goes straight to the label screen (no lot panel); pick the label type radio
-      await pb.f.getByRole('radio', { name: /Carton Label/ }).check({ timeout: 5000 }).catch(() => {});
+      await pb.f.getByRole('radio', { name: STD_LABEL_TYPE }).check({ timeout: 5000 }).catch(() => {});
     }
     await bartender.confirmSentinelLaunchPrompt(page, pb.pid).catch(() => {});
     await page.waitForTimeout(6000);

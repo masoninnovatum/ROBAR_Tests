@@ -32,6 +32,7 @@
 //   iterations before this was fixed).
 
 import { test, expect } from '@playwright/test';
+import { CLAttach, CLLCLA, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
@@ -39,15 +40,15 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 test('Link Attachments uploads a new file and links it to a Label Control record', async ({ page }) => {
   test.setTimeout(420_000);
   await login(page);
 
-  const itemNumber = 'CLLCLA' + Date.now().toString().slice(-7);
-  const uploadedFileName = `CLAttach${Date.now().toString().slice(-7)}.txt`;
+  const itemNumber = CLLCLA + Date.now().toString().slice(-7);
+  const uploadedFileName = `${CLAttach}${Date.now().toString().slice(-7)}.txt`;
   const uploadFilePath = path.join(os.tmpdir(), uploadedFileName);
   fs.writeFileSync(uploadFilePath, 'Playwright Link Attachments test fixture file.');
 

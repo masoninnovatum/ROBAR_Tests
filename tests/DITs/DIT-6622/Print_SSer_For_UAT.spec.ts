@@ -2,6 +2,7 @@
 // Print by Lot, item MI0428033 (template MTSSerial, S_Ser component), Serial 2, Copy 1, Microsoft Print to PDF only. HEADED, real mouse (Sentinel prompt): hands off.
 // Creates the lot CLSSL<stamp> (lots can be deleted in Lot Management; print history cannot).
 import { test, expect } from '@playwright/test';
+import { CLSSL, STD_LABEL_TYPE } from '../../support/fixtures';
 import { login } from '../../support/robar';
 import { PrintByLot, PDF } from '../../support/print-by-lot';
 
@@ -10,11 +11,11 @@ test.use({ headless: false, actionTimeout: 20_000, viewport: { width: 1400, heig
 test('print once from an S_Ser template (Serial 2) to PDF', async ({ page }) => {
   test.setTimeout(600_000);
   const item = process.env.UAT_SSER_ITEM || 'MI0428033';
-  const lot = `CLSSL${Date.now().toString().slice(-6)}`;
+  const lot = `${CLSSL}${Date.now().toString().slice(-6)}`;
   await login(page);
   const pbl = new PrintByLot(page);
   await pbl.open();
-  await pbl.toLabelScreen(lot, item, `${lot}O`, 'Carton Label');
+  await pbl.toLabelScreen(lot, item, `${lot}O`, STD_LABEL_TYPE);
   console.log('LABEL SCREEN: ' + (await pbl.body()).slice(0, 500));
   const ser = pbl.opt('txtSerialized');
   expect(await ser.isVisible(), 'the Serial box is shown for an S_Ser template').toBe(true);

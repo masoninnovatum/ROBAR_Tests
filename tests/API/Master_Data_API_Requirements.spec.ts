@@ -4,13 +4,14 @@
 // Schema security (F.14.x) uses schemas the CL group is NOT authorized for: an item schema (Images, target = one of its existing CL* items) and a non-item schema (MBNonItemSchema, an MB-owned schema).
 // Wording differences between a requirement and the live API are recorded as test annotations, not hidden. Evidence per test: runs/API/MD_<stamp>/<id>.json.
 import { test, expect } from '@playwright/test';
+import { CLAPIUnknown01, CLMD } from '../support/fixtures';
 import { API_USER, MD_DENIED_ITEM_SCHEMA, MD_DENIED_RECORD_SCHEMA, MD_EMPTY_SCHEMA, MD_ITEM_SCHEMA, MD_RECORD_SCHEMA, LT_MAIN, NO_API_USER } from './api-fixtures';
 import { ensureWorkflowItem, WF_ITEM } from './api-workflow-fixture';
 import { RUN_ID, http, labelNameOf, lit, markLastSetup, note, sql, useEvidence } from './api-support';
 
 const FRS = 'MDAPI.20260408.';
 const RUN = RUN_ID;
-const I = (letter: string) => `CLMD${RUN}${letter}`;
+const I = (letter: string) => `${CLMD}${RUN}${letter}`;
 const A = I('A'), B = I('B'), C = I('C'), D = I('D'), E = I('E'), F = I('F'), G = I('G'), H = I('H'), K = I('K'), L = I('L'), N = I('N');
 const SCH = MD_ITEM_SCHEMA;
 
@@ -67,7 +68,7 @@ test.describe('Master Data REST API (project 20260408-001)', () => {
     for (const [m, route, payload] of calls) {
       const none = await http(m, `MasterData/${route}`, m === 'GET' ? { query: payload, user: null } : { body: payload, user: null, title: `${route}: no credentials` });
       expect(none.status, `${route} without credentials`).toBe(401);
-      const bad = await http(m, `MasterData/${route}`, m === 'GET' ? { query: payload, user: 'CLAPIUnknown01', password: 'NotThePassword1' } : { body: payload, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: `${route}: unknown user` });
+      const bad = await http(m, `MasterData/${route}`, m === 'GET' ? { query: payload, user: CLAPIUnknown01, password: 'NotThePassword1' } : { body: payload, user: CLAPIUnknown01, password: 'NotThePassword1', title: `${route}: unknown user` });
       expect(bad.status, `${route} with an unknown user`).toBe(401);
     }
     expect(mdItems(N)).toHaveLength(0); // nothing was written

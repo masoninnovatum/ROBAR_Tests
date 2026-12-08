@@ -12,6 +12,7 @@
 // mechanism itself is not what this UAT tests).
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA, STD_LABEL_TYPE } from '../../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -110,7 +111,7 @@ test('stage 1 - UAT step 1: create an approved template with sharenames S_TVer a
 
   await frame.fill('#txtTemplateName', templateName);
   await frame.fill('#txtDescription', 'DIT #6151 UAT - Redline Compare Master Data Version');
-  await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+  await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
   await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
   await page.waitForTimeout(500);
 
@@ -225,7 +226,7 @@ async function createApprovedItem(page: Page, itemNumber: string, templateName: 
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible', timeout: 10_000 });
   await cmFrame.fill('#txtItemNumber', itemNumber);
-  await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+  await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
   await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
 
   const editFrame = await findFrame(page, 'items/edit');
@@ -285,7 +286,7 @@ test('stage 2 - UAT steps 2-3: approved item on the template, then a Master Data
   await openMenuItem(page, 'Master Data');
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, itemNumber, 'DIT #6151 UAT master data record');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible({ timeout: 15_000 });

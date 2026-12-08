@@ -4,6 +4,7 @@
 // AddRecord (oper add / edit) and calls DeleteRecord from his own page and the changes happen. Throw-away lots CLLSEC<n><stamp> are created by the test user and deleted again.
 
 import { test, expect } from '@playwright/test';
+import { CLLSEC, CLLSEC1, CLLSEC2, CLLSEC3, CLLSEC4, ENTITY_DEFAULT, MBMDPL } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Locator, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
@@ -22,7 +23,7 @@ test('Lot Management security: icons per process, view-only window, and the miss
   test.setTimeout(1_500_000);
   sec.assertMb(GROUP);
   const stamp = Date.now().toString().slice(-6);
-  const lots = { L1: `CLLSEC1${stamp}`, L2: `CLLSEC2${stamp}`, L3: `CLLSEC3${stamp}`, L4: `CLLSEC4${stamp}` };
+  const lots = { L1: `${CLLSEC1}${stamp}`, L2: `${CLLSEC2}${stamp}`, L3: `${CLLSEC3}${stamp}`, L4: `${CLLSEC4}${stamp}` };
   let g: Frame;
 
   const fill = async (dlg: Locator, values: Record<string, string>) => {
@@ -79,7 +80,7 @@ test('Lot Management security: icons per process, view-only window, and the miss
     return visible;
   };
   const adminAdd = async (lot: string) => {
-    const dlg = await du.openFormDialog(g, 'add', { entity: 'ROBAR' });
+    const dlg = await du.openFormDialog(g, 'add', { entity: ENTITY_DEFAULT });
     await fill(dlg, { OrderNum: `${lot}O`, LotNum: lot, ItemNumber: ITEM });
     await du.submitForm(g);
     await page.waitForTimeout(1500);
@@ -99,9 +100,9 @@ test('Lot Management security: icons per process, view-only window, and the miss
     await test.step('setup: group = Login_WebMenu + LE_View_Lots; the MB user gets the ROBAR Print Entity; the test user adds lots L1, L2, L3', async () => {
       await login(page);
       await sec.setGroupProcesses(page, GROUP, BASE);
-      await setUserPrintEntities(page, MB, ['ROBAR']);
+      await setUserPrintEntities(page, MB, [ENTITY_DEFAULT]);
       g = await openLots(page);
-      await search(g, page, 'LotNum', 'Contains', 'MBMDPL');
+      await search(g, page, 'LotNum', 'Contains', MBMDPL);
       for (const lot of [lots.L1, lots.L2, lots.L3]) await adminAdd(lot);
       const rows = await search(g, page, 'LotNum', 'Contains', `CLLSEC`);
       expect(rows.filter((r) => r.includes(stamp))).toHaveLength(3);
@@ -110,7 +111,7 @@ test('Lot Management security: icons per process, view-only window, and the miss
     await test.step('LE_View_Lots only: the user sees the lots (Print Entity ROBAR), Add / Edit / Delete icons are disabled, double-click opens the read-only View window, Excel Import is hidden', async () => {
       const u = await asMb();
       try {
-        const rows = await search(u.f, u.p, 'LotNum', 'Contains', 'CLLSEC');
+        const rows = await search(u.f, u.p, 'LotNum', 'Contains', CLLSEC);
         expect(rows.filter((r) => r.includes(stamp))).toHaveLength(3);
         const nav = await navState(u.f);
         console.log(`S0 nav icons enabled: ${JSON.stringify(nav)}`);
@@ -132,7 +133,7 @@ test('Lot Management security: icons per process, view-only window, and the miss
     await test.step('SERVER-SIDE (documented gap): with ONLY LE_View_Lots the user can still edit L2, add L4 and delete L1 by calling the endpoints from his page', async () => {
       const u = await asMb();
       try {
-        await search(u.f, u.p, 'LotNum', 'Contains', 'CLLSEC');
+        await search(u.f, u.p, 'LotNum', 'Contains', CLLSEC);
         const pageID = u.getPageID();
         console.log(`captured pageID: ${pageID}`);
         expect(pageID).toBeTruthy();
@@ -145,11 +146,11 @@ test('Lot Management security: icons per process, view-only window, and the miss
         const mdy = `${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}/${today.getFullYear()}`;
         // edit L2 (no Edit authorization)
         const l2Id = (await u.f.locator('tr.jqgrow').filter({ hasText: lots.L2 }).first().getAttribute('id')) ?? '';
-        const edit = await post({ oper: 'edit', id: l2Id, grdJqGrid_id: l2Id, DUI_PageID: pageID, OrderNum: `${lots.L2}O`, LotNum: lots.L2, ItemNumber: ITEM, PrintEntity: 'ROBAR', Expires: mdy, Manufactured: mdy, Reassay: mdy, U1: '', U2: '', U3: 'srv-edit', U4: '', U5: '' });
+        const edit = await post({ oper: 'edit', id: l2Id, grdJqGrid_id: l2Id, DUI_PageID: pageID, OrderNum: `${lots.L2}O`, LotNum: lots.L2, ItemNumber: ITEM, PrintEntity: ENTITY_DEFAULT, Expires: mdy, Manufactured: mdy, Reassay: mdy, U1: '', U2: '', U3: 'srv-edit', U4: '', U5: '' });
         console.log(`edit without LE_Chg_Lots -> ${edit}`);
         // add L4 (no Add authorization)
         // (no separate `id` key: the real Add dialog posts only grdJqGrid_id=_empty, and an extra `id` made the INSERT list the Id column twice)
-        const add = await post({ oper: 'add', grdJqGrid_id: '_empty', DUI_PageID: pageID, OrderNum: `${lots.L4}O`, LotNum: lots.L4, ItemNumber: ITEM, PrintEntity: 'ROBAR', Expires: mdy, Manufactured: mdy, Reassay: mdy, U1: '', U2: '', U3: '', U4: '', U5: '' });
+        const add = await post({ oper: 'add', grdJqGrid_id: '_empty', DUI_PageID: pageID, OrderNum: `${lots.L4}O`, LotNum: lots.L4, ItemNumber: ITEM, PrintEntity: ENTITY_DEFAULT, Expires: mdy, Manufactured: mdy, Reassay: mdy, U1: '', U2: '', U3: '', U4: '', U5: '' });
         console.log(`add without LE_Add_Lots -> ${add}`);
         // delete L1: select its row (grid session) then DeleteRecord (no Delete authorization)
         await u.f.locator('tr.jqgrow').filter({ hasText: lots.L1 }).first().click();
@@ -173,7 +174,7 @@ test('Lot Management security: icons per process, view-only window, and the miss
       }
       // what happened, seen by the test user
       g = await openLots(page);
-      const rows = await search(g, page, 'LotNum', 'Contains', 'CLLSEC');
+      const rows = await search(g, page, 'LotNum', 'Contains', CLLSEC);
       const mine = rows.filter((r) => r.includes(stamp));
       console.log(`lots after the server-side attempts: ${JSON.stringify(mine)}`);
       // CURRENT behaviour (documented gap, DIT tracker): with ONLY LE_View_Lots all three server calls took effect. If these assertions start failing the server-side checks were added.

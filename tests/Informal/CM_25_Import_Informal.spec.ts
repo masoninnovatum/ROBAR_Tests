@@ -1,15 +1,16 @@
 // Informal testing 2026-12-02: Campaign Manager Excel Import (CM_ImportXLS) writes a Read Only field. Needs u2 of CLROLtP1 Read Only (set by FD_10). Item CLINFIMP01, file runs/Informal_2026-12-02/Informal_Import_X1.xlsx (Sheet 1 creates, Sheet 2 updates).
 import { test } from '@playwright/test';
+import { CLINFIMP01, CLROAll01, CLROLtP1 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import { run, sql, freshLogin } from './informal-support';
 
-const ITEM = process.env.INF_IMPORT_ITEM ?? 'CLINFIMP01';
+const ITEM = process.env.INF_IMPORT_ITEM ?? CLINFIMP01;
 const FILE = 'C:\\Users\\Mason\\ROBAR_Tests\\runs\\Informal_2026-12-02\\Informal_Import_X1.xlsx';
-const u2Of = () => sql(`select isnull(u2,''), ApprovedBy from Items where ItemNumber='${ITEM}' and LabelType='CLROLtP1' and VersionNumber=0`)[0];
+const u2Of = () => sql(`select isnull(u2,''), ApprovedBy from Items where ItemNumber='${ITEM}' and LabelType='${CLROLtP1}' and VersionNumber=0`)[0];
 
 async function importSheet(page: Page, sheet: string, spike = false): Promise<Frame> {
-  await freshLogin(page, 'CLROAll01');
+  await freshLogin(page, CLROAll01);
   await openMenuItem(page, 'Campaign Manager');
   const g = await findFrame(page, 'campaignmanager');
   await page.waitForTimeout(1500);
@@ -19,7 +20,7 @@ async function importSheet(page: Page, sheet: string, spike = false): Promise<Fr
   if (spike) console.log('import page fields', JSON.stringify(await f.locator('input, select, textarea, button').evaluateAll((els) => els.map((e) => `${e.tagName}#${(e as HTMLInputElement).id}[${(e as HTMLInputElement).name}]`))));
   await f.locator('#fileUp').setInputFiles(FILE);
   await f.locator('#sheetName').fill(sheet);
-  await f.locator('#sigModel_UserName').fill('CLROAll01');
+  await f.locator('#sigModel_UserName').fill(CLROAll01);
   await f.locator('#sigModel_Password').fill(PASSWORD);
   await f.locator('#sigModel_Comment').fill('Informal Read Only import test').catch(() => {});
   await f.locator('#sigModel_Password').press('Tab');
@@ -28,7 +29,7 @@ async function importSheet(page: Page, sheet: string, spike = false): Promise<Fr
 
 test('Campaign Manager: Excel Import and Read Only', async ({ page }) => {
   test.setTimeout(1_200_000);
-  const roNow = sql(`select ReadOnly from FieldDefs where LabelType='CLROLtP1' and FileForm='items' and FieldName='u2'`)[0][0];
+  const roNow = sql(`select ReadOnly from FieldDefs where LabelType='${CLROLtP1}' and FileForm='items' and FieldName='u2'`)[0][0];
   console.log('u2 Read Only now:', roNow);
 
   await run(page, { id: 'CM-15', area: 'Campaign Manager', kind: 'Positive', req: 'CM.20261116.F.1.4', title: 'Excel Import creates an item and writes a Read Only field',
@@ -42,9 +43,9 @@ test('Campaign Manager: Excel Import and Read Only', async ({ page }) => {
     await t.shot(page, 'Import job submitted');
     const r = u2Of();
     t.check(!!r && r[0] === 'CL INF Import 1', `The new item ${ITEM} exists and "User Defined 2" holds "${r?.[0]}".`, `The item row is ${JSON.stringify(r)}.`);
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     const cm = await import('../support/campaign-manager');
-    await cm.goToItem(page, ITEM, 'CLROLtP1');
+    await cm.goToItem(page, ITEM, CLROLtP1);
     await page.locator('#groups ul a', { hasText: 'Other' }).first().click();
     await page.waitForTimeout(500);
     const u2 = page.locator('input[name="u2"]');
@@ -60,9 +61,9 @@ test('Campaign Manager: Excel Import and Read Only', async ({ page }) => {
     await page.waitForTimeout(15000);
     const r = u2Of();
     t.check(r?.[0] === 'CL INF Import 2', `"User Defined 2" now holds "${r?.[0]}".`, `"User Defined 2" holds "${r?.[0]}".`);
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     const cm = await import('../support/campaign-manager');
-    await cm.goToItem(page, ITEM, 'CLROLtP1');
+    await cm.goToItem(page, ITEM, CLROLtP1);
     await page.locator('#groups ul a', { hasText: 'Other' }).first().click();
     await page.waitForTimeout(500);
     t.check(await page.locator('input[name="u2"]').isDisabled(), 'The field is still greyed out in Item Edit.', 'The field is editable in Item Edit.');

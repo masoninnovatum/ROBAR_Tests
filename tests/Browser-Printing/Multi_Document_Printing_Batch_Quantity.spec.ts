@@ -4,6 +4,7 @@
 // Prerequisite: ReprintBasedOnBatchQty = N for MultiDocPrint (user flipped 2026-10-09) -> any second print is a reprint. The throw-away lots: CLBQM<stamp>L (printed, stays), CLBQM<stamp>XL (item MI080301, unprinted, deleted).
 
 import { test, expect } from '@playwright/test';
+import { CLBQM, ENTITY_DEFAULT, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import { login } from '../support/robar';
@@ -24,9 +25,9 @@ test('Multi Document Printing: Copies = Batch Qty x Multiplier + Extra, Override
   await login(page);
   const A = JSON.parse(fs.readFileSync('test-data/batchqty-item-a.json', 'utf8')).item as string;
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLBQM${stamp}`;
-  const lot = `CLBQM${stamp}L`;
-  const lot2 = `CLBQM${stamp}XL`;
+  const order = `${CLBQM}${stamp}`;
+  const lot = `${CLBQM}${stamp}L`;
+  const lot2 = `${CLBQM}${stamp}XL`;
   let pid = 0;
   let f!: Frame;
   const frame = (): Frame => page.frames().filter((x) => x.url().includes('MultiDocPrinting/MultiDocumentPrinting')).pop()!;
@@ -45,7 +46,7 @@ test('Multi Document Printing: Copies = Batch Qty x Multiplier + Extra, Override
       if (f && (await f.locator('input[name="FlexLot_OrderNum"]').count()) > 0) break;
       await page.waitForTimeout(1000);
     }
-    await f.locator('select').first().selectOption({ label: 'ROBAR' }).catch(() => {});
+    await f.locator('select').first().selectOption({ label: ENTITY_DEFAULT }).catch(() => {});
     await f.locator('input[name="FlexLot_OrderNum"]').fill(orderNo);
     await f.locator('input[name="FlexLot_LotNum"]').fill(lotNo);
     await f.locator('input[name="FlexLot_ItemNumber"]').fill(item);
@@ -61,7 +62,7 @@ test('Multi Document Printing: Copies = Batch Qty x Multiplier + Extra, Override
     }
     f = frame();
     expect(await f.locator('body').innerText()).toContain('Lot Panel');
-    await pdfRow().locator('select').filter({ hasText: /Select a label type|Carton Label/ }).selectOption({ label: 'Carton Label' });
+    await pdfRow().locator('select').filter({ hasText: /Select a label type|Carton Label/ }).selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
   };
   const setBatch = async (value: string) => {

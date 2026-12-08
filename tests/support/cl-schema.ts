@@ -5,11 +5,12 @@
 // record the saved fields can no longer be changed or deleted. Fields added later to a schema that already has data cannot be edited: such a need means a NEW schema (ask the user first).
 
 import type { Frame, Page } from '@playwright/test';
+import { CLSchemaData } from './fixtures';
 import { expect } from '@playwright/test';
 import { findFrame, openMenuItem } from './robar';
 import * as sch from './schemas';
 
-export const CL_SCHEMA = 'CLSchemaData';
+export const CL_SCHEMA = CLSchemaData;
 
 export interface ClField { caption: string; shareName: string; type?: string; required?: boolean; min?: number; max?: number; mask?: string; unique?: boolean; sample?: string }
 

@@ -1,12 +1,13 @@
 // Informal testing 2026-12-02. FD-16 (Note: Item Number / Label Type accepted) runs before the Campaign Manager tests; FD-17 / CM-14 (switch Read Only off again, field unlocks) after them (set INFORMAL_PART=restore).
 import { test } from '@playwright/test';
+import { CLROAll01, CLROEXI4, CLROLtP1 } from '../support/fixtures';
 import type { Frame, Locator, Page } from '@playwright/test';
 import { openMenuItem, findFrame } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
 import * as cm from '../support/campaign-manager';
 import { run, sql, freshLogin } from './informal-support';
 
-const LT = 'CLROLtP1';
+const LT = CLROLtP1;
 const PART = process.env.INFORMAL_PART ?? 'note';
 
 async function openFD(page: Page): Promise<Frame> {
@@ -75,8 +76,8 @@ test('Field Definitions: Note case and restore', async ({ page }) => {
     await run(page, { id: 'CM-14', area: 'Campaign Manager', kind: 'Positive', req: 'CM.20261116.F.1.1', title: 'After Read Only is switched off, the field can be edited again on Item Edit',
       did: 'Opened the same Unapproved item again after Read Only was removed from "User Defined 2" in Field Definitions.',
       expected: 'The field is no longer greyed out and can be typed into.' }, async (t) => {
-      await freshLogin(page, 'CLROAll01');
-      await cm.goToItem(page, 'CLROEXI4', LT);
+      await freshLogin(page, CLROAll01);
+      await cm.goToItem(page, CLROEXI4, LT);
       await page.locator('#groups ul a', { hasText: 'Other' }).first().click();
       await page.waitForTimeout(500);
       const u2 = page.locator('input[name="u2"]');

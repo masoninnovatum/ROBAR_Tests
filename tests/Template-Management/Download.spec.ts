@@ -13,6 +13,7 @@
 // link click, but Playwright's download event still captures it the same way either way.
 
 import { test, expect } from '@playwright/test';
+import { CLDownloadTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -31,7 +32,7 @@ test('download supports both row-level (single file) and bulk (zip) downloads', 
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLDownloadTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLDownloadTest + Math.floor(Math.random() * 100000);
 
   await test.step('create a throwaway template to download', async () => {
     await frame.click('#drpMainActions');
@@ -41,7 +42,7 @@ test('download supports both row-level (single file) and bulk (zip) downloads', 
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Download)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Download doesn't depend on the template's actual content, so a blank starter is fine.
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);

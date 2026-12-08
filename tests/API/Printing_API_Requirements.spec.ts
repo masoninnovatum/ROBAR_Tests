@@ -5,6 +5,7 @@
 // Settings are NOT changed: the blank PrintConfig has AllowNewSerialsPrintingAPI = Y and batch quantity from lot field u1; config "LotNumber" has N (used for the "N" rows). Wording differences are recorded as annotations,
 // confirmed requirement gaps are marked test.fail (tracker rows). Evidence per test: runs/API/Print_<stamp>/<id>.json.
 import { test, expect } from '@playwright/test';
+import { CLAPINoSuchServer, CLAPIRate, CLAPIUnk, CLSerITpl917248, CLSerItm8455875, CLSerTpl376733 } from '../support/fixtures';
 import { API_USER, NO_API_USER, LT_MAIN } from './api-fixtures';
 import { http, lit, markLastSetup, note, sql, useEvidence } from './api-support';
 import { create, first, lot } from './lots-helpers';
@@ -16,7 +17,7 @@ const t = (frs: string, text: string) => `${FRS}F.${frs} ${text}`;
 const wording = (text: string) => test.info().annotations.push({ type: 'wording difference', description: text });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fake = new FakePrinter();
-const ghost = `CLAPIUnk${RUN}`; // unknown user id of this run (the rate limit counts per user id for one minute, other specs use their own)
+const ghost = `${CLAPIUnk}${RUN}`; // unknown user id of this run (the rate limit counts per user id for one minute, other specs use their own)
 /** A wrong-password call for the known user without API rights; waits out the one-minute rate-limit window another spec may have left on this user id. */
 const wrongPassword = async (title: string) => {
   let r = await pr('GetCachedPRN', { printID: 'x' }, title, { user: NO_API_USER, password: 'NotThePassword1' });
@@ -40,9 +41,9 @@ const data = () => {
     'the two oldest unreleased, release-eligible CL LCNs (Label Control write fixtures)').map((x) => x.LCN);
   return (cache = { rel: { item: r.ItemNumber, lcn: r.LCN, template: r.TemplateName, labelType: LT_MAIN }, w });
 };
-const SER_TEMPLATE = 'CLSerITpl917248'; // S_Ser with Serialization = Increment
-const USER_TEMPLATE = 'CLSerTpl376733'; // S_USerial
-const SER_ITEM = 'CLSerItm8455875'; // two released LCNs (S_USerial template)
+const SER_TEMPLATE = CLSerITpl917248; // S_Ser with Serialization = Increment
+const USER_TEMPLATE = CLSerTpl376733; // S_USerial
+const SER_ITEM = CLSerItm8455875; // two released LCNs (S_USerial template)
 const USERIAL_DEFECT = "known defect: a serialNum (S_USerial) print fails on the print server: \"Update or insert of view or function 'PrintHistorySerials' failed because it contains a derived or constant field.\" (PrintHistorySerials.UpdateStatus writes LastTouch, which the view PrintHistorySerials derives with GETDATE(); tracker row 2026-11-19)";
 
 /** A new CL lot (Lots API) of the print fixture item; u1 = batch quantity for the blank PrintConfig. */
@@ -171,7 +172,7 @@ test.describe('Printing REST API (project 20240924-002)', () => {
 
   test(t('3.3', 'a given assignToPrintServer value is stored in PrintRequests.AssignedTo'), async () => {
     test.setTimeout(120_000);
-    const name = `CLAPINoSuchServer${RUN}`;
+    const name = `${CLAPINoSuchServer}${RUN}`;
     // configName DestLabeling has PrintServerTimeout 0.5 minutes: no print server answers to this name, the call times out after 30 s (the point is the stored value)
     const r = await pr('PrintByTemplate', byTemplate(undefined, { assignToPrintServer: name, configName: 'DestLabeling' }), `assignToPrintServer = ${name} (no such print server: expect a timeout)`);
     note('response of the unprocessed request', { status: r.status, body: r.json });
@@ -919,7 +920,7 @@ test.describe('Printing REST API (project 20240924-002)', () => {
 
   test(t('1.8', 'more failed logins than MaxAPILoginFailuresPerMinute in a minute: 401 with the maximum-attempts message and a three second delay'), async () => {
     test.setTimeout(240_000);
-    const user = `CLAPIRate${RUN}`;
+    const user = `${CLAPIRate}${RUN}`;
     const timings: number[] = [];
     let last: any;
     for (let i = 1; i <= 12; i++) {

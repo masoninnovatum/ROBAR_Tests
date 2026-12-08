@@ -7,6 +7,7 @@
 // Throw-away workflows A (stays open until the end) and B (closed first) + a throw-away preset (deleted). Workflows cannot be deleted.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -22,7 +23,7 @@ test('workflow attachments: add, duplicate refused, closed-workflow warning, dow
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame = await wf.openWorkflowManagement(page);
 

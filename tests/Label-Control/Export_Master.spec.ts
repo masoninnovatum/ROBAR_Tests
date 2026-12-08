@@ -20,14 +20,15 @@
 //   returned "No records to view" once, then showed the row on a retry -- so the lookup retries.
 
 import { test, expect } from '@playwright/test';
+import { CLLCEM, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 // UNC share written with forward slashes (path.join normalizes it on Windows) -- avoids the
 // backslash-escaping pitfalls that mangled this path twice while authoring the spec.
 const EXPORT_ROOT = '//VMSRVTST703/Network/ExportMaster';
@@ -36,7 +37,7 @@ test('@smoke @tier1 Export Master writes the master PDF to the export folder and
   test.setTimeout(420_000);
   await login(page);
 
-  const itemNumber = 'CLLCEM' + Date.now().toString().slice(-7);
+  const itemNumber = CLLCEM + Date.now().toString().slice(-7);
 
   await test.step('create and approve a Campaign Manager item (no BarTender needed)', async () => {
     await openMenuItem(page, 'Campaign Manager');

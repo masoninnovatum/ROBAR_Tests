@@ -5,6 +5,7 @@
 // The seed user changes the MB user's entities (User Print Entity Management); at the end the MB user has no entities and the group no processes. Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { ENTITY_DEFAULT, ENTITY_OTHER } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, PASSWORD } from '../support/robar';
@@ -67,8 +68,8 @@ test('Print Entity (PrintEntityRequired = Y): every print screen follows the use
         await openMenuItem(p, 'Print by lot');
         await p.waitForTimeout(5000);
         const f = p.frames().filter((x) => x.url().includes('PrintScreen')).pop()!;
-        await f.locator('select[id$="ddlPrintEntity"]').selectOption({ label: 'ROBAR' });
-        expect(await f.locator('select[id$="ddlPrintEntity"]').inputValue()).toBe('ROBAR');
+        await f.locator('select[id$="ddlPrintEntity"]').selectOption({ label: ENTITY_DEFAULT });
+        expect(await f.locator('select[id$="ddlPrintEntity"]').inputValue()).toBe(ENTITY_DEFAULT);
       }
     } finally {
       await ctx.close();
@@ -85,16 +86,16 @@ test('Print Entity (PrintEntityRequired = Y): every print screen follows the use
       }
     });
     await test.step('ONE entity (England): dropdown pre-selected and disabled on every screen', async () => {
-      const r = await inspect(['England']);
+      const r = await inspect([ENTITY_OTHER]);
       for (const s of SCREENS) {
         expect(r[s.tile].body, s.tile).not.toContain(NONE);
-        expect(r[s.tile].dd, s.tile).toEqual({ disabled: true, value: 'England', options: ['England'] });
+        expect(r[s.tile].dd, s.tile).toEqual({ disabled: true, value: ENTITY_OTHER, options: [ENTITY_OTHER] });
       }
     });
     await test.step('TWO entities (ROBAR + England): editable dropdown, ascending, default England', async () => {
-      const r = await inspect(['ROBAR', 'England']);
+      const r = await inspect([ENTITY_DEFAULT, ENTITY_OTHER]);
       for (const s of SCREENS) {
-        expect(r[s.tile].dd, s.tile).toEqual({ disabled: false, value: 'England', options: ['England', 'ROBAR'] });
+        expect(r[s.tile].dd, s.tile).toEqual({ disabled: false, value: ENTITY_OTHER, options: [ENTITY_OTHER, ENTITY_DEFAULT] });
       }
     });
   } finally {

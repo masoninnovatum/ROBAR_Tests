@@ -5,13 +5,14 @@
 // Test data: none created (every step only looks up the existing lot MBBQN954324L).
 
 import { test, expect } from '@playwright/test';
+import { MBBQA8457561, MBBQN954324, MBBQN954324L } from '../support/fixtures';
 import { login } from '../support/robar';
 import { FlexPrint, ensureFlexBase } from '../support/flex-print';
 import * as pc from '../support/print-config';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const ITEM = 'MBBQA8457561';
+const ITEM = MBBQA8457561;
 const BASE: Record<number, string> = { 1: 'FlexLot_ItemNumber, Item Number', 2: 'FlexLot_LotNum, Lot Number', 3: 'FlexLot_OrderNum, Order Number, AddOnly' };
 
 function deviation(requirement: string, expected: string, actual: string): void {
@@ -39,12 +40,12 @@ test('Flex Printing identifier layouts: Order+Item, Order+Lot (Item AddOnly / no
       await fp.open();
       expect(await fp.field('Order').count()).toBe(1);
       expect(await fp.field('Lot').count(), 'Lot is AddOnly: hidden').toBe(0);
-      await fp.field('Order').fill('MBBQN954324');
+      await fp.field('Order').fill(MBBQN954324);
       await fp.field('Item').fill(ITEM);
       await fp.next();
       const lot = await fp.f.locator('input[id$="deLot_txtLotNumber"]').inputValue().catch(() => '');
       console.log(`F.1.6 lot shown: "${lot}"`);
-      if (lot !== 'MBBQN954324L') deviation('FLX.190301.F.1.6', 'the Lot Number of the matching lot is displayed', `"${lot}"`);
+      if (lot !== MBBQN954324L) deviation('FLX.190301.F.1.6', 'the Lot Number of the matching lot is displayed', `"${lot}"`);
     });
 
     await test.step('FLX.190301.F.2.3: Order Number + Lot Number entered, Item Number AddOnly -> the Item Number of the single matching lot is displayed', async () => {
@@ -52,8 +53,8 @@ test('Flex Printing identifier layouts: Order+Item, Order+Lot (Item AddOnly / no
       await set(2, 'FlexLot_LotNum, Lot Number');
       await fp.open();
       expect(await fp.field('Item').count(), 'Item is AddOnly: hidden').toBe(0);
-      await fp.field('Order').fill('MBBQN954324');
-      await fp.field('Lot').fill('MBBQN954324L');
+      await fp.field('Order').fill(MBBQN954324);
+      await fp.field('Lot').fill(MBBQN954324L);
       await fp.next();
       const panel = await fp.body();
       console.log(`F.2.3 AddOnly: ${panel.slice(0, 320)}`);
@@ -63,8 +64,8 @@ test('Flex Printing identifier layouts: Order+Item, Order+Lot (Item AddOnly / no
     await test.step('FLX.190301.F.2.3 (negative): Order + Lot entered but the Item identifier is NOT AddOnly -> "Insufficient lot identifiers configured"', async () => {
       await set(1, 'FlexLot_ItemNumber, Item Number');
       await fp.open();
-      await fp.field('Order').fill('MBBQN954324');
-      await fp.field('Lot').fill('MBBQN954324L');
+      await fp.field('Order').fill(MBBQN954324);
+      await fp.field('Lot').fill(MBBQN954324L);
       await fp.next();
       const t = await fp.body();
       console.log(`F.2.3 not AddOnly: ${t.slice(0, 200)}`);

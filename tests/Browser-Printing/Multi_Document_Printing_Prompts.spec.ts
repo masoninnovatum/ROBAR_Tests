@@ -4,6 +4,7 @@
 // Prompts" dialog (#btnSavePrompts / #btnPromptCancel); after the answer is saved the "Edit Prompt Data" button (title "No Prompt Data Specified" while disabled) re-opens the dialog.
 
 import { test, expect } from '@playwright/test';
+import { CLMDPP, CLMDPQL, CLMDPQO, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login } from '../support/robar';
 import { ensureItemWithMaster } from '../support/label-master-item';
@@ -17,7 +18,7 @@ const QUESTION = 'What is your hair color?';
 test('Multi Document Printing: print-time prompts (required, Cancel) and Edit Prompt Data', async ({ page }) => {
   test.setTimeout(900_000);
   await login(page);
-  const item = await ensureItemWithMaster(page, { template: 'SIMPLEPROMPTS', store: 'prompts-item.json', master: false, prefix: 'CLMDPP' });
+  const item = await ensureItemWithMaster(page, { template: 'SIMPLEPROMPTS', store: 'prompts-item.json', master: false, prefix: CLMDPP });
   const stamp = Date.now().toString().slice(-6);
   let f: Frame;
   let browserPid = 0;
@@ -65,14 +66,14 @@ test('Multi Document Printing: print-time prompts (required, Cancel) and Edit Pr
       if (g && (await g.locator('input[name="FlexLot_OrderNum"]').count()) > 0) { f = g; break; }
       await page.waitForTimeout(1000);
     }
-    await f!.locator('input[name="FlexLot_OrderNum"]').fill(`CLMDPQO${stamp}`);
-    await f!.locator('input[name="FlexLot_LotNum"]').fill(`CLMDPQL${stamp}`);
+    await f!.locator('input[name="FlexLot_OrderNum"]').fill(`${CLMDPQO}${stamp}`);
+    await f!.locator('input[name="FlexLot_LotNum"]').fill(`${CLMDPQL}${stamp}`);
     await f!.locator('input[name="FlexLot_ItemNumber"]').fill(item);
     await f!.locator('input[name="FlexLot_ItemNumber"]').press('Tab');
     await f!.getByRole('button', { name: 'Next' }).click();
     await page.waitForTimeout(6000);
     const row = f!.locator('tr').filter({ has: f!.locator('select') }).filter({ hasText: PDF_PRINTER });
-    await row.locator('select').filter({ hasText: 'Select a label type' }).selectOption({ label: 'Carton Label' });
+    await row.locator('select').filter({ hasText: 'Select a label type' }).selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
     expect((await row.innerText()).replace(/\s+/g, ' ')).toContain('SIMPLEPROMPTS');
     await f!.locator('#testPrintCheckbox').check();
@@ -90,7 +91,7 @@ test('Multi Document Printing: print-time prompts (required, Cancel) and Edit Pr
     const text = (await dlg().allInnerTexts()).join(' ').replace(/\s+/g, ' ');
     console.log(`prompt dialog: ${text}`);
     expect(text).toContain('Print Time Prompts');
-    expect(text).toContain('Label Type: Carton Label');
+    expect(text).toContain(`Label Type: ${STD_LABEL_TYPE}`);
     expect(text).toContain(QUESTION);
     await cancelPrompts();
     await page.waitForTimeout(2000);

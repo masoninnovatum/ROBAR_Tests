@@ -4,12 +4,13 @@
 // Confirmed live 2026-11-03 on TST703 (headless).
 
 import { test, expect } from '@playwright/test';
+import { CLPTP560850L, MBBQA8457561 } from '../support/fixtures';
 import { openMenuItem, findFrame, BASE_URL, USERNAME, PASSWORD } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const ITEM = 'MBBQA8457561';
-const LOT = 'CLPTP560850L';
+const ITEM = MBBQA8457561;
+const LOT = CLPTP560850L;
 
 function deviation(description: string) {
   test.info().annotations.push({ type: 'deviation', description });

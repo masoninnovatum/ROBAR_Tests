@@ -7,13 +7,14 @@ import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
+import { MD_SCHEMA, STD_LABEL_TYPE } from '../support/fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
 const GROUP = MB_LOGIN_GROUP;
 const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
-const LT = ['LT_Carton Label', 'SCH_RobarMasterData']; // label type security so rows are visible; SCH_<item schema> or the page shows "All schemas have been disallowed due to Schema Security" (MDM integration on)
+const LT = [`LT_${STD_LABEL_TYPE}`, `SCH_${MD_SCHEMA}`];// label type security so rows are visible; SCH_<item schema> or the page shows "All schemas have been disallowed due to Schema Security" (MDM integration on)
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);

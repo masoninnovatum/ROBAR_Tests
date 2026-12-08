@@ -1,9 +1,10 @@
 import { test } from '@playwright/test';
+import { CLIMG044824 } from '../support/fixtures';
 import * as path from 'path';
 import * as mdm from '../support/master-data';
 import { findFrame } from '../support/robar';
 const OUT = path.join(__dirname, '..', '..', 'runs', 'Images_Import_Lang_Overlap_2026-10-30');
-const ITEM = process.env.IMG_ITEM ?? 'CLIMG044824';
+const ITEM = process.env.IMG_ITEM ?? CLIMG044824;
 const SCHEMA = process.env.IMG_SCHEMA ?? 'Images';
 const TAG = process.env.IMG_TAG ?? 'img';
 test('readback ' + ITEM, async ({ page }) => {

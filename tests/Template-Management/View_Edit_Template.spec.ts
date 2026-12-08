@@ -25,6 +25,7 @@
 // bolt on here.
 
 import { test, expect } from '@playwright/test';
+import { CLViewEditTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -42,7 +43,7 @@ test('view/edit template opens an existing template and persists a change made t
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLViewEditTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLViewEditTest + Math.floor(Math.random() * 100000);
   const sharename = 'I_Num';
 
   await test.step('create a throwaway template, unmodified, to view/edit afterward', async () => {
@@ -53,7 +54,7 @@ test('view/edit template opens an existing template and persists a change made t
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (View/Edit Template)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 

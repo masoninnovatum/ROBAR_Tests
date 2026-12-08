@@ -21,6 +21,7 @@
 // IsOffscreen, BoundingRectangle -- so the unticked state is proven by the label, not by reading the box.)
 
 import { test, expect } from '@playwright/test';
+import { CLGDOpt, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as cm from '../support/campaign-manager';
 import * as bartender from '../support/bartender';
@@ -43,7 +44,7 @@ test('Get Data options: unapproved Master Data on/off and Use Sample Data', asyn
   await openMenuItem(page, 'Template Management');
   let tmFrame = await findFrame(page, 'TemplateManagement');
   const stamp = Date.now().toString().slice(-6);
-  const templateName = 'CLGDOpt' + stamp;
+  const templateName = CLGDOpt + stamp;
   const brand = 'OptBrand' + stamp;
   let itemNumber = '';
 
@@ -54,7 +55,7 @@ test('Get Data options: unapproved Master Data on/off and Use Sample Data', asyn
     await page.waitForTimeout(1000);
     await tmFrame.fill('#txtTemplateName', templateName);
     await tmFrame.fill('#txtDescription', 'Get Data options test');
-    await tmFrame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await tmFrame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await tmFrame.setInputFiles('#newFileInput', resolveBtwFile());
     await page.waitForTimeout(500);
     const [createResponse] = await Promise.all([

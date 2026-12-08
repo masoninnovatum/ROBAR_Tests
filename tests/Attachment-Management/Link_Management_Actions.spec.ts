@@ -7,6 +7,7 @@
 // Template links go to the shared template A1SuperTemplate, so they are detached again straight away. Leftovers: the new item (CLLMA...), its LCN and the uploaded file (none can be deleted).
 
 import { test, expect } from '@playwright/test';
+import { CLLMA, CLLinkAct, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -17,8 +18,8 @@ import { rowsOf } from '../support/link-management';
 
 test.use({ actionTimeout: 20_000 });
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);
@@ -31,8 +32,8 @@ test('Link Management actions: Link By LCN / Item / Item Version / Template / Te
   await login(page);
 
   const stamp = Date.now().toString().slice(-7);
-  const itemNumber = `CLLMA${stamp}`;
-  const fileName = `CLLinkAct${stamp}.txt`;
+  const itemNumber = `${CLLMA}${stamp}`;
+  const fileName = `${CLLinkAct}${stamp}.txt`;
   const filePath = path.join(os.tmpdir(), fileName);
   fs.writeFileSync(filePath, 'Playwright Link Management actions test file.');
   let lcn = '';

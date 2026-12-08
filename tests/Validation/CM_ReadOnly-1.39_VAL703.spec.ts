@@ -3,6 +3,7 @@
 // HEADED=1: headed Chromium + window-scoped OS capture (address bar visible), else headless page screenshots (diagnostic). Shots go to runs/CM_ReadOnly-1.39_VAL703_2026-12-03/shots (HEADED) or shots_headless.
 // SQL substeps are read-only checks for the tester's information (no evidence file, they stay manual in the document).
 import { test, chromium } from '@playwright/test';
+import { CLROAll01, CLROEXI2, CLROEXI3, CLROLtP1, CLROMIU1, CLRONoEdit01 } from '../support/fixtures';
 import type { Frame, Page, Locator } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -11,7 +12,7 @@ import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as cm from '../support/campaign-manager';
 import { sql } from '../Informal/informal-support';
 
-const U01 = 'CLROAll01', U02 = 'CLRONoEdit01', LT1 = 'CLROLtP1', ITM1 = 'CLROMIU1', ITM2 = process.env.DR_ITM2 ?? 'CLROEXI2', ITM3 = 'CLROEXI3';
+const U01 = CLROAll01, U02 = CLRONoEdit01, LT1 = CLROLtP1, ITM1 = CLROMIU1, ITM2 = process.env.DR_ITM2 ?? CLROEXI2, ITM3 = CLROEXI3;
 const VAL1 = 'CL RO VAL1', VAL2 = 'CL RO VAL2', VAL3 = 'CL RO VAL3', VAL4 = 'CL RO VAL4';
 const X1 = process.env.DR_X1 ?? 'C:\\DB_Copies\\703_20198\\Script_Updates\\TestData_Files\\CM_ReadOnly_X1.xlsx';
 const HEADED = process.env.HEADED === '1';

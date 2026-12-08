@@ -4,6 +4,7 @@
 //   3. Unretire A + B (all-inactive selection -> "Unretire" preselected, Effective End Date field): active again
 
 import { test, expect } from '@playwright/test';
+import { CLMDR } from '../support/fixtures';
 import { findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
 
@@ -11,7 +12,7 @@ test('Mass Retire - Unretire: retire, mixed-selection warning, unretire', async 
   test.setTimeout(480_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDR${stamp}`;
+  const prefix = `${CLMDR}${stamp}`;
   const [a, b, c] = ['A', 'B', 'C'].map((s) => prefix + s);
 
   const reopenGrid = async () => {

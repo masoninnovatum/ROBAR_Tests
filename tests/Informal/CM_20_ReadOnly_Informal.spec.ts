@@ -1,6 +1,7 @@
 // Informal testing 2026-12-02: Campaign Manager Phase III (Read Only fields on Item Edit, Mass Item Update, Items API). Label type CLROLtP1, item CLROEXI4 (u2 = "CL INF Stored", u3 = "CL INF Plain").
 // Needs the field definitions state left by FD_10 / FD_15 (Read Only on u2, u15, u20, u21, Item Number, Version Number, Label Type, Sterile Method of CLROLtP1).
 import { test } from '@playwright/test';
+import { CLAPINoApi01, CLINF, CLROAll01, CLROCIV1, CLROCNI2, CLROEXI4, CLROITR1, CLROLtF1, CLROLtP1, CLRONoEdit01, CLROTplP1a } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as cm from '../support/campaign-manager';
@@ -9,10 +10,10 @@ import { run, sql, freshLogin } from './informal-support';
 
 test.use({ actionTimeout: 20_000 });
 const AREA = 'Campaign Manager' as const;
-const LT = 'CLROLtP1';
-const ITEM = 'CLROEXI4';
-const EMPTY_ITEM = 'CLROITR1';
-const APPROVED_ITEM = 'CLROCIV1';
+const LT = CLROLtP1;
+const ITEM = CLROEXI4;
+const EMPTY_ITEM = CLROITR1;
+const APPROVED_ITEM = CLROCIV1;
 
 type St = Record<string, { dis: boolean; val: string }>;
 
@@ -40,7 +41,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-01', area: AREA, kind: 'Positive', req: 'CM.20261116.F.1.1', title: 'Item Edit shows Read Only fields greyed out, with the stored value (user who may edit items)',
     did: 'Logged in as a test user who has the right to edit items, opened an Unapproved item whose label type has Read Only fields, and looked at the Other, Basic and User tabs.',
     expected: 'Fields marked Read Only are greyed out and still show their stored value. Fields that are not Read Only can still be typed into.' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     const st = await gather(page);
     t.check(st.u2?.dis === true && st.u2.val === stored[0], `"User Defined 2" is greyed out and shows its stored value "${st.u2?.val}".`, `"User Defined 2": disabled=${st.u2?.dis}, value "${st.u2?.val}" (stored "${stored[0]}").`);
@@ -54,7 +55,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-02', area: AREA, kind: 'Positive', req: 'CM.20261116.F.1.1', title: 'Item Edit shows Read Only fields greyed out for a user who may NOT edit items',
     did: 'Logged in as a test user without the right to edit items and opened the same Unapproved item.',
     expected: 'The Read Only field is displayed greyed out with its stored value, just as for the editing user.' }, async (t) => {
-    await freshLogin(page, 'CLRONoEdit01');
+    await freshLogin(page, CLRONoEdit01);
     await cm.goToItem(page, ITEM, LT);
     const cont = page.locator('button:has-text("Continue")');
     if (await cont.count()) { t.observe('Item Edit first showed a message that the page is being edited by another user (the earlier test session still held the item). Pressed Continue to see the item.'); await t.shot(page, 'Message shown because another user still had the item open'); await cont.first().click(); await page.waitForTimeout(1000); }
@@ -69,7 +70,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-03', area: AREA, kind: 'Positive', req: 'CM.20261116.F.1.2', title: 'Saving an item does not change the Read Only value',
     did: 'Opened the Unapproved item as the editing user, changed "User Defined 3" and the Description (not Read Only) and pressed Save, then compared the database. Then put the values back.',
     expected: 'The changes to the normal fields are saved; the Read Only field keeps exactly its old value.' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     await showTab(page, 'Other');
     await page.locator('input[name="u3"]').fill('CL INF Plain 2');
@@ -95,7 +96,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-04', area: AREA, kind: 'Regression', req: 'FDM.20261116.F.1.1 (Note)', title: 'Item Number, Version Number and Label Type behave as before even when marked Read Only',
     did: 'With Version Number marked Read Only in Field Definitions (and Item Number and Label Type too, if the previous step was run), opened Item Edit and looked at the Item Number, Version and Label Type at the top of the page.',
     expected: 'They are shown exactly as before and the item opens as usual (these three are accepted in Field Definitions but not applied in Item Edit).' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     const head = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
     t.check(/Item Number:\s*CLROEXI4/.test(head) && /Version:\s*0/.test(head) && /Label Type:\s*CLROLtP1/.test(head), 'Item Number, Version and Label Type are displayed normally.', 'The header of the page is not as expected.');
@@ -109,7 +110,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-05', area: AREA, kind: 'Regression', title: 'An Approved item looks the same as before',
     did: 'Opened an Approved item of the same label type and looked at all tabs.',
     expected: 'An approved item is locked as it always was: every field is greyed out and the stored values are shown.' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, APPROVED_ITEM, LT);
     const st = await gather(page);
     const open = Object.entries(st).filter(([, v]) => !v.dis).map(([k]) => k);
@@ -120,7 +121,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-06', area: AREA, kind: 'Exploratory', req: 'CM.20261116.F.1.1', title: 'An empty Read Only field cannot be typed into',
     did: 'Opened an Unapproved item whose Read Only field is empty, clicked into the greyed-out field and tried to type.',
     expected: 'Nothing can be typed; the field stays empty.' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, EMPTY_ITEM, LT);
     await showTab(page, 'Other');
     const u2 = page.locator('input[name="u2"]');
@@ -134,8 +135,8 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-07', area: AREA, kind: 'Exploratory', req: 'FDM.20261116.F.1.2', title: 'The same field is editable on a label type where it is NOT Read Only',
     did: 'Opened an Unapproved item of a different test label type (where "User Defined 2" is not marked Read Only) and looked at the same field.',
     expected: 'The field is editable there: Read Only applies only to the label type it was set on.' }, async (t) => {
-    await freshLogin(page, 'CLROAll01');
-    await cm.goToItem(page, 'CLROCNI2', 'CLROLtF1');
+    await freshLogin(page, CLROAll01);
+    await cm.goToItem(page, CLROCNI2, CLROLtF1);
     await showTab(page, 'Other');
     const u2 = page.locator('input[name="u2"]');
     t.check(await u2.isEnabled(), 'On the other label type the field can be edited.', 'The field is greyed out on a label type where Read Only was not set.');
@@ -181,7 +182,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     const a = dbItem(ITEM);
     t.check(a[1] === 'CL INF MIU u3', 'The normal field has the new value.', `The normal field holds "${a[1]}".`);
     t.check(a[0] === stored[0], 'The Read Only field is unchanged.', `The Read Only field changed to "${a[0]}".`);
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     await showTab(page, 'Other');
     await page.locator('input[name="u3"]').fill(stored[1]);
@@ -207,7 +208,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     t.info(`API answer: status ${r.status}, ${JSON.stringify(r.json?.results?.[0] ?? r.json).slice(0, 200)}`);
     t.check(r.status === 200 && r.json?.success === true && r.json?.results?.[0]?.success === true, 'The API accepted the update.', `The API refused: ${r.text.slice(0, 200)}`);
     t.check(dbItem(ITEM)[0] === 'CL INF API Value', 'The database now holds the value sent by the API.', `The database holds "${dbItem(ITEM)[0]}".`);
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     await showTab(page, 'Other');
     t.check(await page.locator('input[name="u2"]').isDisabled(), 'Item Edit shows the new value and the field is still greyed out.', 'The field is editable in Item Edit.');
@@ -223,7 +224,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     const a = dbItem(ITEM);
     t.check(a[1] === 'CL INF API u3', 'The normal field has the new value.', `The normal field holds "${a[1]}".`);
     t.check(a[0] === 'CL INF API Value', 'The Read Only field kept its value.', `The Read Only field is "${a[0]}".`);
-    await freshLogin(page, 'CLROAll01');
+    await freshLogin(page, CLROAll01);
     await cm.goToItem(page, ITEM, LT);
     await showTab(page, 'Other');
     await t.shot(page, 'Item Edit after the second API update');
@@ -233,7 +234,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     did: 'Sent the same Items API update with a valid user who has no access to this label type (security removed again).',
     expected: 'The update is refused and the stored value does not change.' }, async (t) => {
     const before = dbItem(ITEM)[0];
-    const r = await http('POST', 'Items/CreateOrUpdate', { body: apiRec([{ shareName: 'I_u2', value: 'CL INF API DENIED' }]), user: 'CLAPINoApi01' });
+    const r = await http('POST', 'Items/CreateOrUpdate', { body: apiRec([{ shareName: 'I_u2', value: 'CL INF API DENIED' }]), user: CLAPINoApi01 });
     t.info(`API answer: status ${r.status}, ${r.text.slice(0, 200)}`);
     t.check(!(r.status === 200 && r.json?.results?.[0]?.success === true), 'The update was refused.', 'The update was accepted for a user without API rights.');
     t.check(dbItem(ITEM)[0] === before, 'The stored value did not change.', `The stored value changed to "${dbItem(ITEM)[0]}".`);
@@ -245,7 +246,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
   await run(page, { id: 'CM-13', area: AREA, kind: 'Exploratory', req: 'FDM.20261116.F.1.1 (Note)', title: 'Create New Item still works when Item Number, Version Number and Label Type are marked Read Only',
     did: 'Created a brand-new item of the test label type from Campaign Manager, looked at the new item, filled the template and description and saved it.',
     expected: 'The item is created and saved without problems; its Read Only field is greyed out (the item is Unapproved) and empty.' }, async (t) => {
-    const itemNumber = 'CLINF' + Date.now().toString().slice(-6);
+    const itemNumber = CLINF + Date.now().toString().slice(-6);
     await freshLogin(page); await openMenuItem(page, 'Campaign Manager'); const cmFrame = await findFrame(page, 'campaignmanager'); await page.waitForTimeout(1000);
     await cmFrame.click('#btnCreateNew');
     await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
@@ -259,7 +260,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     await page.waitForTimeout(500);
     t.check(await ef.locator('input[name="u2"]').isDisabled(), 'On the brand-new item the Read Only field is greyed out.', 'The Read Only field is editable on the new item.');
     await t.shot(page, `New item ${itemNumber}: Read Only field greyed out and empty`);
-    await ef.selectOption('select[name="txtTemplateName"]', 'CLROTplP1a');
+    await ef.selectOption('select[name="txtTemplateName"]', CLROTplP1a);
     await ef.fill('input[name="txtDescription"]', 'Informal Read Only test item');
     await ef.click('button:has-text("Save")');
     await page.waitForTimeout(2000);

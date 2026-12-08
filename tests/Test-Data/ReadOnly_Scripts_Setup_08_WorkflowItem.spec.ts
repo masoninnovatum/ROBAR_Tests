@@ -1,16 +1,17 @@
 // Read Only dry runs, step 8: ITM3 of IM_CreateNewItem-1.26 = "an unapproved effective item associated with an open workflow (Document Owner = Workflow)": CLROCNI3W (Carton Label, template A1SuperTemplate: Send to Workflow makes a PDF and the headless CLROTpl* copies have no label characteristics, so their PDF fails),
 // submitted through Campaign Manager's "Send to Workflow" bulk action with the CL fixture preset CLAPIWFPreset01 (one step, user seed user, no notifications). The workflow stays OPEN on purpose.
 import { test, expect } from '@playwright/test';
+import { CLAPIWFPreset01, CLROCNI3W, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { execFileSync } from 'child_process';
 import * as cm from '../support/campaign-manager';
 import { DB_NAME, DB_SERVER } from '../API/api-fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
-const ITEM = 'CLROCNI3W';
-const LT = 'Carton Label';
-const TPL = process.env.RO_SOURCE_TEMPLATE ?? 'A1SuperTemplate'; // VAL703: A1Template
-const PRESET = process.env.RO_WF_PRESET ?? 'CLAPIWFPreset01'; // VAL703: CLExpPre917560 (one step, seed user, no notifications)
+const ITEM = CLROCNI3W;
+const LT = STD_LABEL_TYPE;
+const TPL = process.env.RO_SOURCE_TEMPLATE ?? STD_TEMPLATE; // VAL703: A1Template
+const PRESET = process.env.RO_WF_PRESET ?? CLAPIWFPreset01; // VAL703: CLExpPre917560 (one step, seed user, no notifications)
 
 function owner(): string {
   const q = `SET NOCOUNT ON; SELECT ISNULL(DocumentOwner,'') + ':' + ISNULL(ApprovedBy,'') FROM Items WHERE ItemNumber='${ITEM}' AND LabelType='${LT}'`;

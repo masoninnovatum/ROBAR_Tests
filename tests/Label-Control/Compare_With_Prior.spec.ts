@@ -23,20 +23,21 @@
 //   this run's items onto page 2, so rows "vanished". Filter on a per-run stamp instead.
 
 import { test, expect } from '@playwright/test';
+import { CLLCRC, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 test('Compare With Prior reports a clean per-record error for items with no prior LCN', async ({ page }) => {
   test.setTimeout(420_000);
   await login(page);
 
   const stamp = Date.now().toString().slice(-6);
-  const itemA = 'CLLCRC' + stamp + 'A';
-  const itemB = 'CLLCRC' + stamp + 'B';
+  const itemA = CLLCRC + stamp + 'A';
+  const itemB = CLLCRC + stamp + 'B';
 
   async function createApproveItem(itemNumber: string): Promise<void> {
     await openMenuItem(page, 'Campaign Manager');
@@ -107,7 +108,7 @@ test('Compare With Prior reports a clean per-record error for items with no prio
     } else {
       await frame.locator("select[name$='Column']").first().selectOption('LCV_ItemNumber');
       await frame.locator("select[name$='Operator']").first().selectOption('Contains');
-      await frame.locator("input[name$='Value']").first().fill('CLLCRC' + stamp);
+      await frame.locator("input[name$='Value']").first().fill(CLLCRC + stamp);
     }
 
     await frame.click('#btnRetrieveData');

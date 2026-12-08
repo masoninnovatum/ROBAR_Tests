@@ -3,6 +3,7 @@
 // Edit dialog: ItemNumber, PrintEntity and LastTouch are disabled. One throw-away lot (CLLMO<stamp>/CLLML<stamp>, item MI080301) is added, searched, edited, viewed and deleted again.
 
 import { test, expect } from '@playwright/test';
+import { CLLML, CLLMO, ENTITY_DEFAULT, MBMDPL } from '../support/fixtures';
 import { skipUnlessGlobal } from '../support/preconditions';
 import type { Frame } from '@playwright/test';
 import { login } from '../support/robar';
@@ -15,8 +16,8 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLLMO${stamp}`;
-  const lot = `CLLML${stamp}`;
+  const order = `${CLLMO}${stamp}`;
+  const lot = `${CLLML}${stamp}`;
   const ITEM = 'MI080301';
   let g: Frame;
 
@@ -38,7 +39,7 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
 
   await test.step('grid anatomy: columns, nav icons, Actions menu', async () => {
     g = await open();
-    await search('LotNum', 'Contains', 'MBMDPL');
+    await search('LotNum', 'Contains', MBMDPL);
     const headers = (await g.locator('.ui-jqgrid-htable th').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
     expect(headers).toEqual(['Actions', 'ID', 'OrderNum', 'LotNum', 'ItemNumber', 'PrintEntity', 'Expires', 'Manufactured', 'Reassay', 'U1', 'U2', 'U3', 'U4', 'U5', 'LastTouch']);
     for (const icon of ['add', 'edit', 'view', 'del'] as const) await expect(g.locator(`#${icon}_grdJqGrid`)).toBeVisible();
@@ -50,9 +51,9 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
 
   await test.step('Add: ItemNumber / PrintEntity defaults; a valid lot is added and found by an exact LotNum search', async () => {
     g = await open();
-    await search('LotNum', 'Contains', 'MBMDPL');
+    await search('LotNum', 'Contains', MBMDPL);
     const dlg = await du.openFormDialog(g, 'add');
-    expect(await dlg.locator('[name="PrintEntity"]').inputValue()).toBe('ROBAR');
+    expect(await dlg.locator('[name="PrintEntity"]').inputValue()).toBe(ENTITY_DEFAULT);
     await fill(dlg, { OrderNum: order, LotNum: lot, ItemNumber: ITEM, U1: 'pw-u1' });
     await du.submitForm(g);
     console.log(`add result error line: "${await du.formError(g)}"`);
@@ -62,7 +63,7 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
     expect(rows).toHaveLength(1);
     expect(rows[0]).toContain(order);
     expect(rows[0]).toContain(ITEM);
-    expect(rows[0]).toContain('ROBAR');
+    expect(rows[0]).toContain(ENTITY_DEFAULT);
     expect(rows[0]).toContain('pw-u1');
   });
 
@@ -110,7 +111,7 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
     console.log(`blank ROBAR records dated today: ${JSON.stringify(blanks)}`);
     if (blanks.length === 1) {
       // the blank ROBAR record = a row with the ROBAR entity that is not one of the older blank records (those carry "England" / "hello")
-      await deleteRow(g.locator('tr.jqgrow').filter({ hasText: 'ROBAR' }).filter({ hasNotText: /England|hello/ }));
+      await deleteRow(g.locator('tr.jqgrow').filter({ hasText: ENTITY_DEFAULT }).filter({ hasNotText: /England|hello/ }));
       await search('LotNum', 'Is Blank', '', false);
       await page.waitForTimeout(3000);
       expect((await du.rows(g)).filter((r) => r.startsWith('Actions ROBAR') && r.includes(mdy) && !/hello/.test(r)), 'the blank record created today is gone').toEqual([]);
@@ -119,7 +120,7 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
 
   await test.step('Add with an UNKNOWN item number (observed): the lot is created or refused', async () => {
     g = await open();
-    await search('LotNum', 'Contains', 'MBMDPL'); // the nav icons (add / edit / view / del) exist only after a Retrieve
+    await search('LotNum', 'Contains', MBMDPL); // the nav icons (add / edit / view / del) exist only after a Retrieve
     const unknown = await tryAdd({ OrderNum: `${order}X`, LotNum: `${lot}X`, ItemNumber: 'NOSUCHITEM999' });
     console.log(`unknown item add: ${JSON.stringify(unknown)}`);
     if (unknown.created) {
@@ -132,11 +133,11 @@ test('Lot Management: grid, search, add (validation), edit, view, delete, audit'
   await test.step('search operators: Contains, Exactly Matches on Order / Item / Print Entity, and no results', async () => {
     g = await open();
     expect((await search('OrderNum', 'Exactly Matches', order)).length).toBe(1);
-    expect((await search('LotNum', 'Contains', `CLLML${stamp.slice(0, 4)}`)).some((r) => r.includes(lot))).toBe(true);
+    expect((await search('LotNum', 'Contains', `${CLLML}${stamp.slice(0, 4)}`)).some((r) => r.includes(lot))).toBe(true);
     const byItem = await search('ItemNumber', 'Exactly Matches', ITEM);
     expect(byItem.every((r) => r.includes(ITEM))).toBe(true);
-    const byEntity = await search('PrintEntity', 'Exactly Matches', 'ROBAR');
-    expect(byEntity.every((r) => r.includes('ROBAR'))).toBe(true);
+    const byEntity = await search('PrintEntity', 'Exactly Matches', ENTITY_DEFAULT);
+    expect(byEntity.every((r) => r.includes(ENTITY_DEFAULT))).toBe(true);
     const none = await search('LotNum', 'Exactly Matches', 'NOLOT-DOES-NOT-EXIST', false);
     expect(none).toEqual([]);
     expect(await g.locator('body').innerText()).toMatch(/No records to view/i);

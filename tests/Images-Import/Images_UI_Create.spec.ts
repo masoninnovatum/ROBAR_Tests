@@ -1,5 +1,6 @@
 // Investigation 2026-10-30: does the ECN field of the Images schema persist when the record is created in the UI (no import)?
 import { test } from '@playwright/test';
+import { CLIMGU } from '../support/fixtures';
 import * as path from 'path';
 import * as mdm from '../support/master-data';
 import { findFrame } from '../support/robar';
@@ -9,7 +10,7 @@ const OUT = path.join(__dirname, '..', '..', 'runs', 'Images_Import_Lang_Overlap
 
 test('Images: create a record in the UI with ECN + Revision, save, reopen', async ({ page }) => {
   test.setTimeout(400_000);
-  const item = 'CLIMGU' + Date.now().toString().slice(-6);
+  const item = CLIMGU + Date.now().toString().slice(-6);
   const g = await mdm.openMasterData(page);
   await mdm.selectSchema(g, 'Images');
   await mdm.openNewRecordAction(g);

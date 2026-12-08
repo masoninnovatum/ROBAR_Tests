@@ -6,6 +6,7 @@
 // Stages share their identifiers through state.json (scratchpad), so a failed stage can be re-run alone. HEADED (BarTender through FlaUI). Reuses the proven flows of DITs/DIT-6151/Execute_UAT_6151.spec.ts.
 
 import { test, expect } from '@playwright/test';
+import { MBPDF2, MBPDF6, MBPDFT, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -72,7 +73,7 @@ async function createApprovedItem(page: Page, itemNumber: string, templateName: 
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible', timeout: 10_000 });
   await cmFrame.fill('#txtItemNumber', itemNumber);
-  await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+  await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
   await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
   const editFrame = await findFrame(page, 'items/edit');
   await editFrame.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
@@ -105,7 +106,7 @@ test('stage T1 - template MBPDFT<stamp> version 0, approved', async ({ page }) =
   test.setTimeout(600_000);
   assertTst703();
   await login(page);
-  const templateName = 'MBPDFT' + Date.now().toString().slice(-6);
+  const templateName = MBPDFT + Date.now().toString().slice(-6);
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
   await frame.click('#drpMainActions');
@@ -114,7 +115,7 @@ test('stage T1 - template MBPDFT<stamp> version 0, approved', async ({ page }) =
   await page.waitForTimeout(1000);
   await frame.fill('#txtTemplateName', templateName);
   await frame.fill('#txtDescription', 'UAT CM MDM PDF test data template');
-  await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+  await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
   await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
   await page.waitForTimeout(500);
   const [createResponse, tokenResponse] = await Promise.all([
@@ -189,7 +190,7 @@ test('stage I6 - approved item MBPDF6<stamp> on the template (latest template ve
   const { templateName } = readState();
   expect(templateName, 'run T1/T2 first').toBeTruthy();
   await login(page);
-  const item6 = 'MBPDF6' + Date.now().toString().slice(-6);
+  const item6 = MBPDF6 + Date.now().toString().slice(-6);
   await createApprovedItem(page, item6, templateName);
   writeState({ item6 });
   log(`I6 done: ${item6}`);
@@ -199,7 +200,7 @@ test('stage I2 - approved item MBPDF2<stamp> on A1SuperTemplate + Master Data re
   test.setTimeout(420_000);
   assertTst703();
   await login(page);
-  const item2 = 'MBPDF2' + Date.now().toString().slice(-6);
+  const item2 = MBPDF2 + Date.now().toString().slice(-6);
   await createApprovedItem(page, item2, cm.TEMPLATE);
   // Master Data record with the same item number, approved, then a new (unapproved) version
   writeState({ item2 });

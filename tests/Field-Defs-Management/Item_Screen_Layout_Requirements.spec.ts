@@ -6,17 +6,18 @@
 // with an INLINE name editor; panels `div.tab-group-content#tabs-N-tabgrid` with `.row-template` rows (inner id `row_<field>`, handle `.tabgrippy`); Save `#saveBtn` (disabled until a change), Cancel `#cancelBtn`.
 
 import { test, expect } from '@playwright/test';
+import { CLTab, CLTabR, FD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Locator, Page } from '@playwright/test';
 import { login, findFrame } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const LABEL_TYPE = 'MBLT1';
+const LABEL_TYPE = FD_LABEL_TYPE;
 const FIELD_A = 'row_u18'; // User Defined 18, unassigned by default
 let FIELD_B = 'row_u17'; // a second UNASSIGNED user-defined field: re-chosen from the Unassigned tab at the start (u17 is not always there)
 const stamp = Date.now().toString().slice(-6);
-const TAB = `CLTab${stamp}`;
-const TAB_RENAMED = `CLTabR${stamp}`;
+const TAB = `${CLTab}${stamp}`;
+const TAB_RENAMED = `${CLTabR}${stamp}`;
 const BASELINE = { Unassigned: 17, Basic: 12, Other: 13, User: 8 };
 
 function deviation(description: string) {

@@ -6,12 +6,13 @@
 // `.fill()` on the wrong kind times out and the grid silently stays unfiltered, so always assert the filtered count before editing the first row.
 
 import { test, expect } from '@playwright/test';
+import { CLCT, MBCodesTest } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const TYPE = 'MBCodesTest';
+const TYPE = MBCodesTest;
 
 /** A ValMaster requirement (source of truth) the live system does not meet: recorded as a test annotation, not a failure. */
 function deviation(requirement: string, expected: string, actual: string): void {
@@ -80,7 +81,7 @@ async function pickType(page: Page, type: string): Promise<void> {
 test('Codes Management: anatomy, filters, sort / paging, Add validations and create, Edit rules', async ({ page }) => {
   test.setTimeout(900_000);
   const stamp = Date.now().toString().slice(-6);
-  const CODE = `CLCT${stamp}`;
+  const CODE = `${CLCT}${stamp}`;
   await login(page);
   await openMenuItem(page, 'Codes Management');
   await findFrame(page, 'InnoPages/Codes/Management');

@@ -20,6 +20,7 @@
 // matters to CheckForSameFileType.
 
 import path from 'path';
+import { CLReplaceTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { test, expect } from '@playwright/test';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import { resolveBtwFile } from '../support/templates';
@@ -38,7 +39,7 @@ test('replace template rejects a mismatched file type and replaces the template 
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLReplaceTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLReplaceTest + Math.floor(Math.random() * 100000);
   const sharename = 'I_Num';
   const wrongTypeFile = path.join(__dirname, '..', '..', 'package.json');
   const replacementBtwFile = resolveBtwFile();
@@ -51,7 +52,7 @@ test('replace template rejects a mismatched file type and replaces the template 
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Replace Template)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Blank starter file -- the whole point of this test is to replace its content with a
     // different, real .btw file below, so what's in it here doesn't matter.
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
@@ -121,7 +122,7 @@ test('replace template rejects a mismatched file type and replaces the template 
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(`Template Name: ${templateName}`);
     await expect(dialog).toContainText('Template Version: 0');
-    await expect(dialog).toContainText('Label Type: Carton Label');
+    await expect(dialog).toContainText(`Label Type: ${STD_LABEL_TYPE}`);
     await expect(submitButton).toBeDisabled();
 
     await Promise.all([
@@ -158,7 +159,7 @@ test('replace template rejects a mismatched file type and replaces the template 
     // dynamically-built confirmation div doesn't have. Exclude those instead of matching by text
     // alone, since the confirmation text itself is dynamic (includes the template name).
     const confirmMessage = frame.locator('.message-warning:not(.message-compact)');
-    await expect(confirmMessage).toContainText(`Are you sure you want to replace ${templateName} v0 Carton Label?`);
+    await expect(confirmMessage).toContainText(`Are you sure you want to replace ${templateName} v0 ${STD_LABEL_TYPE}?`);
 
     await frame.locator('#btnConfirmReplaceTemplateCancel').click();
     await page.waitForTimeout(500);

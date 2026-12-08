@@ -5,6 +5,7 @@
 // so: no View_LabelTypes -> no tile; View only -> read-only; + Web_LabelTypes -> Add/Edit/Excel Import. Roles are read at LOGIN.
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
@@ -67,7 +68,7 @@ test('Label Type Management: tile, read-only mode and edit rights follow View_La
       }
       await tf.locator('select[name="dvFilters[0].Column"]').selectOption('LabelType', { timeout: 5000 });
       await tf.locator('select[name="dvFilters[0].Operator"]').selectOption({ label: 'Exactly Matches' }, { timeout: 5000 });
-      await tf.locator('input[name="dvFilters[0].Value"]').fill('MBLT1', { timeout: 5000 });
+      await tf.locator('input[name="dvFilters[0].Value"]').fill(FD_LABEL_TYPE, { timeout: 5000 });
       await tf.click('#btnRetrieveData', { timeout: 5000 });
       await tf.locator('tr.jqgrow').first().waitFor({ timeout: 15_000 });
       await tf.locator('tr.jqgrow').first().click({ timeout: 5000 });

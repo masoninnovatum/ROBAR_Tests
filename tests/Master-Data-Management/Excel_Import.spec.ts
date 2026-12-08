@@ -6,6 +6,7 @@
 // Override, and the overwrite prompt (unapproved record updated IN PLACE; approved record gets a NEW unapproved version; "No" = no job).
 
 import { test, expect } from '@playwright/test';
+import { CLXLI, MD_SCHEMA } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -21,7 +22,7 @@ const DUNS = '118117576'; // the one real Labeler Duns record ("Innovatum") on T
 test('Excel Import: template, valid import, failure modes, override and the overwrite prompt', async ({ page }) => {
   test.setTimeout(900_000);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLXLI${stamp}`;
+  const prefix = `${CLXLI}${stamp}`;
   await mdm.openMasterData(page);
 
   /** Opens the Master Data grid for the prefix and returns the version rows' texts ("<item> <version>"). */
@@ -30,7 +31,7 @@ test('Excel Import: template, valid import, failure modes, override and the over
     // Job Detail tabs still open.
     await closeAllModuleTabs(page);
     const frame = await mdm.reopenMasterData(page);
-    const rows = await mdm.retrieve(page, frame, { value, expectRows, schema: 'RobarMasterData' }); // the grid remembers the last schema another spec used (e.g. Images)
+    const rows = await mdm.retrieve(page, frame, { value, expectRows, schema: MD_SCHEMA }); // the grid remembers the last schema another spec used (e.g. Images)
     await page.waitForTimeout(2500);
     return { frame, rows, texts: (await rows.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').replace('Actions', '').trim().split(' ').slice(0, 2).join(' ')).sort() }; // item + version only: the grid may also show saved extra columns (Brand Name ...)
   };

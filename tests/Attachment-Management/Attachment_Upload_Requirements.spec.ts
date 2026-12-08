@@ -4,6 +4,7 @@
 // Attachment_Management_Requirements.spec.ts). Everything else only selects files in the grid (nothing is submitted).
 
 import { test, expect } from '@playwright/test';
+import { MBAUT } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -25,7 +26,7 @@ test('Attachment Upload vs ValMaster: grid, File Purpose list, popups, excluded 
   const excluded = await readGlobalSetting(page, 'AttachUploadExcludedExt').catch(() => undefined);
   console.log(`SETTING AttachUploadExcludedExt = ${excluded}`);
   const stamp = Date.now().toString().slice(-6);
-  const group = `MBAUT${stamp}`;
+  const group = `${MBAUT}${stamp}`;
   const tmp = path.join(os.tmpdir(), `mb_au_${stamp}`);
   fs.mkdirSync(tmp, { recursive: true });
   const mk = (name: string, body = 'Playwright attachment upload probe') => {

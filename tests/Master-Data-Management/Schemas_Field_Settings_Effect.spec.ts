@@ -11,11 +11,12 @@
 //   PW Hidden   Short Text, Visible UNCHECKED (does not render at all), Default Value "HiddenVal"
 
 import { test, expect } from '@playwright/test';
+import { MBNonItemschema2 } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as mdm from '../support/master-data';
 import * as sch from '../support/schemas';
 
-const FIXTURE = 'MBNonItemschema2';
+const FIXTURE = MBNonItemschema2;
 
 test('Schema field settings show up on a blank New Record page (required, length, mask, default, protected, hidden)', async ({ page }) => {
   test.setTimeout(420_000);

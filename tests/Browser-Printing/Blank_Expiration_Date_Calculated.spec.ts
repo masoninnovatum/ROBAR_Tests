@@ -14,6 +14,7 @@
 // this screen before that submit, which is all REQ-9's oracle needs.
 
 import { test, expect } from '@playwright/test';
+import { CLEXP } from '../support/fixtures';
 import { skipUnlessPrintConfig } from '../support/preconditions';
 import { login } from '../support/robar';
 import { openPrintByOrder, nativeClick, orderNumberId, itemNumberId, nextButtonId } from '../support/printing';
@@ -24,7 +25,7 @@ test('blank expiration date is calculated from manufacturing date + shelf life o
   await login(page);
   const frame = await openPrintByOrder(page);
 
-  const orderNumber = 'CLEXP' + Math.floor(Math.random() * 100000);
+  const orderNumber = CLEXP + Math.floor(Math.random() * 100000);
   const itemNumber = 'MI080301'; // confirmed live, existing approved test item (see exploratory-session-log-robar-print.md)
 
   await test.step('enter a brand-new Order+Item combo', async () => {

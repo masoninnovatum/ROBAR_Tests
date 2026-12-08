@@ -5,6 +5,7 @@
 // Print by Order: Override Batch Qty 10 and read the Copy field (plain item A would give 32). Multi Document Printing: Override + Save batch 10 and read Copies. The unprinted lots are deleted at the end.
 
 import { test, expect } from '@playwright/test';
+import { CLBQZL, CLBQZO, ENTITY_DEFAULT, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import { login } from '../support/robar';
@@ -32,8 +33,8 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
 
   const copyByOrder = async (itemNumber: string, batch: string | null): Promise<string> => {
     n += 1;
-    const order = `CLBQZO${stamp}${n}`;
-    const lot = `CLBQZL${stamp}${n}`;
+    const order = `${CLBQZO}${stamp}${n}`;
+    const lot = `${CLBQZL}${stamp}${n}`;
     lots.push(lot);
     const pb = new PrintByLot(page, 'Print by order');
     await pb.open();
@@ -66,7 +67,7 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
 
   const copiesInMdp = async (itemNumber: string, batch: string): Promise<string> => {
     n += 1;
-    const lot = `CLBQZL${stamp}${n}`;
+    const lot = `${CLBQZL}${stamp}${n}`;
     lots.push(lot);
     await page.locator('li.ui-tabs-tab:has-text("Multi Document Printing") .ui-icon-close').click({ timeout: 2000 }).catch(() => {});
     await page.locator('li.ui-tabs-tab:has-text("Main Menu")').click({ timeout: 3000 }).catch(() => {});
@@ -80,8 +81,8 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
       await page.waitForTimeout(1000);
       f = frame();
     }
-    await f.locator('select').first().selectOption({ label: 'ROBAR' }).catch(() => {});
-    await f.locator('input[name="FlexLot_OrderNum"]').fill(`CLBQZO${stamp}${n}`);
+    await f.locator('select').first().selectOption({ label: ENTITY_DEFAULT }).catch(() => {});
+    await f.locator('input[name="FlexLot_OrderNum"]').fill(`${CLBQZO}${stamp}${n}`);
     await f.locator('input[name="FlexLot_LotNum"]').fill(lot);
     await f.locator('input[name="FlexLot_ItemNumber"]').fill(itemNumber);
     await f.locator('input[name="FlexLot_ItemNumber"]').press('Tab');
@@ -95,7 +96,7 @@ test('serialized templates (S_USerial / S_Ser): Copy on Print by Order and Copie
     }
     f = frame();
     const pdfRow = f.locator('tr').filter({ has: f.locator('select') }).filter({ hasText: 'Microsoft Print to PDF' }).last();
-    await pdfRow.locator('select').filter({ hasText: /Select a label type|Carton Label/ }).selectOption({ label: 'Carton Label' });
+    await pdfRow.locator('select').filter({ hasText: /Select a label type|Carton Label/ }).selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
     const blank = await f.locator('input[name=txtCopies]').last().inputValue();
     await f.locator('#overrideLotCheckBox').click();

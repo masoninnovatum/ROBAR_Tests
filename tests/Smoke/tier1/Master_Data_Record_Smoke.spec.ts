@@ -2,13 +2,14 @@
 // and found again with Retrieve Data. Records cannot be deleted: one CLSmkMdm<stamp> record is left behind per run.
 
 import { test, expect } from '@playwright/test';
+import { CLSmkMdm, MD_SCHEMA } from '../../support/fixtures';
 import { USERNAME } from '../../support/robar';
 import * as mdm from '../../support/master-data';
 
 test('@smoke @tier1 new Master Data record: create, approve, retrieve', async ({ page }) => {
   test.setTimeout(300_000);
   let frame = await mdm.openMasterData(page);
-  const item = `CLSmkMdm${Date.now().toString().slice(-6)}`;
+  const item = `${CLSmkMdm}${Date.now().toString().slice(-6)}`;
 
   await test.step('create a valid record', async () => {
     await mdm.createValidRecord(page, frame, { itemNumber: item });
@@ -22,7 +23,7 @@ test('@smoke @tier1 new Master Data record: create, approve, retrieve', async ({
 
   await test.step('back to the grid: Retrieve Data finds the approved record', async () => {
     frame = await mdm.backToGrid(page, frame);
-    const rows = await mdm.retrieveVerified(page, frame, { column: 'ItemNumber', operator: 'Contains', value: item, forItems: 'Approved', schema: 'RobarMasterData', expectRows: 1 });
+    const rows = await mdm.retrieveVerified(page, frame, { column: 'ItemNumber', operator: 'Contains', value: item, forItems: 'Approved', schema: MD_SCHEMA, expectRows: 1 });
     expect(await rows.count(), 'Retrieve Data finds the new approved record exactly once').toBe(1);
   });
 });

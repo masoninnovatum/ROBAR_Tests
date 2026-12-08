@@ -3,6 +3,7 @@
 // templates, no BarTender editor opened) submitted to workflows (WF3/WF4). Writes the real ids to test-data/dryrun-wm-export.json.
 // The e-signature vote that approves WF2 is NOT automated (left to the tester).
 import { test, expect } from '@playwright/test';
+import { CLExpItm, CLExpPre, CLExpTmp, PLAIN_TEMPLATE, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import { login, openMenuItem, findFrame, BASE_URL, USERNAME } from '../support/robar';
@@ -19,7 +20,7 @@ test('build WM_ExportToExcel-18.1 data', async ({ page }) => {
   await login(page);
   const keepAlive = setInterval(() => { page.evaluate(() => { const w = window as unknown as { RefreshTimeout?: () => void }; if (typeof w.RefreshTimeout === "function") w.RefreshTimeout(); }).catch(() => {}); }, 45_000);
   const stamp = (state.stamp ??= Date.now().toString().slice(-6)); save();
-  const preset = (state.PRESET1 ??= `CLExpPre${stamp}`);
+  const preset = (state.PRESET1 ??= `${CLExpPre}${stamp}`);
   let f: Frame;
 
   if (!state.presetDone) {
@@ -35,18 +36,18 @@ test('build WM_ExportToExcel-18.1 data', async ({ page }) => {
     await openMenuItem(page, 'Campaign Manager');
     const cmFrame = await findFrame(page, 'campaignmanager');
     await page.waitForTimeout(1500);
-    const itemNumber = state[key] ?? `CLExpItm${tag}${stamp}`;
+    const itemNumber = state[key] ?? `${CLExpItm}${tag}${stamp}`;
     let editFrame: Frame;
     if (state[key]) { editFrame = cmFrame; } else {
     await cmFrame.click('#btnCreateNew');
     await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
     await cmFrame.fill('#txtItemNumber', itemNumber);
-    await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+    await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
     await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
     editFrame = await findFrame(page, 'items/edit');
     await editFrame.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(500);
-    await editFrame.selectOption('select[name="txtTemplateName"]', 'A1Template');
+    await editFrame.selectOption('select[name="txtTemplateName"]', PLAIN_TEMPLATE);
     await editFrame.fill('input[name="txtDescription"]', `Dry run ${key}`);
     await editFrame.click('button:has-text("Save")');
     await page.waitForTimeout(1500);
@@ -76,12 +77,12 @@ test('build WM_ExportToExcel-18.1 data', async ({ page }) => {
     await openMenuItem(page, 'Template Management');
     const tm = await findFrame(page, 'TemplateManagement');
     for (const key of ['TMP2', 'TMP3']) {
-      const name = `CLExpTmp${key.slice(3)}${stamp}`;
+      const name = `${CLExpTmp}${key.slice(3)}${stamp}`;
       await tm.click('#drpMainActions'); await page.waitForTimeout(500);
       await tm.click('#actCreateTemplate', { force: true }); await page.waitForTimeout(1000);
       await tm.fill('#txtTemplateName', name);
       await tm.fill('#txtDescription', `Dry run ${key}`);
-      await tm.selectOption('#ddlLabelType', { value: 'Carton Label' });
+      await tm.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
       await tm.setInputFiles('#newFileInput', resolveBtwFile());
       await page.waitForTimeout(500);
       const [createResponse] = await Promise.all([

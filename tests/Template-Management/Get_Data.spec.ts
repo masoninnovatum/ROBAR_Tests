@@ -30,6 +30,7 @@
 // checkbox options in the dialog.
 
 import { test, expect } from '@playwright/test';
+import { CLGetDataTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as cm from '../support/campaign-manager';
 import * as bartender from '../support/bartender';
@@ -47,7 +48,7 @@ test('get data loads the associated item\'s data into the template, then restore
   await openMenuItem(page, 'Template Management');
   const tmFrame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLGetDataTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLGetDataTest + Math.floor(Math.random() * 100000);
 
   await test.step('create a template with real Item-level sharenames (A1SuperTemplate content)', async () => {
     await tmFrame.click('#drpMainActions');
@@ -57,7 +58,7 @@ test('get data loads the associated item\'s data into the template, then restore
 
     await tmFrame.fill('#txtTemplateName', templateName);
     await tmFrame.fill('#txtDescription', 'Created via automated Playwright test (Get Data)');
-    await tmFrame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await tmFrame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Confirmed live building Replace_Template.spec.ts: A1SuperTemplate_v0.btw is a real,
     // fully-built template with actual Item-level sharenames already bound (e.g. "I_Num") --
     // exactly what Get Data needs to have something to replace.

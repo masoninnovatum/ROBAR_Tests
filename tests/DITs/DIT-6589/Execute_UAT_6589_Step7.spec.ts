@@ -6,6 +6,7 @@
 // the Campaign Manager tab (no "Master Data" button on that view) when it tried to click it.
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import { findFrame } from '../../support/robar';
 import * as mdm from '../../support/master-data';
 import * as fs from 'fs';
@@ -41,7 +42,7 @@ test('DIT #6589 step 7 - Master Data Management record', async ({ page }) => {
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
 
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, ITEM_NUMBER, 'DIT #6589 regression UAT master data record');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible();

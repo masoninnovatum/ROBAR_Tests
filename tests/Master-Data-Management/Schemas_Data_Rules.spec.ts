@@ -5,6 +5,7 @@
 // Confirmed live 2026-11-03 (headless). Non-item grid: no For Items / Latest / Effective controls; add a criteria row on the field CAPTION (`CL Unique`) and Retrieve.
 
 import { test, expect } from '@playwright/test';
+import { MBNonItemschema2 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, findFrame, openMenuItem } from '../support/robar';
 import * as mdm from '../support/master-data';
@@ -16,7 +17,7 @@ test.use({ actionTimeout: 20_000 });
 
 const stamp = Date.now().toString().slice(-6);
 const UNIQ = `CLU${stamp}`;
-const FIXTURE = 'MBNonItemschema2';
+const FIXTURE = MBNonItemschema2;
 const OTHER_SHARE = 'md_brand'; // the Brand Name share name of RobarMasterData
 
 function deviation(description: string) {

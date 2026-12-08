@@ -41,6 +41,7 @@
 // because of Part 1.
 
 import { test, expect } from '@playwright/test';
+import { CLSide, CLSideItm, CLZZL, CLZZO, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as flaui from '../../scripts/flaui_bridge';
@@ -117,7 +118,7 @@ test('new template -> approved item -> Master Data record -> assign LCN -> relea
 
   await login(page);
 
-  const templateName = 'CLSide' + Math.floor(Math.random() * 100000);
+  const templateName = CLSide + Math.floor(Math.random() * 100000);
 
   await test.step('Part 1: create and approve the template (Template Management)', async () => {
     await openMenuItem(page, 'Template Management');
@@ -130,7 +131,7 @@ test('new template -> approved item -> Master Data record -> assign LCN -> relea
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via Playwright cross-module test');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 
@@ -355,7 +356,7 @@ test('new template -> approved item -> Master Data record -> assign LCN -> relea
     await page.locator('li.ui-tabs-tab:has-text("Template Management") .ui-icon-close').click();
   });
 
-  const itemNumber = 'CLSideItm' + Date.now().toString().slice(-6);
+  const itemNumber = CLSideItm + Date.now().toString().slice(-6);
 
   await test.step('Part 2: create and approve a Campaign Manager item using that template', async () => {
     await openMenuItem(page, 'Campaign Manager');
@@ -365,7 +366,7 @@ test('new template -> approved item -> Master Data record -> assign LCN -> relea
     await cmFrame.click('#btnCreateNew');
     await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
     await cmFrame.fill('#txtItemNumber', itemNumber);
-    await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+    await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
     await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
 
     const editFrame = await findFrame(page, 'items/edit');
@@ -594,9 +595,9 @@ test('new template -> approved item -> Master Data record -> assign LCN -> relea
   // ---- Part 5: print the released item in Print by Lot (Microsoft Print to PDF only) ----
   await test.step('Part 5: Print by Lot -> new lot for the new item -> real Print to PDF', async () => {
     const pbl = new PrintByLot(page);
-    const lot = 'CLZZL' + Date.now().toString().slice(-6);
+    const lot = CLZZL + Date.now().toString().slice(-6);
     await pbl.open();
-    await pbl.toLabelScreen(lot, itemNumber, 'CLZZO' + Date.now().toString().slice(-6), 'Carton Label');
+    await pbl.toLabelScreen(lot, itemNumber, CLZZO + Date.now().toString().slice(-6), STD_LABEL_TYPE);
     const labelText = await pbl.body();
     console.log(`label screen: ${labelText.slice(0, 500)}`);
     expect(labelText, 'the released LCN should be offered').toMatch(/LCN:LCN\d+/);

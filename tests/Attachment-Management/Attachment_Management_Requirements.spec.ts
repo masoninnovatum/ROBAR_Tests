@@ -4,6 +4,7 @@
 // Differences are annotated `deviation <id>` (the spec stays green).
 
 import { test, expect } from '@playwright/test';
+import { MBAUT } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import { login, openMenuItem, findFrame } from '../support/robar';
@@ -17,7 +18,7 @@ function deviation(requirement: string, expected: string, actual: string): void 
 
 test('Attachment Management vs ValMaster: web-menu entry, filters, Advanced Options, grid, pager, row Actions, Edit Attributes, View / Download', async ({ page }) => {
   test.setTimeout(900_000);
-  const last = fs.existsSync('test-data/run-results/attachment-upload-last.json') ? JSON.parse(fs.readFileSync('test-data/run-results/attachment-upload-last.json', 'utf8')) : { group: 'MBAUT' };
+  const last = fs.existsSync('test-data/run-results/attachment-upload-last.json') ? JSON.parse(fs.readFileSync('test-data/run-results/attachment-upload-last.json', 'utf8')) : { group: MBAUT };
   const group: string = last.group;
   await login(page);
 

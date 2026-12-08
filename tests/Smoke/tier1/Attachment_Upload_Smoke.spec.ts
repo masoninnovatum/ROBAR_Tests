@@ -3,6 +3,7 @@
 // Flow and selectors: Attachment-Management/Attachment_Upload_Requirements.spec.ts ("a real upload") and Attachment_Management_Requirements.spec.ts (retrieve by AttachmentGroup).
 
 import { test, expect } from '@playwright/test';
+import { CLSmkAtt } from '../../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -14,7 +15,7 @@ test.use({ actionTimeout: 20_000 });
 test('@smoke @tier1 Attachment Upload then Attachment Management lists it', async ({ page }) => {
   test.setTimeout(300_000);
   const stamp = Date.now().toString().slice(-6);
-  const group = `CLSmkAtt${stamp}`;
+  const group = `${CLSmkAtt}${stamp}`;
   const file = path.join(os.tmpdir(), `${group}.txt`);
   fs.writeFileSync(file, 'Playwright smoke test attachment');
   await login(page);

@@ -7,6 +7,7 @@
 // Uses the real mouse (FlaUI) during the BarTender step: do not touch the mouse. Run with: npx playwright test --grep @tier2 (or npm run smoke:headed)
 
 import { test, expect } from '@playwright/test';
+import { CLSmkPreset, CLSmkTpl, STD_LABEL_TYPE } from '../../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../../support/robar';
 import * as bartender from '../../support/bartender';
@@ -28,8 +29,8 @@ test('@smoke @tier2 template workflow: create a template, send it to workflow, a
     }).catch(() => {});
   }, 60_000);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLSmkPreset${stamp}`;
-  const template = `CLSmkTpl${stamp}`;
+  const preset = `${CLSmkPreset}${stamp}`;
+  const template = `${CLSmkTpl}${stamp}`;
   let workflowId = '';
   let f: Frame;
 
@@ -66,7 +67,7 @@ test('@smoke @tier2 template workflow: create a template, send it to workflow, a
       await page.waitForTimeout(1000);
       await tm.fill('#txtTemplateName', template);
       await tm.fill('#txtDescription', 'Created for the smoke test');
-      await tm.selectOption('#ddlLabelType', { value: 'Carton Label' });
+      await tm.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
       await tm.setInputFiles('#newFileInput', resolveBtwFile());
       await page.waitForTimeout(500);
       const [createResponse] = await Promise.all([

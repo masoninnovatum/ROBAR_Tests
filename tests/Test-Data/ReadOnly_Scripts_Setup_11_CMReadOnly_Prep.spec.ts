@@ -4,6 +4,7 @@
 //        ITM1 = CLROMIU1  u2 = VAL1 ("CL RO VAL1")
 //        ITM3 = CLROEXI3  u2 = Original Value ("CL RO Original"); the Items API update with the Updated Value is sent later, after Read Only is ticked.
 import { test, expect } from '@playwright/test';
+import { CLROEXI3, CLROLtP1, CLROMIU1, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -14,11 +15,11 @@ import { DB_NAME, DB_SERVER } from '../API/api-fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
-const LT = 'CLROLtP1';
-const SOURCE_FD = 'Carton Label';
+const LT = CLROLtP1;
+const SOURCE_FD = STD_LABEL_TYPE;
 const VALUES: { n: string; u2: string }[] = [
-  { n: 'CLROMIU1', u2: 'CL RO VAL1' },
-  { n: 'CLROEXI3', u2: 'CL RO Original' },
+  { n: CLROMIU1, u2: 'CL RO VAL1' },
+  { n: CLROEXI3, u2: 'CL RO Original' },
 ];
 
 function sql(q: string): string[] {

@@ -8,6 +8,7 @@
 // rejection below goes through with an empty comment) -- see Security_Gating for the rule itself.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow, PRESET_ROBAR_ONLY } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
 import * as wf from '../support/workflow';
@@ -17,7 +18,7 @@ test('create two workflows from a preset, find and inspect them, vote one approv
   await login(page);
   let f: Frame = await wf.openWorkflowManagement(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const descA = `PW workflow A ${stamp}`;
   const descB = `PW workflow B ${stamp}`;
   const ids: Record<string, string> = {};
@@ -71,7 +72,7 @@ test('create two workflows from a preset, find and inspect them, vote one approv
     await expect(submit, 'Job Description + Comment but no preset').toBeDisabled();
     const presets = (await f.locator('#drpPreset option').allInnerTexts()).map((t) => t.trim());
     expect(presets[0]).toBe('(Select a Preset)');
-    expect(presets).toEqual(expect.arrayContaining(['ROBAR Only', preset]));
+    expect(presets).toEqual(expect.arrayContaining([PRESET_ROBAR_ONLY, preset]));
     await f.locator('#drpPreset').selectOption({ label: preset });
     await page.waitForTimeout(2500);
     await expect(f.locator('body'), 'the chosen preset\'s steps are listed').toContainText(USERNAME);

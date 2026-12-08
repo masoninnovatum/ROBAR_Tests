@@ -6,6 +6,7 @@
 // bound to I_Num only.
 
 import { test, expect } from '@playwright/test';
+import { MBGDMD, MBSide } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame } from '../support/robar';
 
@@ -81,7 +82,7 @@ test('Template Management search and filter: criteria rows, operators, Approved 
     expect(await operatorsFor('LabelName'), 'text column').toEqual(textOps);
     console.log(`operators for ApprovalDateTime: ${JSON.stringify(await operatorsFor('ApprovalDateTime'))}`);
     console.log(`operators for VersionNumber: ${JSON.stringify(await operatorsFor('VersionNumber'))}`);
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     const r = await retrieve();
     expect((await f.locator('.ui-jqgrid-htable th').allInnerTexts()).map((t) => t.trim()).filter(Boolean)).toEqual([
       'Id', 'Actions', 'Template Name', 'Label Type', 'Version', 'Description', 'Effective Begin', 'Effective End', 'Approved By', 'Approval Date Time', 'Document Owner',
@@ -108,7 +109,7 @@ test('Template Management search and filter: criteria rows, operators, Approved 
   await test.step('operators on Template Name', async () => {
     await reset();
     await addRow();
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     const base = await retrieve();
     const [a, b] = base.names;
     await setRow(0, 'LabelName', 'ExactlyMatches', a);
@@ -128,7 +129,7 @@ test('Template Management search and filter: criteria rows, operators, Approved 
     await setRow(0, 'LabelName', 'DoesNotMatch', a);
     expect((await retrieve()).names).not.toContain(a);
     // two rows combine (default AND): name contains MBGDMD AND Approved By blank
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     await addRow();
     await setRow(1, 'ApprovedBy', 'IsBlank');
     const blank = await retrieve();
@@ -165,7 +166,7 @@ test('Template Management search and filter: criteria rows, operators, Approved 
   await test.step('Limit Results, Latest Version Only, Effective Only and paging', async () => {
     await reset();
     await addRow();
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     const all = await retrieve();
     expect(all.total).toBeGreaterThanOrEqual(3);
     await f.locator('#txtResultLimit').fill('2');
@@ -206,11 +207,11 @@ test('Template Management search and filter: criteria rows, operators, Approved 
     await f.locator('#dataSourceSelector').click().catch(() => {});
     // combine with a Template Name row so the result is the (few) templates this suite created
     await addRow();
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     const withBrand = await retrieve();
     console.log(`md_brand + name MBGDMD: ${withBrand.total}`);
     expect(withBrand.total, 'the MBGDMD templates (from A1SuperTemplate) are bound to md_brand').toBeGreaterThanOrEqual(3);
-    await setRow(0, 'LabelName', 'Contains', 'MBSide');
+    await setRow(0, 'LabelName', 'Contains', MBSide);
     expect((await retrieve()).total, 'MBSide templates bind only I_Num, not md_brand').toBe(0);
 
     await f.locator('#dataSourceSelector').click();
@@ -223,7 +224,7 @@ test('Template Management search and filter: criteria rows, operators, Approved 
 
     // ticking the checkbox OFF means the data source selection is ignored again
     await f.locator('#chkFilterByDataSource').uncheck();
-    await setRow(0, 'LabelName', 'Contains', 'MBGDMD');
+    await setRow(0, 'LabelName', 'Contains', MBGDMD);
     expect((await retrieve()).total).toBeGreaterThanOrEqual(3);
   });
 

@@ -5,6 +5,7 @@
 // Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { CLPOE, ENTITY_DEFAULT, ENTITY_OTHER } from '../support/fixtures';
 import { login } from '../support/robar';
 import { readGlobalSetting } from '../support/global-settings';
 import * as printing from '../support/printing';
@@ -22,8 +23,8 @@ test('Print by Order, PrintEntityRequired = Y: entity dropdown, Reason Code, new
   console.log(`PrintEntityRequired = ${setting}`);
   test.skip(setting !== 'Y', `PrintEntityRequired is ${setting}; this spec covers Y`);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLPOE${stamp}`;
-  const lot = `CLPOE${stamp}L`;
+  const order = `${CLPOE}${stamp}`;
+  const lot = `${CLPOE}${stamp}L`;
   const pbo = new PrintByLot(page, 'Print by order');
   const dd = () => pbo.f.locator(`#${printing.printEntityId}`);
   let chosen = '';
@@ -35,10 +36,10 @@ test('Print by Order, PrintEntityRequired = Y: entity dropdown, Reason Code, new
     const options = await dd().locator('option').allInnerTexts();
     const def = await dd().inputValue();
     console.log(`entity options: ${JSON.stringify(options)}; default: ${def}`);
-    expect(options).toEqual(expect.arrayContaining(['England', 'ROBAR']));
+    expect(options).toEqual(expect.arrayContaining([ENTITY_OTHER, ENTITY_DEFAULT]));
     expect(options, 'ascending').toEqual([...options].sort((a, b) => a.localeCompare(b)));
     // choose an entity that is NOT the current default, so the "last used" test below is meaningful
-    chosen = options.filter((o) => o !== def && ['England', 'ROBAR'].includes(o))[0] ?? options.find((o) => o !== def)!;
+    chosen = options.filter((o) => o !== def && [ENTITY_OTHER, ENTITY_DEFAULT].includes(o))[0] ?? options.find((o) => o !== def)!;
     console.log(`chosen entity: ${chosen}`);
   });
 

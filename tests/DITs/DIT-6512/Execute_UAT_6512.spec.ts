@@ -1,6 +1,7 @@
 // Execution of UAT_6512 (DIT #6512): Security Management must enforce PasswordMinLength / PasswordNeedsLetters / PasswordNeedsNumbers when a new user is added.
 // Run HEADED (evidence = OS-level desktop screenshots so the address bar / environment is visible). Prereq: PasswordMinLength 5, NeedsLetters Y, NeedsNumbers Y (user-set, restart done).
 import { test, expect } from '@playwright/test';
+import { MB6512A, MB6512B, MB6512C, MB6512D } from '../../support/fixtures';
 import { MB_LOGIN_GROUP } from '../../support/fixture-users';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -73,13 +74,13 @@ test('UAT 6512 execution', async ({ page }) => {
   await page.waitForTimeout(1500);
   await shot(1);
 
-  const r2 = await attempt(2, `MB6512A${stamp}`, 'a1b2');
+  const r2 = await attempt(2, `${MB6512A}${stamp}`, 'a1b2');
   expect(r2.stillOpen).toBe(true);
-  const r3 = await attempt(3, `MB6512B${stamp}`, '12345678');
+  const r3 = await attempt(3, `${MB6512B}${stamp}`, '12345678');
   expect(r3.stillOpen).toBe(true);
-  const r4 = await attempt(4, `MB6512C${stamp}`, 'abcdefgh');
+  const r4 = await attempt(4, `${MB6512C}${stamp}`, 'abcdefgh');
   expect(r4.stillOpen).toBe(true);
-  const r5 = await attempt(5, `MB6512D${stamp}`, 'abc12345');
+  const r5 = await attempt(5, `${MB6512D}${stamp}`, 'abc12345');
   expect(r5.stillOpen).toBe(false);
 
   fs.mkdirSync('test-data/run-results', { recursive: true });

@@ -6,6 +6,7 @@
 // vote), W2 is untouched (seed user can vote). Everything is closed again at the end (MBUser3's step is removed with Edit Workflows) and the preset is deleted.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
 import * as wf from '../support/workflow';
@@ -16,7 +17,7 @@ test('Workflow Management filters: Included vs Can Vote, open-for-voting, status
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame = await wf.openWorkflowManagement(page);
 

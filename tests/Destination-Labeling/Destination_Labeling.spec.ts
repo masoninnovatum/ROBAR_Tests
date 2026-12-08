@@ -5,6 +5,7 @@
 // Orders (PICKHEADER rows) cannot be deleted from the UI: this spec creates at most ONE auto-numbered order per run and one fixed order MBDLORDER1 (once).
 
 import { test, expect } from '@playwright/test';
+import { MBDLNOPE1, MBDLORDER1 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem } from '../support/robar';
 
@@ -54,13 +55,13 @@ test('Destination Labeling: launch panel, order lookup, Create Order, destinatio
   });
 
   await test.step('DL.171227.F.2.4: an unknown order number -> "No worklist elements found for the entered order number. OrderNumber: <n>"', async () => {
-    await frame(page).locator('#orderNumberInput').fill('MBDLNOPE1');
+    await frame(page).locator('#orderNumberInput').fill(MBDLNOPE1);
     await frame(page).locator('#submitOrderNumberButton').click();
     await page.waitForTimeout(4000);
     const msg = await dismiss(page);
     console.log(`unknown order message: ${msg}`);
     expect(msg).toContain('No worklist elements found for the entered order number.');
-    expect(msg).toContain('MBDLNOPE1');
+    expect(msg).toContain(MBDLNOPE1);
   });
 
   await test.step('DL.171227.F.5.9 / F.5.1: Create Order with a blank number generates ccyymmdd-NNNN; the number is then locked (F.2.1) and the Destination Code dropdown appears', async () => {
@@ -105,7 +106,7 @@ test('Destination Labeling: launch panel, order lookup, Create Order, destinatio
 
   await test.step('DL.171227.F.5.4 / F.5.5: Create Order with a typed number creates it once; the same number again -> "Order already exists"', async () => {
     const f = frame(page);
-    await f.locator('#orderNumberInput').fill('MBDLORDER1');
+    await f.locator('#orderNumberInput').fill(MBDLORDER1);
     await f.locator('#createOrderButton').click();
     await page.waitForTimeout(4000);
     // first run on a fresh environment: created (destination dropdown appears); later runs: the message
@@ -116,7 +117,7 @@ test('Destination Labeling: launch panel, order lookup, Create Order, destinatio
       // created now: reset and try the same number again
       await frame(page).locator('#btnReset').click();
       await page.waitForTimeout(4000);
-      await frame(page).locator('#orderNumberInput').fill('MBDLORDER1');
+      await frame(page).locator('#orderNumberInput').fill(MBDLORDER1);
       await frame(page).locator('#createOrderButton').click();
       await page.waitForTimeout(4000);
       again = await dismiss(page);

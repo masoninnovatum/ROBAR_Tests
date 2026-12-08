@@ -1,11 +1,12 @@
 // 2026-12-03: FD_BasicFunctions-1.1 data (alias FD4): Items field ItemNumberA "Sterile Method" of label type CLROLtFD must have Drop Down ticked and Drop Down Language = Spanish (as on TST703); VAL703 had it unticked.
 // Idempotent. Env: ROBAR_BASE_URL / ROBAR_DB_NAME for another environment. Never touches Read Only.
 import { test } from '@playwright/test';
+import { CLROLtFD } from '../support/fixtures';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
 import { sql } from '../Informal/informal-support';
 
-const LT = 'CLROLtFD';
+const LT = CLROLtFD;
 test.use({ actionTimeout: 20_000 });
 
 test('FD4 data: Drop Down + Spanish on ItemNumberA of CLROLtFD', async ({ page }) => {

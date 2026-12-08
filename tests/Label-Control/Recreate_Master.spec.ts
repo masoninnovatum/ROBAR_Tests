@@ -22,18 +22,19 @@
 //   warning and a Details link (documented from the formal script, not live-exercised here).
 
 import { test, expect } from '@playwright/test';
+import { CLLCRM, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 test('Recreate Master creates a Label Master for a freshly-assigned Label Control record', async ({ page }) => {
   test.setTimeout(420_000);
   await login(page);
 
-  const itemNumber = 'CLLCRM' + Date.now().toString().slice(-7);
+  const itemNumber = CLLCRM + Date.now().toString().slice(-7);
 
   await test.step('create and approve a Campaign Manager item (no BarTender needed)', async () => {
     await openMenuItem(page, 'Campaign Manager');

@@ -3,6 +3,7 @@
 // Flow and headers: Master-Data-Management/Excel_Import.spec.ts ("valid import").
 
 import { test, expect } from '@playwright/test';
+import { CLSmkXl, MD_SCHEMA } from '../../support/fixtures';
 import * as mdm from '../../support/master-data';
 import { importSheet, randomDi, closeAllModuleTabs } from '../../support/master-data-import';
 
@@ -11,7 +12,7 @@ const DUNS = '118117576'; // the one real Labeler Duns record ("Innovatum") on T
 
 test('@smoke @tier1 Master Data Excel Import: two records imported, job Completed', async ({ page }) => {
   test.setTimeout(400_000);
-  const prefix = `CLSmkXl${Date.now().toString().slice(-6)}`;
+  const prefix = `${CLSmkXl}${Date.now().toString().slice(-6)}`;
   await mdm.openMasterData(page);
 
   const result = await importSheet(
@@ -29,6 +30,6 @@ test('@smoke @tier1 Master Data Excel Import: two records imported, job Complete
 
   await closeAllModuleTabs(page);
   const frame = await mdm.reopenMasterData(page);
-  const rows = await mdm.retrieveVerified(page, frame, { column: 'ItemNumber', operator: 'Contains', value: prefix, schema: 'RobarMasterData', expectRows: 2 });
+  const rows = await mdm.retrieveVerified(page, frame, { column: 'ItemNumber', operator: 'Contains', value: prefix, schema: MD_SCHEMA, expectRows: 2 });
   expect(await rows.count(), 'both imported records are listed').toBe(2);
 });

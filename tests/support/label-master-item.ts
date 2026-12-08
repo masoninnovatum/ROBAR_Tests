@@ -3,13 +3,14 @@
 // as long as it still shows under "With Label Master" in Label Control.
 
 import { expect } from '@playwright/test';
+import { CLMDPM, STD_LABEL_TYPE, STD_TEMPLATE } from './fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { openMenuItem, findFrame, USERNAME, PASSWORD } from './robar';
 
-const LABEL_TYPE = 'Carton Label';
-const DEFAULT_TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const DEFAULT_TEMPLATE = STD_TEMPLATE;
 
 async function openLabelControlAndQuery(page: Page, itemNumber: string, labelMaster: string): Promise<Frame> {
   await openMenuItem(page, 'Label Control');
@@ -63,7 +64,7 @@ export async function ensureItemWithMaster(page: Page, opts: FixtureOptions = {}
     await closeLc(page);
     if (found) return saved;
   }
-  const itemNumber = (opts.prefix ?? 'CLMDPM') + Date.now().toString().slice(-7);
+  const itemNumber = (opts.prefix ?? CLMDPM) + Date.now().toString().slice(-7);
 
   await openMenuItem(page, 'Campaign Manager');
   const cmFrame = await findFrame(page, 'campaignmanager');

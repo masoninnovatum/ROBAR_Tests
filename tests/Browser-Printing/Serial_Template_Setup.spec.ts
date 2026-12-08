@@ -5,6 +5,7 @@
 // FlaUI drives the REAL mouse in BarTender: do not touch the mouse or keyboard.
 
 import { test, expect } from '@playwright/test';
+import { STD_LABEL_TYPE } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as flaui from '../../scripts/flaui_bridge';
@@ -43,7 +44,7 @@ for (const v of VARIANTS.filter((x) => !x.existing)) test(`[${v.key}] create an 
         await page.waitForTimeout(1000);
         await tm.fill('#txtTemplateName', template);
         await tm.fill('#txtDescription', `Serialized (${SHARENAME}) template for the Print to PDF serial test`);
-        await tm.selectOption('#ddlLabelType', { value: 'Carton Label' });
+        await tm.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
         await tm.setInputFiles('#newFileInput', resolveBtwFile());
         await page.waitForTimeout(500);
         const [createResponse] = await Promise.all([
@@ -83,7 +84,7 @@ for (const v of VARIANTS.filter((x) => !x.existing)) test(`[${v.key}] create an 
       await page.locator('li.ui-tabs-tab:has-text("Main Menu")').click({ timeout: 3000 }).catch(() => {});
       const item = await ensureItemWithMaster(page, { template, store: v.itemStore, prefix: v.itemPrefix });
       const saved = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-      fs.writeFileSync(FIXTURE, JSON.stringify({ ...saved, item, labelType: 'Carton Label' }, null, 2));
+      fs.writeFileSync(FIXTURE, JSON.stringify({ ...saved, item, labelType: STD_LABEL_TYPE }, null, 2));
       console.log(`FIXTURE template=${template} item=${item}`);
     });
   } finally {

@@ -8,6 +8,7 @@
 // Web-only.
 
 import { test, expect } from '@playwright/test';
+import { CLMDF } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as mdm from '../support/master-data';
 import { USERNAME } from '../support/robar';
@@ -16,7 +17,7 @@ test('For Items, Latest Version Only, Effective Only, operators and Limit Result
   test.setTimeout(600_000);
   let frame: Frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDF${stamp}`;
+  const prefix = `${CLMDF}${stamp}`;
   const [a, b, z, u] = ['A', 'B', 'Z', 'U'].map((s) => prefix + s);
 
   const approveOnEditPage = async () => {

@@ -8,6 +8,7 @@
 // without entities.
 
 import { test, expect } from '@playwright/test';
+import { CLLICO, ENTITY_DEFAULT, MBMDPL } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
@@ -25,7 +26,7 @@ test('Lot Management: each process (Add / Change / Delete / Excel Import) switch
   test.setTimeout(1_200_000);
   sec.assertMb(GROUP);
   const stamp = Date.now().toString().slice(-6);
-  const lot = `CLLICO${stamp}`;
+  const lot = `${CLLICO}${stamp}`;
   let g: Frame;
 
   const openLots = async (p: Page): Promise<Frame> => {
@@ -66,11 +67,11 @@ test('Lot Management: each process (Add / Change / Delete / Excel Import) switch
     await test.step('setup: LE_View_Lots only; the MB user gets the ROBAR entity; the test user adds the throw-away lot', async () => {
       await login(page);
       await sec.setGroupProcesses(page, GROUP, BASE);
-      await setUserPrintEntities(page, MB, ['ROBAR']);
+      await setUserPrintEntities(page, MB, [ENTITY_DEFAULT]);
       g = await openLots(page);
-      await du.retrieve(page, g, 'LotNum', 'Contains', 'MBMDPL', { expectRows: false });
+      await du.retrieve(page, g, 'LotNum', 'Contains', MBMDPL, { expectRows: false });
       await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
-      const dlg = await du.openFormDialog(g, 'add', { entity: 'ROBAR' });
+      const dlg = await du.openFormDialog(g, 'add', { entity: ENTITY_DEFAULT });
       await dlg.locator('[name="OrderNum"]').fill(`${lot}O`);
       await dlg.locator('[name="LotNum"]').fill(lot);
       await dlg.locator('[name="ItemNumber"]').fill('MI080301');

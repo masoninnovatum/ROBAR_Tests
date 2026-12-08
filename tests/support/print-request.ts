@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import * as printing from './printing';
 import * as bartender from './bartender';
 import { PrintByLot, PDF } from './print-by-lot';
+import { STD_LABEL_TYPE } from './fixtures';
 
 export interface OrderScreenOptions {
   /** the lot already exists (second visit) */
@@ -41,7 +42,7 @@ export async function toOrderLabelScreen(page: Page, order: string, lot: string,
     }
     await pb.next();
   } else {
-    await pb.f.getByRole('radio', { name: /Carton Label/ }).check({ timeout: 5000 }).catch(() => {});
+    await pb.f.getByRole('radio', { name: STD_LABEL_TYPE }).check({ timeout: 5000 }).catch(() => {});
   }
   await bartender.confirmSentinelLaunchPrompt(page, pb.pid).catch(() => {});
   await page.waitForTimeout(6000);

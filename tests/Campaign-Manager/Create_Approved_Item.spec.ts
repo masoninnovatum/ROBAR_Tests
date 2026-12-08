@@ -14,10 +14,11 @@
 // wider module reference this was cross-checked against.
 
 import { test, expect } from '@playwright/test';
+import { STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 test('create a new Campaign Manager item and approve it', async ({ page }) => {
   await login(page);

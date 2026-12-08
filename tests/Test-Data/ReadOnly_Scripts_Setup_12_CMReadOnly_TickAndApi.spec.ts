@@ -2,13 +2,14 @@
 // (2) send the Items API update to CLROEXI3 (ITM3: Original "CL RO Original" -> Updated "CL RO Updated"), temporary LT_CLROLtP1 grant on CLAPIGrp restored afterwards.
 // Idempotent: skips what is already done. Env: ROBAR_BASE_URL / ROBAR_DB_NAME for another environment.
 import { test } from '@playwright/test';
+import { CLROEXI3, CLROLtP1 } from '../support/fixtures';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
 import { http, setGroupProcess, lt as hasLt, labelNameOf } from '../API/api-support';
 import { sql } from '../Informal/informal-support';
 
-const LT = 'CLROLtP1';
-const ITEM = 'CLROEXI3';
+const LT = CLROLtP1;
+const ITEM = CLROEXI3;
 const UPDATED = 'CL RO Updated';
 test.use({ actionTimeout: 20_000 });
 

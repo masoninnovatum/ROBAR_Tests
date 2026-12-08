@@ -8,6 +8,7 @@
 //   npx playwright test tests/Cross-Module/Scenario_Template_Item_Versions.spec.ts -g "phase A"
 
 import { test, expect } from '@playwright/test';
+import { CLVerItm, CLVerTpl, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
@@ -19,8 +20,8 @@ import * as mdm from '../support/master-data';
 test.use({ actionTimeout: 20_000 });
 
 const STORE = path.join(__dirname, '..', '..', 'test-data', 'scenario-versions.json');
-const SOURCE_TEMPLATE = 'A1SuperTemplate';
-const LABEL_TYPE = 'Carton Label';
+const SOURCE_TEMPLATE = STD_TEMPLATE;
+const LABEL_TYPE = STD_LABEL_TYPE;
 
 interface State { template?: string; item?: string; lcnV5?: string; lcnV6?: string }
 const load = (): State => (fs.existsSync(STORE) ? JSON.parse(fs.readFileSync(STORE, 'utf8')) : {});
@@ -80,7 +81,7 @@ test.describe.serial('Scenario: template with 9 versions, item with 7 versions, 
   test('phase A: template CL... with versions 0-7 approved and 8 unapproved', async ({ page }) => {
     test.setTimeout(600_000);
     const state = load();
-    const name = state.template ?? 'CLVerTpl' + Math.floor(Math.random() * 100000);
+    const name = state.template ?? CLVerTpl + Math.floor(Math.random() * 100000);
     await login(page);
 
     let frame = await queryTemplates(page, name, { allVersions: true, approval: 'Approved and Unapproved' });
@@ -151,7 +152,7 @@ test.describe.serial('Scenario: template with 9 versions, item with 7 versions, 
     const state = load();
     expect(state.template, 'run phase A first').toBeTruthy();
     expect(state.item, 'phase B already done (delete "item" from test-data/scenario-versions.json to redo)').toBeFalsy();
-    const itemNumber = 'CLVerItm' + Date.now().toString().slice(-6);
+    const itemNumber = CLVerItm + Date.now().toString().slice(-6);
 
     // one UNAPPROVED master data record (version 0) for the item number; all item versions share it
     const mdGrid = await mdm.openMasterData(page);

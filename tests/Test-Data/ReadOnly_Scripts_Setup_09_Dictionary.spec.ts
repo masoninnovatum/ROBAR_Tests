@@ -4,6 +4,7 @@
 //   TRANS3 CLROTrans3 / CLROLang / "CL Translation 3"      approved, ineffective (effective 2020-01-01 to 2020-12-31)
 // Idempotent; the approvals use the seed credentials (standing decision, e-signature auto-fill on the test environment).
 import { test, expect } from '@playwright/test';
+import { CLROLang, CLROTrans, CLROTrans1, CLROTrans3 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -12,9 +13,9 @@ import { PASSWORD, USERNAME } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const LANG = 'CLROLang';
-const P1 = 'CLROTrans1';
-const P3 = 'CLROTrans3';
+const LANG = CLROLang;
+const P1 = CLROTrans1;
+const P3 = CLROTrans3;
 const waitJobFrame = async (page: Page, re: RegExp): Promise<Frame> => {
   for (let i = 0; i < 40; i++) {
     const f = page.frames().filter((x) => re.test(x.url())).pop();
@@ -69,7 +70,7 @@ test('ReadOnly_Setup_09: dictionary records TRANS1-TRANS3', async ({ page }) => 
     const unapproved = [P1, P3].filter((p, i) => !(i === 0 ? r1 : r3).some((x) => x.toLowerCase().includes(USERNAME.toLowerCase())));
     console.log(`to approve: ${unapproved.join(', ') || 'none'}`);
     if (unapproved.length === 0) return;
-    const r = await dm.search(page, 'CLROTrans', { column: 'Phrase', operator: 'Contains', version: 'Unapproved', latest: false, effective: false });
+    const r = await dm.search(page, CLROTrans, { column: 'Phrase', operator: 'Contains', version: 'Unapproved', latest: false, effective: false });
     const jf = await startApprove(page, r.frame, unapproved);
     await jf.locator('#txtJobDescription').fill('Read Only dry run data: approve TRANS1 / TRANS3');
     await jf.locator('#sigUser').fill(USERNAME);

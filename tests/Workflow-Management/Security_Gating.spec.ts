@@ -10,6 +10,7 @@
 // Two throw-away workflows (closed by the end) and a throw-away preset (deleted) are created by seed user. The group is left with no processes.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { loginAs, findFrame, PASSWORD, USERNAME } from '../support/robar';
@@ -27,7 +28,7 @@ test('Workflow Management security: menu gating per process and the comment-requ
   sec.assertMb(GROUP);
   sec.assertMb(USER);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame = await sec.openSecurity(page); // logs in as the test user
 

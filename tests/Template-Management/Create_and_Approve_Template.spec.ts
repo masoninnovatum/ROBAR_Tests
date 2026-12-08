@@ -3,6 +3,7 @@
 // the single working flow they converged on (formerly template_test_6_full.js).
 
 import { test, expect } from '@playwright/test';
+import { CLFlaUITest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD, TEMPLATE_NAME } from '../support/robar';
 import * as flaui from '../../scripts/flaui_bridge';
 import * as bartender from '../support/bartender';
@@ -32,10 +33,10 @@ test('create a new template and upload its file', async ({ page }, testInfo) => 
   await page.waitForTimeout(1000);
 
   // ROBAR_TEMPLATE_NAME (seed.ts / .env) overrides this; unset generates a random name each run.
-  const templateName = TEMPLATE_NAME || 'CLFlaUITest' + Math.floor(Math.random() * 100000);
+  const templateName = TEMPLATE_NAME || CLFlaUITest + Math.floor(Math.random() * 100000);
   await frame.fill('#txtTemplateName', templateName);
   await frame.fill('#txtDescription', 'Created via automated Playwright test');
-  await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+  await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
   await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
   await page.waitForTimeout(500);
 

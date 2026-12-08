@@ -3,6 +3,7 @@
 // (MBPWLoginGrp / MBPWLogin01 with LE_View_Lots + EI_Lots and the single entity England); one throw-away lot CLLPI<stamp> is imported with England and deleted by the seed user. Skips unless the setting is Y.
 
 import { test, expect } from '@playwright/test';
+import { CLLPI, ENTITY_DEFAULT, ENTITY_OTHER } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
@@ -27,7 +28,7 @@ test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity 
   const setting = await readGlobalSetting(page, 'PrintEntityRequired', 'Innovatum');
   test.skip(setting !== 'Y', `PrintEntityRequired is ${setting}; the column rules below are the Y behavior`);
   const stamp = Date.now().toString().slice(-6);
-  const lot = `CLLPI${stamp}`;
+  const lot = `${CLLPI}${stamp}`;
   const today = new Date();
   const files: string[] = [];
 
@@ -84,7 +85,7 @@ test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity 
   try {
     await test.step('setup: the MB user may view lots and import, with the single entity England', async () => {
       await sec.setGroupProcesses(page, GROUP, PROCESSES);
-      await setUserPrintEntities(page, MB, ['England']);
+      await setUserPrintEntities(page, MB, [ENTITY_OTHER]);
     });
     await test.step('a blank PrintEntity cell is refused', async () => {
       const r = await mbImport('', false);
@@ -94,7 +95,7 @@ test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity 
       expect(r.text).toContain('Row 2 has an invalid value specifed for the PrintEntity column');
     });
     await test.step('an entity the user does not hold (ROBAR) is refused with the same generic message (the script expects "Print Entity is not linked to the UserID")', async () => {
-      const r = await mbImport('ROBAR', false);
+      const r = await mbImport(ENTITY_DEFAULT, false);
       console.log(`ROBAR: ${r.text.slice(-200)} | titles: ${JSON.stringify(r.titles)}`);
       expect(r.text).not.toContain('Validation Successful');
       expect((r.text + ' ' + r.titles.join(' | '))).toContain('Row 2 has an invalid value specifed for the PrintEntity column');
@@ -106,7 +107,7 @@ test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity 
       expect(r.text).toContain('Row 2 has an invalid value specifed for the PrintEntity column');
     });
     await test.step('the user\'s own entity (England) validates and imports; the lot carries England', async () => {
-      const r = await mbImport('England', true);
+      const r = await mbImport(ENTITY_OTHER, true);
       console.log(`England: ${r.text.slice(-160)} | job: ${r.job.slice(0, 300)}`);
       expect(r.text).toContain('Validation Successful');
       expect(r.job).toMatch(/Status\s+Completed/);
@@ -115,7 +116,7 @@ test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity 
       await page.waitForTimeout(5000);
       const rows = await du.rows(g);
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toContain('England');
+      expect(rows[0]).toContain(ENTITY_OTHER);
     });
   } finally {
     await test.step('cleanup: delete the lot, remove the entity from the MB user, group without processes', async () => {

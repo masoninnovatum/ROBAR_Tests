@@ -1,11 +1,12 @@
 import { test } from '@playwright/test';
+import { CLROCIV1, CLROLtF2, CLROLtP1, CLROMIU3 } from '../support/fixtures';
 import { login, loginAs } from '../support/robar';
 import * as cm from '../support/campaign-manager';
 
 test('probe: Item Edit Read Only fields', async ({ page }) => {
   test.setTimeout(240_000);
   await login(page);
-  for (const [item, lt] of [['CLROMIU3', 'CLROLtF2'], ['CLROCIV1', 'CLROLtP1']] as const) {
+  for (const [item, lt] of [[CLROMIU3, CLROLtF2], [CLROCIV1, CLROLtP1]] as const) {
     await cm.goToItem(page, item, lt);
     const tabs = await page.locator('#groups ul a').allInnerTexts();
     console.log(item, 'tabs', JSON.stringify(tabs), page.url());

@@ -22,6 +22,7 @@
 // Same Playwright gotcha as Link_Attachments.spec.ts: give every call an explicit timeout (none by default).
 
 import { test, expect } from '@playwright/test';
+import { CLAttach, CLLCAR, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
@@ -29,16 +30,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 const LC_TAB_CLOSE = 'li.ui-tabs-tab:has-text("Label Control") .ui-icon-close';
 
 test('Attachments row action opens Link Management for the record and Detach removes the file', async ({ page }) => {
   test.setTimeout(420_000);
   await login(page);
 
-  const itemNumber = 'CLLCAR' + Date.now().toString().slice(-7);
-  const uploadedFileName = `CLAttach${Date.now().toString().slice(-7)}.txt`;
+  const itemNumber = CLLCAR + Date.now().toString().slice(-7);
+  const uploadedFileName = `${CLAttach}${Date.now().toString().slice(-7)}.txt`;
   const uploadFilePath = path.join(os.tmpdir(), uploadedFileName);
   fs.writeFileSync(uploadFilePath, 'Playwright Link Attachments test fixture file.');
 

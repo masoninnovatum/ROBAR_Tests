@@ -3,6 +3,7 @@
 //   CLRONoLtFDGrp  all processes except LT_CLROLtFD  -> CLRONoLtFD01   (FD_BasicFunctions-1.1 U04 "except LT_LT2")
 // CLROAllGrp is first brought back to "everything authorized" (the new LT_ processes are ticked for every group at creation, this re-checks it). Idempotent; CL names only.
 import { test, expect } from '@playwright/test';
+import { CLROAllGrp, CLRONoLtF101, CLRONoLtF1Grp, CLRONoLtFD01, CLRONoLtFDGrp } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as sec from '../support/security';
@@ -11,10 +12,10 @@ import { FACILITY } from '../API/api-fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
-const ALL_GROUP = 'CLROAllGrp';
+const ALL_GROUP = CLROAllGrp;
 const GROUPS = [
-  { group: 'CLRONoLtF1Grp', user: 'CLRONoLtF101', process: 'LT_CLROLtF1' },
-  { group: 'CLRONoLtFDGrp', user: 'CLRONoLtFD01', process: 'LT_CLROLtFD' },
+  { group: CLRONoLtF1Grp, user: CLRONoLtF101, process: 'LT_CLROLtF1' },
+  { group: CLRONoLtFDGrp, user: CLRONoLtFD01, process: 'LT_CLROLtFD' },
 ];
 
 async function selectGroup(page: any, group: string) {

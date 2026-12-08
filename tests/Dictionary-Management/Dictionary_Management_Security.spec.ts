@@ -2,6 +2,7 @@
 // seed user edits the group (only MB groups are allowed). Formal scripts: DM_Security-1.1, DM_NewEntry-1.4 (step 2), DM_ViewEdit-1.8 (step 1). Ends with the group holding only Login_WebMenu.
 
 import { test, expect } from '@playwright/test';
+import { CLDMS, MBLangS } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { loginAs, PASSWORD } from '../support/robar';
@@ -35,13 +36,13 @@ test('Dictionary Management: each DM_* process switches on its own control; the 
   await sec.openSecurity(page);
   // an UNAPPROVED record of our own: approved records open read-only in View/Edit whatever the security (the seeded prompt phrases are approved)
   const stamp = Date.now().toString().slice(-6);
-  const PHR = `CLDMS${stamp}`;
+  const PHR = `${CLDMS}${stamp}`;
   {
     const ctx = await (browser as Browser).newContext();
     const ap = await ctx.newPage();
     await dm.openDictionary(ap);
     await dm.openMainAction(ap, 'New Entry');
-    await dm.fillNewEntry(ap, { phrase: PHR, language: 'MBLangS', translation: 'Security test' });
+    await dm.fillNewEntry(ap, { phrase: PHR, language: MBLangS, translation: 'Security test' });
     await ap.waitForTimeout(2500);
     await ctx.close();
   }

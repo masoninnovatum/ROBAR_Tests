@@ -5,6 +5,7 @@
 //   CLROTplP2a  label type CLROLtP2, version 0 approved       (templates for items of the second plain label type)
 // Idempotent: a template that already has all its versions approved is left alone. The template of CM_ItemTranslation (a component linked to FLD1) needs BarTender and is NOT created here.
 import { test, expect } from '@playwright/test';
+import { CLROLtP1, CLROLtP2, CLROTplP1a, CLROTplP1b, CLROTplP2a, STD_TEMPLATE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -12,13 +13,13 @@ import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/r
 
 test.use({ actionTimeout: 20_000 });
 
-const SOURCE_TEMPLATE = process.env.RO_SOURCE_TEMPLATE ?? 'A1SuperTemplate'; // VAL703: A1Template (approved Carton Label template)
+const SOURCE_TEMPLATE = process.env.RO_SOURCE_TEMPLATE ?? STD_TEMPLATE; // VAL703: A1Template (approved Carton Label template)
 const CURRENT_ONLY = process.env.RO_SCOPE === 'current'; // only CLROTplP1a is used by the current scripts
 export const TEMPLATES = [
-  { name: 'CLROTplP1a', labelType: 'CLROLtP1', versions: 4 },
-  { name: 'CLROTplP1b', labelType: 'CLROLtP1', versions: 1 },
-  { name: 'CLROTplP2a', labelType: 'CLROLtP2', versions: 1 },
-].filter((t) => !CURRENT_ONLY || t.name === 'CLROTplP1a');
+  { name: CLROTplP1a, labelType: CLROLtP1, versions: 4 },
+  { name: CLROTplP1b, labelType: CLROLtP1, versions: 1 },
+  { name: CLROTplP2a, labelType: CLROLtP2, versions: 1 },
+].filter((t) => !CURRENT_ONLY || t.name === CLROTplP1a);
 
 const closeTab = (page: Page, name: string) => page.locator(`li.ui-tabs-tab:has-text("${name}") .ui-icon-close`).click({ timeout: 3000 }).catch(() => {});
 

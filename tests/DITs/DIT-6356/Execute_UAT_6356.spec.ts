@@ -9,6 +9,7 @@
 // Per step the DOM facts (Manufactured input disabled/readonly, Override checkbox visible, date-picker trigger style, calendar opens on click) go to test-data/uat6356-results.json and a screenshot to the scratch folder.
 
 import { test, expect } from '@playwright/test';
+import { CLUATN, CLUATNO, CLUATP, CLUATPO, MBSome2, STD_LABEL_TYPE } from '../../support/fixtures';
 import { MB_USER2 } from '../../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
@@ -20,7 +21,7 @@ import { PrintByLot } from '../../support/print-by-lot';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const GROUP = 'MBSome2';
+const GROUP = MBSome2;
 const TEST_USER = MB_USER2;
 const ITEM = process.env.UAT_ITEM || 'MI042801';
 const SHOTS = String.raw`C:\Users\Mason\AppData\Local\Temp\claude\C--DB-Copies-703-20198\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6356_exec`;
@@ -156,14 +157,14 @@ test('UAT_6356 on VAL703', async ({ browser }) => {
   try {
     if (round === 'prep') {
       await setSecurity({ chg: true, set: true, ov: true });
-      state.printedLot ??= `CLUATP${stamp}`;
-      state.printedOrder ??= `CLUATPO${stamp}`;
-      state.newLot ??= `CLUATN${stamp}`;
-      state.newOrder ??= `CLUATNO${stamp}`;
+      state.printedLot ??= `${CLUATP}${stamp}`;
+      state.printedOrder ??= `${CLUATPO}${stamp}`;
+      state.newLot ??= `${CLUATN}${stamp}`;
+      state.newOrder ??= `${CLUATNO}${stamp}`;
       if (process.env.PREP_PRINT) {
       const { ctx, pb } = await openTestUser();
       try {
-        await pb.toLabelScreen(state.printedLot, ITEM, state.printedOrder, 'Carton Label');
+        await pb.toLabelScreen(state.printedLot, ITEM, state.printedOrder, STD_LABEL_TYPE);
         const text = await pb.print();
         console.log(`prep print: ${text.slice(-160)}`);
         expect(text).toMatch(/Printed PID_\w+\.prn to Microsoft Print to PDF/);

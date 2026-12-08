@@ -8,6 +8,7 @@
 // rule this also follows (no auto-typed login, no auto-filled e-signature).
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA, STD_LABEL_TYPE } from '../../support/fixtures';
 import { openMenuItem, findFrame } from '../../support/robar';
 import * as mdm from '../../support/master-data';
 import * as fs from 'fs';
@@ -44,7 +45,7 @@ test('Resume UAT_6589 from step 4 - Campaign Manager item + MDM record', async (
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
   await cmFrame.fill('#txtItemNumber', itemNumber);
-  await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+  await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
   await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
 
   const editFrame = await findFrame(page, 'items/edit');
@@ -92,7 +93,7 @@ test('Resume UAT_6589 from step 4 - Campaign Manager item + MDM record', async (
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
 
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, itemNumber, 'DIT #6589 regression UAT master data record');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible();

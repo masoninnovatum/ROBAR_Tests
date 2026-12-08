@@ -6,16 +6,17 @@
 // (name span `.group-name`, `+` link `#tabs-addTab-heading`, pencil rename, drag handle `.grippy`), panels `#groups > .ui-tabs-panel` each with its own "Add New Field" link and `.md-field` blocks.
 
 import { test, expect } from '@playwright/test';
+import { CLTabA, CLTabB, MBItemSchema, MBNonItemschema2, MD_SCHEMA } from '../support/fixtures';
 import type { Frame, Locator, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as sch from '../support/schemas';
 
 test.use({ actionTimeout: 20_000 });
 
-const FIXTURE = 'MBNonItemschema2';
+const FIXTURE = MBNonItemschema2;
 const stamp = Date.now().toString().slice(-6);
-const TAB_A = `CLTabA${stamp}`;
-const TAB_B = `CLTabB${stamp}`;
+const TAB_A = `${CLTabA}${stamp}`;
+const TAB_B = `${CLTabB}${stamp}`;
 
 function deviation(description: string) {
   test.info().annotations.push({ type: 'deviation', description });
@@ -101,7 +102,7 @@ test('Schemas: listing, tabs, field order, field security dropdowns, Must be uni
       console.log(`${options.length - 1} schemas offered:`, options.slice(1, 8).join(' | '), '...');
       expect(options[0]).toBe('Select a schema');
       expect(options.length).toBeGreaterThan(30);
-      for (const s of [FIXTURE, 'RobarMasterData', 'LabelerDuns', 'MBItemSchema']) expect(options).toContain(s);
+      for (const s of [FIXTURE, MD_SCHEMA, 'LabelerDuns', MBItemSchema]) expect(options).toContain(s);
       // sorted by plain character code (upper case before lower case: "ISO" before "Images", "lh-test" last), not alphabetically
       expect(options.slice(1)).toEqual([...options.slice(1)].sort());
       deviation('F1.0.1 "a grid showing all schemas": the Schemas page lists the schemas in a drop-down (Schema > Select a schema), there is no grid; edit / review is the same page (F1.0.3 / F1.0.4)');
@@ -110,7 +111,7 @@ test('Schemas: listing, tabs, field order, field security dropdowns, Must be uni
     });
 
     await test.step('A schema WITH data shows Has Data checked and an item schema is flagged (review, F1.0.4)', async () => {
-      const g = await openSchema(page, 'MBItemSchema', true);
+      const g = await openSchema(page, MBItemSchema, true);
       const flags = await g.evaluate(() => Array.from(document.querySelectorAll('input[type="checkbox"][disabled]')).slice(0, 2).map((x) => (x as HTMLInputElement).checked));
       console.log('MBItemSchema flags [Item Schema, Has Data]:', JSON.stringify(flags));
       expect(flags).toEqual([true, true]);

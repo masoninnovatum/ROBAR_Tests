@@ -3,6 +3,7 @@
 // Test data: lot CLFLX<stamp>S (item MBBQA8457561) added at print time in the last state; deleted again in Lot Management (MB-prefixed rows only).
 
 import { test, expect } from '@playwright/test';
+import { CLFLX, ENTITY_DEFAULT, MBBQA8457561, STD_LABEL_TYPE } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
@@ -16,8 +17,8 @@ test.use({ headless: false, actionTimeout: 20_000 });
 
 const GROUP = MB_LOGIN_GROUP;
 const MB = MB_LOGIN_USER;
-const BASE = ['Login_WebMenu', 'Print_Label', 'BP_FlexPrinting_Option', 'LT_Carton Label']; // LT_<label type> authorizes the label type on the print screens
-const ITEM = 'MBBQA8457561';
+const BASE = ['Login_WebMenu', 'Print_Label', 'BP_FlexPrinting_Option', `LT_${STD_LABEL_TYPE}`];// LT_<label type> authorizes the label type on the print screens
+const ITEM = MBBQA8457561;
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);
@@ -45,12 +46,12 @@ async function deleteMbLots(page: Page, prefix: string): Promise<void> {
 test('Flex Printing: tile, add-lot-at-print-time authorization (BP_FlexPrinting_Option, BP_Add_Lot_PrintTime) for an MB user', async ({ page, browser }) => {
   test.setTimeout(1_500_000);
   sec.assertMb(GROUP);
-  const prefix = `CLFLX${Date.now().toString().slice(-6)}`;
+  const prefix = `${CLFLX}${Date.now().toString().slice(-6)}`;
   await login(page);
   await ensureFlexBase(page);
   const entityRequired = await readGlobalSetting(page, 'PrintEntityRequired', 'Innovatum');
   console.log(`PrintEntityRequired = ${entityRequired}`);
-  if (entityRequired === 'Y') await setUserPrintEntities(page, MB, ['ROBAR']);
+  if (entityRequired === 'Y') await setUserPrintEntities(page, MB, [ENTITY_DEFAULT]);
 
   /** Opens Flex Printing as the MB user with the given processes and tries an unknown lot (and, when asked, completes the add). */
   const inspect = async (processes: string[], completeAdd = false) => {
@@ -65,7 +66,7 @@ test('Flex Printing: tile, add-lot-at-print-time authorization (BP_FlexPrinting_
       const fp = new FlexPrint(p);
       await fp.open();
       const dd = fp.f.locator('select[id$="ddlPrintEntity"]');
-      if (await dd.count()) await dd.selectOption({ label: 'ROBAR' }).catch(() => {});
+      if (await dd.count()) await dd.selectOption({ label: ENTITY_DEFAULT }).catch(() => {});
       await fp.field('Item').fill(ITEM);
       await fp.field('Lot').fill(`${prefix}S`);
       await fp.next();

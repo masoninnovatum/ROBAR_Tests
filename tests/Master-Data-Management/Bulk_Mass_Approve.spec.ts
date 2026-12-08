@@ -6,6 +6,7 @@
 //   - success: Job Detail reaches Completed, all three records leave "Unapproved" and appear under "Approved"
 
 import { test, expect } from '@playwright/test';
+import { CLMDA } from '../support/fixtures';
 import { findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
 
@@ -13,7 +14,7 @@ test('Mass Approve approves three unapproved records in one job', async ({ page 
   test.setTimeout(420_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDA${stamp}`;
+  const prefix = `${CLMDA}${stamp}`;
   const nums = ['A', 'B', 'C'].map((s) => prefix + s);
 
   await test.step('create three unapproved records', async () => {

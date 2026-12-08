@@ -2,6 +2,7 @@
 // (TST703, seed user, headless; nothing is saved). The record is a CLXLI* import record left by Excel_Import.spec.ts (unapproved, so it opens for edit); the spec skips when none exists.
 // A record whose STORED value is not one of the field's current option values would show the raw stored text, so the option is re-picked from the drop-down first (like a user would).
 import { test, expect } from '@playwright/test';
+import { CLXLI, MD_SCHEMA } from '../support/fixtures';
 import * as mdm from '../support/master-data';
 import { findFrame } from '../support/robar';
 
@@ -10,7 +11,7 @@ test.use({ actionTimeout: 20_000 });
 test('Master Data record: a drop-down field\'s tooltip is the Option Value, not the Option Text', async ({ page }) => {
   test.setTimeout(240_000);
   const m = await mdm.openMasterData(page);
-  const rows = await mdm.retrieve(page, m, { value: 'CLXLI', schema: 'RobarMasterData', forItems: 'Unapproved' });
+  const rows = await mdm.retrieve(page, m, { value: CLXLI, schema: MD_SCHEMA, forItems: 'Unapproved' });
   await page.waitForTimeout(2500);
   test.skip((await rows.count()) === 0, 'no CLXLI import record on this environment (run Excel_Import.spec.ts first)');
 

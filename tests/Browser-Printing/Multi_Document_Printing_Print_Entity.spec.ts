@@ -4,6 +4,7 @@
 // A real print creates the lot (the printed lot can still be deleted in Lot Management, verified 2026-10-09): one throw-away `CLMDPE<stamp>` lot per run. Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { CLMDPE, CLMDPEO, ENTITY_DEFAULT, ENTITY_OTHER, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login } from '../support/robar';
 import { assertPdfPrinters } from '../support/print-by-lot';
@@ -23,8 +24,8 @@ test('Multi Document Printing, PrintEntityRequired = Y: entity dropdown, Reason 
   console.log(`PrintEntityRequired = ${setting}`);
   test.skip(setting !== 'Y', `PrintEntityRequired is ${setting}; this spec covers Y`);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLMDPEO${stamp}`;
-  const lot = `CLMDPE${stamp}`;
+  const order = `${CLMDPEO}${stamp}`;
+  const lot = `${CLMDPE}${stamp}`;
   let browserPid = 0;
   let f: Frame;
   let chosen = '';
@@ -53,9 +54,9 @@ test('Multi Document Printing, PrintEntityRequired = Y: entity dropdown, Reason 
     const options = await entitySelect().locator('option').allInnerTexts();
     const def = await entitySelect().inputValue();
     console.log(`entity options: ${JSON.stringify(options)}; default: ${def}`);
-    expect(options).toEqual(expect.arrayContaining(['England', 'ROBAR']));
+    expect(options).toEqual(expect.arrayContaining([ENTITY_OTHER, ENTITY_DEFAULT]));
     expect(options, 'ascending').toEqual([...options].sort((a, b) => a.localeCompare(b)));
-    chosen = options.filter((o) => o !== def && ['England', 'ROBAR'].includes(o))[0] ?? options.find((o) => o !== def)!;
+    chosen = options.filter((o) => o !== def && [ENTITY_OTHER, ENTITY_DEFAULT].includes(o))[0] ?? options.find((o) => o !== def)!;
     console.log(`chosen entity: ${chosen}`);
     await entitySelect().selectOption({ label: chosen });
   });
@@ -87,7 +88,7 @@ test('Multi Document Printing, PrintEntityRequired = Y: entity dropdown, Reason 
 
   await test.step('Carton Label on the PDF row, real Print to PDF', async () => {
     const labelType = pdfRow().locator('select').filter({ hasText: 'Select a label type' });
-    await labelType.selectOption({ label: 'Carton Label' });
+    await labelType.selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
     await expect(f.getByRole('button', { name: /^Print$/ })).toBeEnabled();
     const responses: string[] = [];

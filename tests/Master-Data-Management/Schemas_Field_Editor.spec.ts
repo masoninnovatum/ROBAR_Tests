@@ -10,12 +10,13 @@
 //   6. delete the added fields and Save: back to the baseline field list
 
 import { test, expect } from '@playwright/test';
+import { MBExploreSchema, MBExploreSchema1 } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as mdm from '../support/master-data';
 import * as sch from '../support/schemas';
 
 // candidate no-data ITEM schemas, first one that exists on the server (schemas cannot be deleted by the tests; MBExploreSchema vanished from TST703 by 2026-10-16)
-const CANDIDATES = ['MBExploreSchema', 'MBExploreSchema1']; // MBExploreSchema1 (renamed copy) is what TST703 holds; it only shows for a user whose group has SCH_MBExploreSchema1 (MBSchema-New cannot be used: its single unconfigured field blocks Save)
+const CANDIDATES = [MBExploreSchema, MBExploreSchema1]; // MBExploreSchema1 (renamed copy) is what TST703 holds; it only shows for a user whose group has SCH_MBExploreSchema1 (MBSchema-New cannot be used: its single unconfigured field blocks Save)
 let FIXTURE = CANDIDATES[0];
 
 test('Schemas editor: add fields with settings, persist, validate, delete (no-data fixture schema)', async ({ page }) => {

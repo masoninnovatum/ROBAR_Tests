@@ -6,6 +6,7 @@
 // Printing specs are left alone). Master Data records cannot be deleted. Confirmed live 2026-11-03 on TST703 (headless).
 
 import { test, expect } from '@playwright/test';
+import { CLSPL395711, CLSPL395711O, CLSerItm8455875, MD_SCHEMA } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -14,9 +15,9 @@ import * as mdm from '../support/master-data';
 
 test.use({ actionTimeout: 20_000 });
 
-const ITEM = 'CLSerItm8455875';
-const LOT = 'CLSPL395711';
-const ORDER = 'CLSPL395711O';
+const ITEM = CLSerItm8455875;
+const LOT = CLSPL395711;
+const ORDER = CLSPL395711O;
 const DI = '00841646990001';
 
 function deviation(description: string) {
@@ -27,7 +28,7 @@ function deviation(description: string) {
 /** Creates the approved Master Data record when the item has none (returns true when THIS call created it). */
 async function ensureMasterDataRecord(page: Page): Promise<boolean> {
   let grid = await mdm.openMasterData(page);
-  const rows = await mdm.retrieve(page, grid, { column: 'ItemNumber', operator: 'Exactly Matches', value: ITEM, schema: 'RobarMasterData' });
+  const rows = await mdm.retrieve(page, grid, { column: 'ItemNumber', operator: 'Exactly Matches', value: ITEM, schema: MD_SCHEMA });
   const n = await rows.count();
   console.log(`Master Data records of ${ITEM}: ${n}`);
   if (n > 0) return false;

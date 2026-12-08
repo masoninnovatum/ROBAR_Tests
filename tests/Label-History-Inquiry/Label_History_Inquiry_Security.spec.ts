@@ -4,6 +4,7 @@
 // looked up. Also probes the label image URL without a session. Confirmed live 2026-11-03 on TST703 (headless).
 
 import { test, expect } from '@playwright/test';
+import { CLPTP560850L, MBBQA8457561 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { PASSWORD, login, loginAs, openMenuItem, findFrame, BASE_URL } from '../support/robar';
 import * as sec from '../support/security';
@@ -12,8 +13,8 @@ import { OP, OP_GROUP, OP_PROCESSES } from '../Password-Management/pr-fixtures';
 test.use({ actionTimeout: 20_000 });
 
 const origin = new URL(BASE_URL).origin;
-const ITEM = 'MBBQA8457561';
-const LOT = 'CLPTP560850L';
+const ITEM = MBBQA8457561;
+const LOT = CLPTP560850L;
 const PRINT_ID = 'PID_13F1726FDCD34E47B7954CD808B653BF';
 const PAGE_URL = `${origin}/InnoPages/LabelHistory/LabelHistoryInquiry?sp=GetLabelHistoryInquiryData&PageMode=Detail`;
 const DETAIL_URL = `${origin}/InnoPages/LabelHistory/GetLabelHistoryInquiryDetails?storedProcedure=GetLabelHistoryInquiryData&printId=${PRINT_ID}`;

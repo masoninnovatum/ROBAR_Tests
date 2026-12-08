@@ -3,13 +3,14 @@
 // CL group CLAPIGrp through Security Management (restored by the last test). Evidence per test: runs/API/Items_<stamp>/<id>.json.
 // F.2.9 needs an item routed in a workflow: api-workflow-fixture.ts finds a CL / MB item that already is, or sends the fixture item CLAPIWFItem01 to a workflow once. Wording differences between a requirement and the live API are recorded as test annotations, not hidden.
 import { test, expect } from '@playwright/test';
+import { CLAPI, CLAPIUnknown01, CLLabelType } from '../support/fixtures';
 import { API_USER, LT_DENIED, LT_MAIN, LT_NON_BTW, LT_SECOND, NO_API_USER } from './api-fixtures';
 import { ensureWorkflowItem, WF_ITEM } from './api-workflow-fixture';
 import { RUN_ID, markLastSetup, http, itemRows, labelNameOf, lt, note, setGroupProcess, sql, lit, useEvidence } from './api-support';
 
 const FRS = 'ItemsAPI.20260409.';
 const RUN = RUN_ID;
-const id = (letter: string) => `CLAPI${RUN}${letter}`;
+const id = (letter: string) => `${CLAPI}${RUN}${letter}`;
 const A = id('A'), B = id('B'), C = id('C'), D = id('D'), E = id('E'), F = id('F'), G1 = id('G'), G2 = id('H'), H1 = id('J'), H2 = id('K'), W = id('W');
 let LN_MAIN = '', LN_SECOND = '';
 
@@ -58,10 +59,10 @@ test.describe('Items API (project 20260409-001)', () => {
     for (const [m, route, payload] of calls) {
       const none = await http(m, `Items/${route}`, m === 'GET' ? { query: payload, user: null } : { body: payload, user: null, title: `${route}: no credentials` });
       expect(none.status, `${route} without credentials`).toBe(401);
-      const bad = await http(m, `Items/${route}`, m === 'GET' ? { query: payload, user: 'CLAPIUnknown01', password: 'NotThePassword1' } : { body: payload, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: `${route}: unknown user` });
+      const bad = await http(m, `Items/${route}`, m === 'GET' ? { query: payload, user: CLAPIUnknown01, password: 'NotThePassword1' } : { body: payload, user: CLAPIUnknown01, password: 'NotThePassword1', title: `${route}: unknown user` });
       expect(bad.status, `${route} with an unknown user`).toBe(401);
     }
-    const good = await get('GetByLabelType', { labelType: 'CLLabelType' });
+    const good = await get('GetByLabelType', { labelType: CLLabelType });
     expect(good.status).toBe(200);
   });
 
@@ -457,7 +458,7 @@ test.describe('Items API (project 20260409-001)', () => {
   });
 
   test(t('6.5', 'an authorized label type without records returns an empty array'), async () => {
-    const r = await get('GetByLabelType', { labelType: 'CLLabelType' });
+    const r = await get('GetByLabelType', { labelType: CLLabelType });
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ success: true, results: [] });
   });

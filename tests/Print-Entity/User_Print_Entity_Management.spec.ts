@@ -6,12 +6,13 @@
 // SP_PrintHistoryForcedFilter and Lot Management only show a user the rows of the print entities assigned to them (none assigned = "1 = 2" = no rows).
 
 import { test, expect } from '@playwright/test';
+import { ENTITY_DEFAULT, ENTITY_OTHER, MBUser11, MBUser12 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const USERS = ['MBUser11', 'MBUser12'];
+const USERS = [MBUser11, MBUser12];
 
 test('User Print Entity Management: grid, multi-user update, tri-state, "*" exclusivity, unsaved-changes prompt', async ({ page }) => {
   test.setTimeout(600_000);
@@ -100,28 +101,28 @@ test('User Print Entity Management: grid, multi-user update, tri-state, "*" excl
       const u = await openUpdate(f, USERS);
       const names = Object.keys(await boxes(u));
       console.log(`update entities: ${JSON.stringify(await boxes(u))}`);
-      expect(names).toEqual(expect.arrayContaining(['*', 'ROBAR', 'England']));
+      expect(names).toEqual(expect.arrayContaining(['*', ENTITY_DEFAULT, ENTITY_OTHER]));
       expect((await u.locator('#drpAssignedUsers option').allInnerTexts()).map((t) => t.trim())).toEqual(['Any (Print Entity)', 'With Assigned Users', 'With Unassigned Users']);
     });
 
     await test.step('assign ROBAR to both users -> "Update successful", the grid shows ROBAR for both', async () => {
       f = await listUsers(USERS);
       const u = await openUpdate(f, USERS);
-      await box(u, 'ROBAR').check();
+      await box(u, ENTITY_DEFAULT).check();
       await page.waitForTimeout(800);
       console.log(`after ticking ROBAR: ${JSON.stringify(await boxes(u))} update enabled=${await u.locator('#btnUpdate').isEnabled()} frames=${page.frames().filter((x) => x.url().includes('UserPrintEntityUpdate')).length}`);
       const text = await update(u);
       console.log(`update result: ${text.slice(0, 300)}`);
       expect(text).toContain('Update successful');
       f = await listUsers(USERS);
-      for (const r of await gridRows(f)) expect(r).toContain('ROBAR');
+      for (const r of await gridRows(f)) expect(r).toContain(ENTITY_DEFAULT);
     });
 
     await test.step('tri-state: England for ONE user -> indeterminate when both are selected', async () => {
       f = await listUsers(USERS);
       let u = await openUpdate(f, [USERS[0]]);
       expect((await boxes(u)).ROBAR, 'ROBAR already assigned').toContain('on');
-      await box(u, 'England').check();
+      await box(u, ENTITY_OTHER).check();
       expect(await update(u)).toContain('Update successful');
       f = await listUsers(USERS);
       u = await openUpdate(f, USERS);
@@ -135,7 +136,7 @@ test('User Print Entity Management: grid, multi-user update, tri-state, "*" excl
       await page.waitForTimeout(3000);
       const unassigned = Object.keys(await boxes(u));
       console.log(`With Unassigned Users: ${JSON.stringify(unassigned)}`);
-      expect(unassigned).not.toContain('ROBAR');
+      expect(unassigned).not.toContain(ENTITY_DEFAULT);
     });
 
     await test.step('"*" (All) is exclusive: checking it disables and unchecks every named entity; unchecking it frees them', async () => {

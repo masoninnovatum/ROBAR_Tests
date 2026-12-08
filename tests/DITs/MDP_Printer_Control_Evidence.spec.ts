@@ -10,6 +10,7 @@
 // Code mirrors MDP_Printer_Control.spec.ts (same selectors); that spec is the 12-scenario exploration, this one is the short evidence version.
 
 import { test } from '@playwright/test';
+import { CLPCL, CLPCO, ENTITY_DEFAULT } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -74,9 +75,9 @@ test('MDP vs one matching Printer Control row: evidence run (no printing)', asyn
     }
     if (!g) throw new Error('MDP page did not load');
     const stamp = Date.now().toString().slice(-5);
-    await g.locator('select').first().selectOption({ label: 'ROBAR' }).catch(() => {});
-    await g.locator('input[name="FlexLot_OrderNum"]').fill(`CLPCO${tag}${stamp}`);
-    await g.locator('input[name="FlexLot_LotNum"]').fill(`CLPCL${tag}${stamp}`);
+    await g.locator('select').first().selectOption({ label: ENTITY_DEFAULT }).catch(() => {});
+    await g.locator('input[name="FlexLot_OrderNum"]').fill(`${CLPCO}${tag}${stamp}`);
+    await g.locator('input[name="FlexLot_LotNum"]').fill(`${CLPCL}${tag}${stamp}`);
     await g.locator('input[name="FlexLot_ItemNumber"]').fill(ITEM);
     await g.locator('input[name="FlexLot_ItemNumber"]').press('Tab');
     await page.waitForTimeout(800);

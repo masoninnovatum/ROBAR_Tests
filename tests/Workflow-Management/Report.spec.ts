@@ -6,6 +6,7 @@
 // Two throw-away workflows (closed again at the end) and a throw-away preset (deleted). The report folders on the share are left behind (PWReport<stamp>*).
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import { login, USERNAME, PASSWORD } from '../support/robar';
@@ -17,7 +18,7 @@ test('workflow summary report: required subdirectory, merged PDF and one PDF per
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: string[] = [];
   let f: Frame = await wf.openWorkflowManagement(page);
 

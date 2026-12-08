@@ -4,6 +4,7 @@
 // OrderNum, LotNum, ItemNumber, PrintEntity, Expires, Manufactured, Reassay, U1-U5; blank date cells are invalid. Throw-away lots CLLIMP<stamp> are imported and deleted again.
 
 import { test, expect } from '@playwright/test';
+import { CLLIMP, CLLIMPA, CLLIMPB, ENTITY_DEFAULT, MBMDPL } from '../support/fixtures';
 import type { Download, Frame } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as fs from 'fs';
@@ -20,8 +21,8 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const lotA = `CLLIMPA${stamp}`;
-  const lotB = `CLLIMPB${stamp}`;
+  const lotA = `${CLLIMPA}${stamp}`;
+  const lotB = `${CLLIMPB}${stamp}`;
   const today = new Date();
   let g: Frame;
 
@@ -63,7 +64,7 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
 
   await test.step('Excel Export: file name is required / validated; limited vs unlimited; the file holds the retrieved lots', async () => {
     g = await openLots();
-    const rows = await search('LotNum', 'Contains', 'MBMDPL');
+    const rows = await search('LotNum', 'Contains', MBMDPL);
     const total = Number((((await g.locator('.ui-paging-info').first().innerText()).match(/of (\d+)/)) ?? [])[1]);
     console.log(`MBMDPL lots in the grid: ${total}`);
     await action(g, 'Excel Export');
@@ -94,20 +95,20 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
     console.log(`export headers: ${JSON.stringify(wb.headers)} rows: ${wb.rows.length}`);
     expect(wb.headers).toEqual(expect.arrayContaining(['OrderNum', 'LotNum', 'ItemNumber', 'PrintEntity']));
     expect(wb.rows.length, 'unlimited export holds every retrieved lot').toBe(total);
-    expect(wb.rows.flat().some((c) => c.startsWith('MBMDPL'))).toBe(true);
+    expect(wb.rows.flat().some((c) => c.startsWith(MBMDPL))).toBe(true);
     expect(rows.length).toBeGreaterThan(0);
   });
 
   await test.step('Excel Import validation: blank date cells are invalid ("Row 2 has an invalid DateTime value for the Expires column"); no Submit until validation succeeds', async () => {
     g = await openLots();
-    await search('LotNum', 'Contains', 'MBMDPL');
+    await search('LotNum', 'Contains', MBMDPL);
     await action(g, 'Excel Import');
     const imp = page.frames().filter((x) => /ExcelImport/i.test(x.url())).pop()!;
     const file = path.join(os.tmpdir(), `lots_bad_${stamp}.xlsx`);
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Sheet1');
     ws.addRow(['OrderNum', 'LotNum', 'ItemNumber', 'PrintEntity', 'Expires', 'Manufactured', 'Reassay', 'U1', 'U2', 'U3', 'U4', 'U5']);
-    ws.addRow([`${lotA}O`, lotA, 'MI080301', 'ROBAR', '', '', '', '', '', '', '', '']);
+    ws.addRow([`${lotA}O`, lotA, 'MI080301', ENTITY_DEFAULT, '', '', '', '', '', '', '', '']);
     await wb.xlsx.writeFile(file);
     await imp.locator('input[type=file]').setInputFiles(file);
     await imp.locator('#btnValidate').click();
@@ -121,7 +122,7 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
   /** Imports `rows` (header row added): Validate, Submit, returns the job result text. */
   const importRows = async (rows: unknown[][], { expectValid = true }: { expectValid?: boolean } = {}): Promise<string> => {
     g = await openLots();
-    await search('LotNum', 'Contains', 'MBMDPL');
+    await search('LotNum', 'Contains', MBMDPL);
     await action(g, 'Excel Import');
     const imp = page.frames().filter((x) => /ExcelImport/i.test(x.url())).pop()!;
     const file = path.join(os.tmpdir(), `lots_import_${stamp}_${Date.now()}.xlsx`);
@@ -155,8 +156,8 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
   try {
   await test.step('Excel Import: two new lots are created (job Completed) and found in the grid', async () => {
     const job = await importRows([
-      [`${lotA}O`, lotA, 'MI080301', 'ROBAR', today, today, today, 'imp-u1', '', '', '', ''],
-      [`${lotB}O`, lotB, 'MI080301', 'ROBAR', today, today, today, '', '', '', '', ''],
+      [`${lotA}O`, lotA, 'MI080301', ENTITY_DEFAULT, today, today, today, 'imp-u1', '', '', '', ''],
+      [`${lotB}O`, lotB, 'MI080301', ENTITY_DEFAULT, today, today, today, '', '', '', '', ''],
     ]);
     expect(job).toMatch(/Completed/);
     g = await openLots();
@@ -168,7 +169,7 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
   });
 
   await test.step('Excel Import cannot UPDATE: an existing order/lot/item/entity is refused at validation ("Row 2 already exists"), the lot stays unchanged', async () => {
-    const validation = await importRows([[`${lotA}O`, lotA, 'MI080301', 'ROBAR', today, today, today, 'imp-u1', 'imp-u2-updated', '', '', '']], { expectValid: false });
+    const validation = await importRows([[`${lotA}O`, lotA, 'MI080301', ENTITY_DEFAULT, today, today, today, 'imp-u1', 'imp-u2-updated', '', '', '']], { expectValid: false });
     expect(validation).toContain('Row 2 already exists');
     g = await openLots();
     const rows = await search('LotNum', 'Exactly Matches', lotA);
@@ -180,7 +181,7 @@ test('Lot Management Excel: template, export (name validation, limited / unlimit
       for (let i = 0; i < 6; i++) {
         try {
           g = await openLots();
-          const rows = await search('LotNum', 'Contains', 'CLLIMP', false);
+          const rows = await search('LotNum', 'Contains', CLLIMP, false);
           const lot = (rows[0]?.match(/CLLIMP[AB]\d+(?!O)/) ?? [])[0];
           if (!lot) break;
           await du.selectGridRow(g, lot);

@@ -27,12 +27,13 @@
 //    LCN rather than trusting the Job Detail page alone.
 
 import { test, expect } from '@playwright/test';
+import { STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 test('create a fresh item and assign it a Label Control Number', async ({ page }) => {
   test.setTimeout(420_000);

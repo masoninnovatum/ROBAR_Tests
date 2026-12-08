@@ -5,6 +5,7 @@
 //   CLROLtFD             label type with its own field definitions for FD_BasicFunctions-1.1 (captions / sample data are edited by that script)
 // Idempotent. Label types can never be deleted and creating one authorizes LT_<name> for every group and user (that is why this runs after step 1: the CLRO groups get it too).
 import { test, expect } from '@playwright/test';
+import { CLROLtF1, CLROLtF2, CLROLtFD, CLROLtP1, CLROLtP2, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,10 +16,10 @@ import { TILE } from '../Label-Type-Management/lt-helpers';
 
 test.use({ actionTimeout: 20_000 });
 
-export const PLAIN = ['CLROLtP1', 'CLROLtP2'];
-export const WITH_FD = ['CLROLtF1', 'CLROLtF2', 'CLROLtFD'];
+export const PLAIN = [CLROLtP1, CLROLtP2];
+export const WITH_FD = [CLROLtF1, CLROLtF2, CLROLtFD];
 export const ALL_LT = [...PLAIN, ...WITH_FD];
-const SOURCE_FD = 'Carton Label';
+const SOURCE_FD = STD_LABEL_TYPE;
 const F2_CAPTION = 'CL Caption F2';
 
 async function ensureLabelType(page: Page, f: Frame, name: string): Promise<boolean> {
@@ -90,7 +91,7 @@ test('ReadOnly_Setup_02: label types and field definitions', async ({ page }) =>
     const f = await findFrame(page, 'FieldDefs');
     await f.locator('#ddlLabelTypes').waitFor({ timeout: 20_000 });
     await page.waitForTimeout(2500);
-    await f.locator('#ddlLabelTypes').selectOption({ label: 'CLROLtF2' });
+    await f.locator('#ddlLabelTypes').selectOption({ label: CLROLtF2 });
     await page.waitForTimeout(1000);
     // the page remembers the last criteria rows: remove them all, then add one "Caption contains" row (text box)
     for (let i = 0; i < 5 && (await f.getByText('Remove', { exact: true }).count()) > 0; i++) {

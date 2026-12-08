@@ -1,6 +1,7 @@
 // Execution of UAT_6600 (DIT #6600): Print History Inquiry does not list Test Prints (PrintStatus TestPrinted).
 // HEADED (OS-level screenshots with the address bar). One TEST print (1 copy) to Microsoft Print to PDF; no real print. TST703, seed user.
 import { test, expect } from '@playwright/test';
+import { CLUAT6600 } from '../../support/fixtures';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -37,8 +38,8 @@ test('UAT 6600 execution', async ({ page, context }) => {
 
   const A = process.env.UAT_ITEM || (JSON.parse(fs.readFileSync('test-data/batchqty-item-a.json', 'utf8')).item as string);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLUAT6600${stamp}`;
-  const pb = await toOrderLabelScreen(page, order, `CLUAT6600${stamp}L`, A);
+  const order = `${CLUAT6600}${stamp}`;
+  const pb = await toOrderLabelScreen(page, order, `${CLUAT6600}${stamp}L`, A);
   await pb.opt('txtCopies').fill('1');
   await pb.opt('txtCopies').press('Tab');
   await pb.opt('chbTestPrint').check();

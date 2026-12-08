@@ -4,6 +4,7 @@
 // (User Print Entity Management, MB user only), never created or changed. At the end the MB user has no entities and the group no processes. Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { ENTITY_OTHER } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, PASSWORD } from '../support/robar';
@@ -76,10 +77,10 @@ test('Print Entity: an inactive entity assigned to the user never appears on the
       }
     });
     await test.step('England (active) + Mars (inactive): only England, pre-selected and disabled', async () => {
-      const { out, lm } = await inspect(['England', 'Mars']);
+      const { out, lm } = await inspect([ENTITY_OTHER, 'Mars']);
       for (const [tile] of screens) {
         expect(out[tile].body, tile).not.toContain(NONE);
-        expect(out[tile].dd, tile).toEqual({ disabled: true, value: 'England', options: ['England'] });
+        expect(out[tile].dd, tile).toEqual({ disabled: true, value: ENTITY_OTHER, options: [ENTITY_OTHER] });
       }
       console.log(`Lot Management Add dialog for England + Mars: ${lm === null ? 'Add icon disabled' : JSON.stringify(lm)}`);
     });

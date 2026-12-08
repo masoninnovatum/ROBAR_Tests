@@ -1,4 +1,5 @@
 import { test } from '@playwright/test';
+import { CLROLtF2 } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { openMenuItem, login, findFrame } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
@@ -10,7 +11,7 @@ test('probe: Read Only checkbox state on Field Defs edit dialog', async ({ page 
   const f: Frame = await findFrame(page, 'FieldDefs');
   await f.locator('#ddlLabelTypes').waitFor({ timeout: 20_000 });
   await page.waitForTimeout(2500);
-  await f.locator('#ddlLabelTypes').selectOption({ label: 'CLROLtF2' });
+  await f.locator('#ddlLabelTypes').selectOption({ label: CLROLtF2 });
   await page.waitForTimeout(1500);
   while ((await f.locator('.criteriaFilter-Filter').count()) > 0) {
     await f.locator('.criteriaFilter-Filter span:has-text("Remove"), .criteriaFilter-Filter a:has-text("Remove")').first().click();

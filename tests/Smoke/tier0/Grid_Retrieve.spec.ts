@@ -4,6 +4,7 @@
 // Each module is its own test.step with soft assertions: one broken grid does not hide the others.
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login } from '../../support/robar';
 import * as mdm from '../../support/master-data';
@@ -103,7 +104,7 @@ test('@smoke @tier0 Master Data grid retrieves item records', async ({ page }) =
   test.setTimeout(240_000);
   const frame = await mdm.openMasterData(page);
   // the account persists the schema and the Selected Fields of the last visit (the tile test above leaves the first schema selected): pick the item schema, then reset the columns
-  await mdm.selectSchema(frame, 'RobarMasterData');
+  await mdm.selectSchema(frame, MD_SCHEMA);
   await mdm.resetSelectedColumns(frame);
   const rows = await mdm.retrieveVerified(page, frame, { column: 'ItemNumber', operator: 'Contains', value: 'MB', limit: 50 });
   await page.waitForTimeout(2000);

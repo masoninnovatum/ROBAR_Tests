@@ -3,6 +3,7 @@
 // Item A, Override Batch Qty 1 (allowed 5): print 1 copy; the next visit on Print by Order AND on Print by Lot (same lot) must have Reprint ticked + disabled (with Y it would still be an original: 1 < 5).
 
 import { test, expect } from '@playwright/test';
+import { CLBQN, STD_LABEL_TYPE } from '../support/fixtures';
 import { skipUnlessPrintConfig } from '../support/preconditions';
 import * as fs from 'fs';
 import { login } from '../support/robar';
@@ -24,8 +25,8 @@ test('ReprintBasedOnBatchQty = N: after ONE printed copy every further print is 
   await login(page);
   const A = item('test-data/batchqty-item-a.json');
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLBQN${stamp}`;
-  const lot = `CLBQN${stamp}L`;
+  const order = `${CLBQN}${stamp}`;
+  const lot = `${CLBQN}${stamp}L`;
   console.log(`ORDER ${order} LOT ${lot}`);
 
   const state = async (pb: PrintByLot, label: string) => {
@@ -78,7 +79,7 @@ test('ReprintBasedOnBatchQty = N: after ONE printed copy every further print is 
       if ((await l.count()) && (await l.isEditable())) await l.fill(id === printing.itemNumberId ? A : lot);
     }
     await pb.next();
-    await pb.f.getByRole('radio', { name: /Carton Label/ }).check({ timeout: 5000 }).catch(() => {});
+    await pb.f.getByRole('radio', { name: STD_LABEL_TYPE }).check({ timeout: 5000 }).catch(() => {});
     await bartender.confirmSentinelLaunchPrompt(page, pb.pid).catch(() => {});
     await page.waitForTimeout(6000);
     pb.f = await pb.frame();

@@ -20,10 +20,11 @@
 //   value="...">symbol</button> elements; clicking one copies to clipboard and shows a green
 //   confirmation message inside the dialog itself (".alert .message-success"), not a toast.
 import { test, expect } from '@playwright/test';
+import { CLPSR, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 
 // Confirmed live 2026-09-30: the PDF button's window.open() popup resolves correctly (real URL,
 // contains PDFFileWindow) under headed mode but comes back with an empty URL under headless:true
@@ -38,7 +39,7 @@ test('Item Edit PDF and Insert Symbols buttons', async ({ page, context }) => {
   const cmFrame = await findFrame(page, 'campaignmanager');
   await page.waitForTimeout(1000);
 
-  const itemNumber = 'CLPSR' + Date.now().toString().slice(-6);
+  const itemNumber = CLPSR + Date.now().toString().slice(-6);
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
   await cmFrame.fill('#txtItemNumber', itemNumber);

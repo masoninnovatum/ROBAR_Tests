@@ -4,13 +4,14 @@
 //   3. An APPROVED record is refused ("Only active, unapproved items can be submitted ...")
 
 import { test, expect } from '@playwright/test';
+import { CLMDT } from '../support/fixtures';
 import * as mdm from '../support/master-data';
 
 test('Assign GTIN generates GTINs, warns before overwriting, and refuses approved records', async ({ page }) => {
   test.setTimeout(480_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDT${stamp}`;
+  const prefix = `${CLMDT}${stamp}`;
   const [a, b, c] = ['A', 'B', 'C'].map((s) => prefix + s);
 
   await test.step('create A, B, C; approve C', async () => {

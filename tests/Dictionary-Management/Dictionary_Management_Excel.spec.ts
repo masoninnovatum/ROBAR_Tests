@@ -3,6 +3,7 @@
 // DM_ExcelImport_Update-1.3. Self-contained: builds its own workbooks with ExcelJS and its own phrases CLDMI<stamp>x (records cannot be deleted).
 
 import { test, expect } from '@playwright/test';
+import { CLDMI, CLLangI } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
@@ -68,8 +69,8 @@ async function sign(page: Page, description: string, user = USERNAME, pw = PASSW
 test('Dictionary Management Excel Import: template, validation errors, new rows, overwrite prompt, signer rights', async ({ page, browser }) => {
   test.setTimeout(1_200_000);
   const stamp = Date.now().toString().slice(-6);
-  const LANG = `CLLangI${stamp}`;
-  const P1 = `CLDMI${stamp}a`;
+  const LANG = `${CLLangI}${stamp}`;
+  const P1 = `${CLDMI}${stamp}a`;
   const files: string[] = [];
   await dm.openDictionary(page);
 

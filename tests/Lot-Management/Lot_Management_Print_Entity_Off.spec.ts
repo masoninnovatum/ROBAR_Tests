@@ -4,6 +4,7 @@
 // MB fixtures only (MBPWLoginGrp / MBPWLogin01); one throw-away lot CLLPO<stamp>; the MB user ends without entities, the group without processes. Skipped automatically when the setting is Y.
 
 import { test, expect } from '@playwright/test';
+import { CLLPO, ENTITY_DEFAULT, ENTITY_OTHER, MBMDPL } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
@@ -29,7 +30,7 @@ test('Lot Management with PrintEntityRequired = N: ROBAR only, lots visible to e
   console.log(`PrintEntityRequired = ${setting}`);
   test.skip(setting !== 'N', `PrintEntityRequired is ${setting}; this spec covers the N behavior (see Lot_Management_Print_Entity.spec.ts for Y)`);
   const stamp = Date.now().toString().slice(-6);
-  const lot = `CLLPO${stamp}`;
+  const lot = `${CLLPO}${stamp}`;
   let g: Frame;
 
   const openLots = async (p: Page): Promise<Frame> => {
@@ -65,11 +66,11 @@ test('Lot Management with PrintEntityRequired = N: ROBAR only, lots visible to e
     await test.step('setup: the MB group can view / add lots; the test user adds a ROBAR lot; its Add dialog offers only ROBAR', async () => {
       await sec.setGroupProcesses(page, GROUP, PROCESSES);
       g = await openLots(page);
-      await du.retrieve(page, g, 'LotNum', 'Contains', 'MBMDPL', { expectRows: false });
+      await du.retrieve(page, g, 'LotNum', 'Contains', MBMDPL, { expectRows: false });
       await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
       const field = await addDialogEntity(g);
       console.log(`test user (entity *) Add dialog: ${JSON.stringify(field)}`);
-      expect(field.options, 'even a user holding * is offered only ROBAR while the setting is N').toEqual(['ROBAR']);
+      expect(field.options, 'even a user holding * is offered only ROBAR while the setting is N').toEqual([ENTITY_DEFAULT]);
       const dlg = await du.openFormDialog(g, 'add');
       await dlg.locator('[name="OrderNum"]').fill(`${lot}O`);
       await dlg.locator('[name="LotNum"]').fill(lot);
@@ -78,20 +79,20 @@ test('Lot Management with PrintEntityRequired = N: ROBAR only, lots visible to e
       await page.waitForTimeout(1500);
     });
 
-    for (const entities of [[], ['England'], ['ROBAR', 'England'], ['*']] as string[][]) {
+    for (const entities of [[], [ENTITY_OTHER], [ENTITY_DEFAULT, ENTITY_OTHER], ['*']] as string[][]) {
       await test.step(`MB user with entities ${JSON.stringify(entities)}: the lot is listed, Add is enabled, the Print Entity dropdown is ROBAR only`, async () => {
         await setUserPrintEntities(page, MB, entities);
         const v = await mbView();
         console.log(`${JSON.stringify(entities)}: ${JSON.stringify(v)}`);
         expect(v.rows, 'lots are not scoped by Print Entity while the setting is N').toHaveLength(1);
         expect(v.add).toBe(true);
-        expect(v.entityField?.options).toEqual(['ROBAR']);
+        expect(v.entityField?.options).toEqual([ENTITY_DEFAULT]);
       });
     }
 
     await test.step('Excel Import: a PrintEntity other than ROBAR is refused ("ROBAR is a required value for this column")', async () => {
       g = await openLots(page);
-      await du.retrieve(page, g, 'LotNum', 'Contains', 'MBMDPL', { expectRows: false });
+      await du.retrieve(page, g, 'LotNum', 'Contains', MBMDPL, { expectRows: false });
       await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
       await g.locator('a:has-text("Actions")').first().click();
       await page.waitForTimeout(500);
@@ -103,7 +104,7 @@ test('Lot Management with PrintEntityRequired = N: ROBAR only, lots visible to e
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet('Sheet1');
       ws.addRow(['OrderNum', 'LotNum', 'ItemNumber', 'PrintEntity', 'Expires', 'Manufactured', 'Reassay', 'U1', 'U2', 'U3', 'U4', 'U5']);
-      ws.addRow([`${lot}XO`, `${lot}X`, 'MI080301', 'England', today, today, today, '', '', '', '', ''] as never);
+      ws.addRow([`${lot}XO`, `${lot}X`, 'MI080301', ENTITY_OTHER, today, today, today, '', '', '', '', ''] as never);
       await wb.xlsx.writeFile(file);
       await imp.locator('input[type=file]').setInputFiles(file);
       await imp.locator('#btnValidate').click();

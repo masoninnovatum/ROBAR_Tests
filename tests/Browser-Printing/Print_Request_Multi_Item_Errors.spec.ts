@@ -3,6 +3,7 @@
 // assigned to multiple items. Setup through Lot Management (Add): order O with lots L1 (item A) and L2 (item B); lot L1 again under order O2 with item B. The unprinted lots are deleted at the end.
 
 import { test, expect } from '@playwright/test';
+import { CLPRL, CLPRO, ENTITY_OTHER } from '../support/fixtures';
 import * as fs from 'fs';
 import { login } from '../support/robar';
 import * as printing from '../support/printing';
@@ -23,15 +24,15 @@ test('Print by Order / Print by Lot: a number assigned to multiple items shows a
   const A = item('test-data/batchqty-item-a.json');
   const B = item('test-data/batchqty-item-b.json');
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLPRO${stamp}`;
-  const order2 = `CLPRO${stamp}B`;
-  const lot1 = `CLPRL${stamp}A`;
-  const lot2 = `CLPRL${stamp}B`;
+  const order = `${CLPRO}${stamp}`;
+  const order2 = `${CLPRO}${stamp}B`;
+  const lot1 = `${CLPRL}${stamp}A`;
+  const lot2 = `${CLPRL}${stamp}B`;
   const created: string[] = [];
 
   const addLot = async (o: string, l: string, i: string) => {
     const g = await du.reopenDynamicUi(page, 'Lot Management');
-    await du.retrieve(page, g, 'LotNum', 'Contains', 'CLPRL', { expectRows: false });
+    await du.retrieve(page, g, 'LotNum', 'Contains', CLPRL, { expectRows: false });
     await page.waitForTimeout(3000);
     const dlg = await du.openFormDialog(g, 'add');
     for (const [name, value] of Object.entries({ OrderNum: o, LotNum: l, ItemNumber: i })) await dlg.locator(`[name="${name}"]`).fill(value);
@@ -56,7 +57,7 @@ test('Print by Order / Print by Lot: a number assigned to multiple items shows a
 
     await test.step('Print by Order with an order assigned to two items: an error (FRS-8.1.3.13)', async () => {
       const pb = new PrintByLot(page, 'Print by order');
-      pb.entity = 'England'; // the lots above were added under the Add dialog's default entity
+      pb.entity = ENTITY_OTHER; // the lots above were added under the Add dialog's default entity
       await pb.open();
       await pb.f.locator(`#${printing.orderNumberId}`).fill(order);
       await pb.next();
@@ -72,7 +73,7 @@ test('Print by Order / Print by Lot: a number assigned to multiple items shows a
 
     await test.step('Print by Lot with a lot number assigned to two items: an error (FRS-8.1.3.12)', async () => {
       const pb = new PrintByLot(page);
-      pb.entity = 'England';
+      pb.entity = ENTITY_OTHER;
       await pb.open();
       await pb.f.locator(`#${printing.lotNumberId}`).fill(lot1);
       await pb.next();

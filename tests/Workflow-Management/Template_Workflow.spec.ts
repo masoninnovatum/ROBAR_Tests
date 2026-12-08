@@ -6,6 +6,7 @@
 // deleted. Uses the real mouse (FlaUI) during the BarTender step -- do not touch the mouse.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow, CLWFTpl, MBGDMD, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as bartender from '../support/bartender';
@@ -24,8 +25,8 @@ test('template workflow: Submit to Workflow for two templates, then approve one 
     }).catch(() => {});
   }, 60_000);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
-  const newTemplate = `CLWFTpl${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
+  const newTemplate = `${CLWFTpl}${stamp}`;
   let fixture = '';
   const ids: Record<string, string> = {};
   let f: Frame;
@@ -62,7 +63,7 @@ test('template workflow: Submit to Workflow for two templates, then approve one 
       await page.waitForTimeout(1000);
       await tm.fill('#txtTemplateName', newTemplate);
       await tm.fill('#txtDescription', 'Created for the template workflow test');
-      await tm.selectOption('#ddlLabelType', { value: 'Carton Label' });
+      await tm.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
       await tm.setInputFiles('#newFileInput', resolveBtwFile());
       await page.waitForTimeout(500);
       const [createResponse] = await Promise.all([
@@ -85,7 +86,7 @@ test('template workflow: Submit to Workflow for two templates, then approve one 
       await t.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
       await t.locator('select[name="dvFilters[0].Column"]').selectOption('LabelName', { timeout: 5000 });
       await t.locator('select[name="dvFilters[0].Operator"]').selectOption('Contains', { timeout: 5000 });
-      await t.locator('input[name="dvFilters[0].Value"]').fill('MBGDMD', { timeout: 5000 });
+      await t.locator('input[name="dvFilters[0].Value"]').fill(MBGDMD, { timeout: 5000 });
       await Promise.all([page.waitForResponse((r) => r.url().includes('/TemplateManagement/GridSessionStart'), { timeout: 20_000 }), t.click('#btnRetrieveData')]);
       await page.waitForTimeout(2500);
       fixture = ((await t.locator('#grdJqGrid tr.jqgrow').first().innerText()).replace(/\s+/g, ' ').trim().split(' ')[1]) || '';

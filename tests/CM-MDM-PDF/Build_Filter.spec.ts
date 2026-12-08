@@ -1,5 +1,6 @@
 // Stage F of the UAT_CM_MDMIntegrationAndPDF test data: the saved filter MBMDFILTER<stamp> with Master Data Schema RobarMasterData, saved while CM_MDM_Integration = Y. Headless (no BarTender).
 import { test, expect } from '@playwright/test';
+import { MBMDFILTER, MBPDF, MD_SCHEMA } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import { findFrame, BASE_URL } from '../support/robar';
@@ -25,17 +26,17 @@ test('stage F - saved filter MBMDFILTER<stamp> with Master Data Schema RobarMast
   // Advanced Options -> Master Data Schema (the page reloads after the choice)
   await f.locator('#advancedOptions h3 a, .ui-accordion-header').first().click().catch(() => {});
   await page.waitForTimeout(800);
-  await f.locator('#selectedSchema').selectOption({ label: 'RobarMasterData' });
+  await f.locator('#selectedSchema').selectOption({ label: MD_SCHEMA });
   await page.waitForTimeout(4000);
   f = await findFrame(page, 'campaignmanager');
   await f.getByRole('button', { name: /Continue/i }).click({ timeout: 2000 }).catch(() => {});
   await page.waitForTimeout(1000);
-  expect(await f.locator('#selectedSchema option:checked').innerText()).toBe('RobarMasterData');
+  expect(await f.locator('#selectedSchema option:checked').innerText()).toBe(MD_SCHEMA);
   if (!(await f.locator('select[name="Filters[0].Column"]').count())) { await f.locator('.criteriaFilter-AddButton span:not(.ui-icon)').first().click(); await page.waitForTimeout(800); }
   await f.selectOption('select[name="Filters[0].Column"]', { label: 'Item - Item Number' });
   await f.selectOption('select[name="Filters[0].Operator"]', { label: 'Contains' });
-  await f.fill('input[name="Filters[0].Value"]', 'MBPDF');
-  const filterName = 'MBMDFILTER' + Date.now().toString().slice(-5);
+  await f.fill('input[name="Filters[0].Value"]', MBPDF);
+  const filterName = MBMDFILTER + Date.now().toString().slice(-5);
   await f.click('#btnRetrieveItems'); // Save Filters is enabled only after a retrieve
   await page.waitForTimeout(6000);
   await f.click('#btSaveFilters');

@@ -7,6 +7,7 @@
 //   * Export Schema -- Actions > Export Schema downloads `<SchemaName>.sql`, a re-creation script of the SAVED schema.
 
 import { test, expect } from '@playwright/test';
+import { MBNonItemschema2, MD_SCHEMA } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,7 +16,7 @@ import * as mdm from '../support/master-data';
 import * as sch from '../support/schemas';
 import { findFrame } from '../support/robar';
 
-const FIXTURE = 'MBNonItemschema2';
+const FIXTURE = MBNonItemschema2;
 
 test('Schema Dropdown sources (static / linked / query) validate, save, render and appear in Export Schema', async ({ page }) => {
   test.setTimeout(480_000);
@@ -52,7 +53,7 @@ test('Schema Dropdown sources (static / linked / query) validate, save, render a
       expect((await fs0.locator('label').allInnerTexts()).map((t) => t.trim())).toEqual(['Dropdown Schema', 'Option Text Field', 'Option Value Field']);
       const schemaOptions = (await fs0.locator('select').first().locator('option').allInnerTexts()).map((t) => t.trim());
       expect(schemaOptions[0]).toBe('(Select)');
-      expect(schemaOptions).toEqual(expect.arrayContaining(['LabelerDuns', 'RobarMasterData', FIXTURE, 'UOM']));
+      expect(schemaOptions).toEqual(expect.arrayContaining(['LabelerDuns', MD_SCHEMA, FIXTURE, 'UOM']));
       // Nothing chosen yet -> the field list selects are empty.
       expect(await fs0.locator('select').nth(1).locator('option').count()).toBeLessThanOrEqual(1);
       await fs0.locator('select').first().selectOption({ label: 'LabelerDuns' }, { timeout: 5000 });

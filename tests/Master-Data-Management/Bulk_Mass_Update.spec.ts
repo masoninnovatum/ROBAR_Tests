@@ -2,13 +2,14 @@
 // through the grid filter (Brand Name Exactly Matches the new value) that BOTH records changed. Web-only.
 
 import { test, expect } from '@playwright/test';
+import { CLMDU } from '../support/fixtures';
 import * as mdm from '../support/master-data';
 
 test('Mass Update sets a field on every selected record', async ({ page }) => {
   test.setTimeout(420_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDU${stamp}`;
+  const prefix = `${CLMDU}${stamp}`;
   const nums = ['A', 'B'].map((s) => prefix + s);
   const newBrand = `MassUpdated${stamp}`;
 

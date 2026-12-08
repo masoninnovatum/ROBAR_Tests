@@ -6,6 +6,7 @@
 //   S3  two approval groups [seed user g1, MB g2]: g2 votes FIRST (approve, while g1 is still pending), then g1 REJECTS -> Rejected
 // (S1 vs S3: the same two votes give opposite results depending only on the order they are cast; S3 also shows a later group voting before an earlier one.)
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
@@ -61,7 +62,7 @@ test('mixed votes: reject then approve, one parallel group, approve-before-rejec
 
   /** Creates a preset with `steps` and ONE workflow (shot of the Create New Workflow form that lists the preset's steps). */
   const scenario = async (tag: string, label: string, steps: PresetStep[], shotFile: string, caption: string): Promise<string> => {
-    const preset = `CLPWFlow${stamp}${tag}`;
+    const preset = `${CLPWFlow}${stamp}${tag}`;
     presets.push(preset);
     f = await wf.openWorkflowManagement(pA);
     const pf = await wf.openPresetManagement(pA, f);

@@ -6,6 +6,7 @@
 // is #btnSubmit, not #SubmitButton.
 
 import { test, expect } from '@playwright/test';
+import { PRESET_ROBAR_ONLY } from '../support/fixtures';
 import * as cm from '../support/campaign-manager';
 
 test('send to workflow submits an unapproved item into a workflow preset', async ({ page }) => {
@@ -23,7 +24,7 @@ test('send to workflow submits an unapproved item into a workflow preset', async
   // fails with "Workflow steps are empty," a preset-configuration gap, not a bug in this flow.
   await Promise.all([
     page.waitForResponse((r) => r.url().includes('/WorkFlowSendTo/GetWorkflowSteps'), { timeout: 10_000 }),
-    gridFrame.selectOption('#drpPreset', { label: 'ROBAR Only' }),
+    gridFrame.selectOption('#drpPreset', { label: PRESET_ROBAR_ONLY }),
   ]);
 
   const [response] = await Promise.all([

@@ -4,13 +4,14 @@
 // Test-data policy: print entities can NOT be deleted, so ONE fixed test entity `CLPEMgmt` is created (idempotent, reused) and left INACTIVE (an inactive entity never shows on the print screens); the seeded
 // entities are only read (filters / dialogs) and never saved. Security gating is in Print_Entity_Management_Security.spec.ts.
 import { test, expect } from '@playwright/test';
+import { CLNoSuchEntity999, CLPECancelled, CLPEMgmt, ENTITY_DEFAULT } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { login, openMenuItem, findFrame } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const ENTITY = 'CLPEMgmt';
+const ENTITY = CLPEMgmt;
 const DESC = 'Playwright test print entity';
 const deviation = (id: string, expected: string, actual: string) => {
   console.log(`DEVIATION ${id}: expected ${expected}; actual ${actual}`);
@@ -104,7 +105,7 @@ test('Print Entity Management: grid, filters, Reset, Add / Edit dialogs and vali
   await test.step('PE.161004.F.1.5-F.1.7: filter by Column / Operator / Value (Contains, Exactly Matches, Active) and AND / OR', async () => {
     await filter('PrintEntity', 'Contains', 'land');
     expect(await rows(g)).toEqual([expect.stringMatching(/^England\b/)]);
-    await filter('PrintEntity', 'ExactlyMatches', 'ROBAR');
+    await filter('PrintEntity', 'ExactlyMatches', ENTITY_DEFAULT);
     expect((await rows(g)).length).toBe(1);
     await filter('Active', 'ExactlyMatches', 'No');
     const inactive = await rows(g);
@@ -120,7 +121,7 @@ test('Print Entity Management: grid, filters, Reset, Add / Edit dialogs and vali
   });
 
   await test.step('PE.161004.F.1.9: "No records to view" when nothing matches', async () => {
-    await filter('PrintEntity', 'Contains', 'CLNoSuchEntity999');
+    await filter('PrintEntity', 'Contains', CLNoSuchEntity999);
     expect(await rows(g)).toHaveLength(0);
     expect(await body(g)).toContain('No records to view');
   });
@@ -172,11 +173,11 @@ test('Print Entity Management: grid, filters, Reset, Add / Edit dialogs and vali
   });
 
   await test.step('PE.161004.F.2.9: Cancel closes the dialog and saves nothing', async () => {
-    await dlg(g).locator('#printentity').fill('CLPECancelled');
+    await dlg(g).locator('#printentity').fill(CLPECancelled);
     await dlg(g).locator('#cData').click();
     await page.waitForTimeout(1000);
     expect(await g.locator('.ui-jqdialog:visible').count()).toBe(0);
-    expect(sql(`select count(*) n from PrintEntity where PrintEntity = N'CLPECancelled'`)[0].n).toBe(0);
+    expect(sql(`select count(*) n from PrintEntity where PrintEntity = N'${CLPECancelled}'`)[0].n).toBe(0);
   });
 
   const existing = dbEntity(ENTITY);

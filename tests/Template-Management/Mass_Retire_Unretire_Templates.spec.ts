@@ -27,6 +27,7 @@
 //   account's persisted last search) -- no need to re-add the filter row for the second pass.
 
 import { test, expect } from '@playwright/test';
+import { CLRetireTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as bartender from '../support/bartender';
 
@@ -42,7 +43,7 @@ test('mass retire and unretire templates toggles the selected template', async (
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLRetireTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLRetireTest + Math.floor(Math.random() * 100000);
 
   // Checks the template's row and opens the given Bulk Actions menu item. Retrieve Data must have
   // already run and the row must already be on screen.
@@ -71,7 +72,7 @@ test('mass retire and unretire templates toggles the selected template', async (
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Retire/Unretire Templates)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 

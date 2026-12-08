@@ -8,19 +8,20 @@
 // and group CLPRGrp; all deleted again in `finally`. The seed user keeps seeing only the shared "Demo Power BI" dashboard (single dashboard case).
 
 import { test, expect } from '@playwright/test';
+import { CLDashA, CLDashB, CLDashI } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 import * as du from '../support/dynamic-ui';
 import { BASE_URL, PASSWORD } from '../support/robar';
 import { loginNew, closeModuleTab, openModuleNew } from '../support/new-web-menu';
-import { OP } from '../Password-Management/pr-fixtures';
+import { OP, OP_GROUP } from '../Password-Management/pr-fixtures';
 import { deviation, openSettings, closeAllTabs, deleteMatching, addRow } from './wm-helpers';
 
 test.use({ actionTimeout: 20_000 });
 
 const stamp = Date.now().toString().slice(-6);
-const DA = 'CLDashA' + stamp;
-const DB = 'CLDashB' + stamp;
-const DI = 'CLDashI' + stamp;
+const DA = CLDashA + stamp;
+const DB = CLDashB + stamp;
+const DI = CLDashI + stamp;
 const ORIGIN = new URL(BASE_URL).origin;
 const url = (tag: string) => `${ORIGIN}/innovatum/Printwizard.htm?cl=${tag}${stamp}`;
 const DEFAULT = 'Demo Power BI';
@@ -94,7 +95,7 @@ test('New web menu - dashboards: management, links, precedence, selection', asyn
       expect((await dl.locator('#PrintEntity option').allInnerTexts())).toContain('*');
       await du.cancelForm(f);
       await addRow(f, { UserID: OP, GroupID: '*', PrintEntity: '*', DashboardName: DA });
-      await addRow(f, { UserID: '*', GroupID: 'CLPRGrp', PrintEntity: '*', DashboardName: DB });
+      await addRow(f, { UserID: '*', GroupID: OP_GROUP, PrintEntity: '*', DashboardName: DB });
       await du.retrieve(page, f, 'UserID', 'Is Not Blank', '');
       const links = (await du.rows(f)).filter((r) => r.includes(stamp));
       console.log('link rows:', links.join(' || '));

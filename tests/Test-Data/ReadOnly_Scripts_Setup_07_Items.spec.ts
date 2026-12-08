@@ -9,6 +9,7 @@
 //   CM_ExcelImport-1.7      CLROEXI1 approved (P1 + P1a), base item for the "new version" row of Sheet 1
 // F1/F2 have no template, so their items stay as created (a template is required to Save).
 import { test, expect } from '@playwright/test';
+import { CLROCIV1, CLROCIV2, CLROCNI2, CLROCNI4, CLROCSN1, CLROCSN2, CLROCSN3, CLROEXI1, CLROEXI3, CLROEXI4, CLROITR1, CLROITR2, CLROITR3, CLROITR4, CLROLtF1, CLROLtF2, CLROLtP1, CLROLtP2, CLROMIU1, CLROMIU2, CLROMIU3, CLROMIU4, CLROSAN1, CLROSAN2, CLROTplITR1, CLROTplP1a, CLROTplP2a, CLROTrans1 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -24,29 +25,29 @@ interface ItemDef {
 }
 const DESC = 'Read Only dry run data (do not delete)';
 // RO_SCOPE=current: only the items of the five current scripts (1.26 CLROCNI2 / CLROCNI4, 1.4 CLROMIU1-4, 1.7 CLROEXI1 / 3 / 4; 1.39 reuses CLROMIU1 and CLROEXI3)
-const CURRENT_ITEMS = ['CLROCNI2', 'CLROCNI4', 'CLROMIU1', 'CLROMIU2', 'CLROMIU3', 'CLROMIU4', 'CLROEXI1', 'CLROEXI3', 'CLROEXI4'];
+const CURRENT_ITEMS = [CLROCNI2, CLROCNI4, CLROMIU1, CLROMIU2, CLROMIU3, CLROMIU4, CLROEXI1, CLROEXI3, CLROEXI4];
 const ALL_ITEMS: ItemDef[] = [
-  { n: 'CLROCNI2', lt: 'CLROLtF1' },
-  { n: 'CLROCNI4', lt: 'CLROLtP1', tpl: 'CLROTplP1a', approve: true },
-  { n: 'CLROSAN1', lt: 'CLROLtP1', tpl: 'CLROTplP1a', lock: '0', u1: 'CL VAL1', approve: true },
-  { n: 'CLROSAN2', lt: 'CLROLtP2', tpl: 'CLROTplP2a', approve: true },
-  { n: 'CLROCIV1', lt: 'CLROLtP1', tpl: 'CLROTplP1a', approve: true, newVersion: true },
-  { n: 'CLROCIV2', lt: 'CLROLtP1', tpl: 'CLROTplP1a', lock: '0', approve: true },
-  { n: 'CLROCSN1', lt: 'CLROLtP2', tpl: 'CLROTplP2a', approve: true, newVersion: true },
-  { n: 'CLROCSN2', lt: 'CLROLtF1' },
-  { n: 'CLROCSN2', lt: 'CLROLtF2' },
-  { n: 'CLROCSN3', lt: 'CLROLtP2', tpl: 'CLROTplP2a', approve: true, newVersion: true, otherLabelType: 'CLROLtP1' },
-  { n: 'CLROMIU1', lt: 'CLROLtP1', tpl: 'CLROTplP1a' },
-  { n: 'CLROMIU2', lt: 'CLROLtF1' },
-  { n: 'CLROMIU3', lt: 'CLROLtF2' },
-  { n: 'CLROMIU4', lt: 'CLROLtP1', tpl: 'CLROTplP1a', retire: true },
-  { n: 'CLROITR3', lt: 'CLROLtF1' },
-  { n: 'CLROITR4', lt: 'CLROLtP1', tpl: 'CLROTplP1a', approve: true },
-  { n: 'CLROEXI1', lt: 'CLROLtP1', tpl: 'CLROTplP1a', approve: true },
-  { n: 'CLROITR1', lt: 'CLROLtP1', tpl: 'CLROTplITR1', u1: 'CLROTrans1' }, // CM_ItemTranslation ITM1: unapproved, BarTender template TMP1 (text object bound to I_u1), field u1 = dictionary phrase
-  { n: 'CLROITR2', lt: 'CLROLtP1', tpl: 'CLROTplITR1', u1: 'CLROTrans1' }, // ITM2
-  { n: 'CLROEXI3', lt: 'CLROLtP1', tpl: 'CLROTplP1a' }, // unapproved: Sheet 8 (ApprovedBy entered for an unapproved item)
-  { n: 'CLROEXI4', lt: 'CLROLtP1', tpl: 'CLROTplP1a', begin: '01/01/2020', end: '12/31/2020' }, // ineffective: Sheet 7
+  { n: CLROCNI2, lt: CLROLtF1 },
+  { n: CLROCNI4, lt: CLROLtP1, tpl: CLROTplP1a, approve: true },
+  { n: CLROSAN1, lt: CLROLtP1, tpl: CLROTplP1a, lock: '0', u1: 'CL VAL1', approve: true },
+  { n: CLROSAN2, lt: CLROLtP2, tpl: CLROTplP2a, approve: true },
+  { n: CLROCIV1, lt: CLROLtP1, tpl: CLROTplP1a, approve: true, newVersion: true },
+  { n: CLROCIV2, lt: CLROLtP1, tpl: CLROTplP1a, lock: '0', approve: true },
+  { n: CLROCSN1, lt: CLROLtP2, tpl: CLROTplP2a, approve: true, newVersion: true },
+  { n: CLROCSN2, lt: CLROLtF1 },
+  { n: CLROCSN2, lt: CLROLtF2 },
+  { n: CLROCSN3, lt: CLROLtP2, tpl: CLROTplP2a, approve: true, newVersion: true, otherLabelType: CLROLtP1 },
+  { n: CLROMIU1, lt: CLROLtP1, tpl: CLROTplP1a },
+  { n: CLROMIU2, lt: CLROLtF1 },
+  { n: CLROMIU3, lt: CLROLtF2 },
+  { n: CLROMIU4, lt: CLROLtP1, tpl: CLROTplP1a, retire: true },
+  { n: CLROITR3, lt: CLROLtF1 },
+  { n: CLROITR4, lt: CLROLtP1, tpl: CLROTplP1a, approve: true },
+  { n: CLROEXI1, lt: CLROLtP1, tpl: CLROTplP1a, approve: true },
+  { n: CLROITR1, lt: CLROLtP1, tpl: CLROTplITR1, u1: CLROTrans1 }, // CM_ItemTranslation ITM1: unapproved, BarTender template TMP1 (text object bound to I_u1), field u1 = dictionary phrase
+  { n: CLROITR2, lt: CLROLtP1, tpl: CLROTplITR1, u1: CLROTrans1 }, // ITM2
+  { n: CLROEXI3, lt: CLROLtP1, tpl: CLROTplP1a }, // unapproved: Sheet 8 (ApprovedBy entered for an unapproved item)
+  { n: CLROEXI4, lt: CLROLtP1, tpl: CLROTplP1a, begin: '01/01/2020', end: '12/31/2020' }, // ineffective: Sheet 7
 ];
 
 const ITEMS = ALL_ITEMS.filter((d) => process.env.RO_SCOPE !== 'current' || CURRENT_ITEMS.includes(d.n));

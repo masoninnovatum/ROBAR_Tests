@@ -2,6 +2,7 @@
 // of the uploaded workbook (old code: the upload call failed with "Object reference not set..." and the list stayed empty; fixed in 7.0.3.20320).
 // HEADED (evidence = OS-level desktop screenshots with the address bar). Results are written to results.json; the spec reports what it observes and never fails on a product deviation.
 import { test } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -33,7 +34,7 @@ test('UAT 6631 execution', async ({ page }) => {
 
   // Step 1
   const frame = await mdm.openMasterData(page);
-  await mdm.selectSchema(frame, 'RobarMasterData');
+  await mdm.selectSchema(frame, MD_SCHEMA);
   await page.waitForTimeout(2500);
   if ((await frame.locator("select[name$='Operator']").count()) === 0) { await frame.locator('.criteriaFilter-AddButton').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(1500); } // a fresh user has no saved filter row yet
   // the operator list depends on the column; on VAL703 the first column (Active) only offers Exactly Matches, so pick a text column

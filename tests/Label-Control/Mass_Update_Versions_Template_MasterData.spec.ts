@@ -14,6 +14,7 @@
 //   J5 Master Data = Use Latest + Allow Unapproved again  -> Error "Could not update Master Data version, no latest version found."
 
 import { test, expect } from '@playwright/test';
+import { CLLCMD, MD_SCHEMA } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
@@ -72,7 +73,7 @@ async function createUnapprovedMasterData(page: Page, itemNumber: string): Promi
   await openMenuItem(page, 'Master Data');
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, itemNumber, 'Playwright Mass Update Versions master data');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible({ timeout: 15_000 });
@@ -92,7 +93,7 @@ type Options = { template?: Dimension; templateAllow?: boolean; masterData?: Dim
 test('Mass Update Versions: Use Latest for the Template and Master Data dimensions, incl. a partial success', async ({ page }) => {
   test.setTimeout(900_000);
 
-  const itemNumber = 'CLLCMD' + Date.now().toString().slice(-7);
+  const itemNumber = CLLCMD + Date.now().toString().slice(-7);
   let lcn = '';
 
   await test.step('unapproved Master Data record, approved item, then an LCN', async () => {

@@ -8,6 +8,7 @@
 // Validation / errors appear as a jQuery UI dialog "Error ... OK" or an inline message under the field.
 
 import { test, expect } from '@playwright/test';
+import { CLPWPreset, PRESET_MB1, PRESET_ROBAR_ONLY } from '../support/fixtures';
 import { MB_USER1 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
@@ -27,7 +28,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
   await f.locator('#ddlSelectPreset').waitFor({ timeout: 15_000 });
 
   const stamp = Date.now().toString().slice(-6);
-  const name = `CLPWPreset${stamp}`;
+  const name = `${CLPWPreset}${stamp}`;
   const saveAs = `${name}SA`;
 
   const presets = async () => (await f.locator('#ddlSelectPreset option').allInnerTexts()).map((t) => t.trim());
@@ -62,7 +63,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await expect.poll(async () => (await presets()).length, { message: 'the preset list loads', timeout: 20_000 }).toBeGreaterThan(1);
       const list = await presets();
       expect(list[0]).toBe('(Select a Preset)');
-      expect(list).toEqual(expect.arrayContaining(['ROBAR Only', 'MBPreset1']));
+      expect(list).toEqual(expect.arrayContaining([PRESET_ROBAR_ONLY, PRESET_MB1]));
       await f.getByRole('button', { name: 'Create New' }).click();
       await page.waitForTimeout(1200);
       const dlg = f.locator('#CreateNewDialog');
@@ -71,7 +72,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await page.waitForTimeout(800);
       expect(await dialogText()).toContain('Please specify a preset name.');
       // an existing name is refused (case: "ROBAR Only" exists)
-      await f.locator('#txtCreateNewName').fill('ROBAR Only');
+      await f.locator('#txtCreateNewName').fill(PRESET_ROBAR_ONLY);
       await f.locator('.ui-dialog:visible .ui-dialog-buttonpane button').filter({ hasText: 'Submit' }).click();
       await page.waitForTimeout(1500);
       console.log(`duplicate preset: ${await dialogText()}`);

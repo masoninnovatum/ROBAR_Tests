@@ -16,6 +16,7 @@
 // "Completed" and Percent Complete "100 %" -- not a JSON response to assert on directly.
 
 import { test, expect } from '@playwright/test';
+import { CLApproveTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -33,7 +34,7 @@ test('mass approve templates approves the selected template', async ({ page }) =
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLApproveTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLApproveTest + Math.floor(Math.random() * 100000);
 
   await test.step('create a throwaway unapproved template', async () => {
     await frame.click('#drpMainActions');
@@ -43,7 +44,7 @@ test('mass approve templates approves the selected template', async ({ page }) =
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Approve Templates)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 

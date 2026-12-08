@@ -1,11 +1,12 @@
 // Informal testing 2026-12-02: Field Definitions Management Phase II (Read Only on Items fields). Playground label type CLROLtF2. Everything is restored in the restore spec.
 import { test } from '@playwright/test';
+import { CLROLtFD, CLROLtP1, CLROLtP2, CLRONoFdMaint01 } from '../support/fixtures';
 import type { Frame, Locator, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
 import { run, sql, freshLogin } from './informal-support';
 
-const LT = 'CLROLtP1';
+const LT = CLROLtP1;
 const AREA = 'Field Definitions' as const;
 
 async function openFD(page: Page, user?: string): Promise<Frame> {
@@ -183,7 +184,7 @@ test('Field Definitions: Read Only informal tests', async ({ page }) => {
   await run(page, { id: 'FD-11', area: AREA, kind: 'Negative', title: 'A user without the "maintain field definitions" right cannot change Read Only',
     did: 'Logged in as a test user who may open Field Definitions but has no right to maintain them, selected the Read Only field and looked for a way to edit it.',
     expected: 'The Edit button is not usable, so Read Only cannot be changed by this user.' }, async (t) => {
-    const f = await openFD(page, 'CLRONoFdMaint01');
+    const f = await openFD(page, CLRONoFdMaint01);
     const labelTypes = (await f.locator('#ddlLabelTypes option').allInnerTexts()).map((x) => x.trim());
     const lt = labelTypes.includes(LT) ? LT : '(Default)';
     t.info(`This user sees the label type "${lt}" in the list.`);
@@ -202,7 +203,7 @@ test('Field Definitions: Read Only informal tests', async ({ page }) => {
   await run(page, { id: 'FD-12', area: AREA, kind: 'Exploratory', title: 'Read Only on one label type does not leak to other label types',
     did: 'After ticking Read Only on three fields of the test label type, looked at the same field on a second test label type, and counted how many Read Only fields exist in total in the database.',
     expected: 'The second label type is unaffected, and the total grew by exactly the three fields ticked here.' }, async (t) => {
-    const f = await openFD(page); await pickLT(page, f, 'CLROLtFD');
+    const f = await openFD(page); await pickLT(page, f, CLROLtFD);
     const d = await openField(page, f, 'I_u2');
     t.check(!(await ro(d).isChecked()), 'The same field on the other label type is not Read Only.', 'The other label type shows Read Only ticked.');
     await t.shot(page, 'Same field on a different label type: Read Only is not ticked');
@@ -252,7 +253,7 @@ test('Field Definitions: Read Only informal tests', async ({ page }) => {
     expected: 'It is not offered in the list, so there is nothing to tick Read Only on (it must first be created through "Create New Field Definitions").' }, async (t) => {
     const f = await openFD(page);
     const lts = (await f.locator('#ddlLabelTypes option').allInnerTexts()).map((x) => x.trim());
-    t.check(!lts.includes('CLROLtP2'), 'The label type without field definitions is not in the list.', 'The label type without definitions is in the list.');
+    t.check(!lts.includes(CLROLtP2), 'The label type without field definitions is not in the list.', 'The label type without definitions is in the list.');
     await t.shot(page, 'Field Definitions Management screen (the label type list has only label types with definitions)');
   });
 });

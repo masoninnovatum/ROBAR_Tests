@@ -3,6 +3,7 @@
 // Idempotent: skipped when the template already exists (read-only sqlcmd check). Items on it are created by ReadOnly_Scripts_Setup_07_Items.spec.ts (headless).
 
 import { test, expect } from '@playwright/test';
+import { CLROLtP1, CLROTplITR1 } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as flaui from '../../scripts/flaui_bridge';
@@ -60,8 +61,8 @@ test('ReadOnly_Setup_10: create and approve the BarTender template CLROTplITR1 f
 
   await login(page);
 
-  const templateName = 'CLROTplITR1';
-  if (execFileSync('sqlcmd', ['-E', '-S', 'db01', '-d', 'ROBARTST703', '-W', '-h', '-1', '-Q', "SET NOCOUNT ON; SELECT COUNT(*) FROM Labels WHERE LabelName='CLROTplITR1' AND ApprovedBy<>''"], { encoding: 'utf8' }).trim() !== '0') { console.log('CLROTplITR1 already approved: nothing to do'); return; }
+  const templateName = CLROTplITR1;
+  if (execFileSync('sqlcmd', ['-E', '-S', 'db01', '-d', 'ROBARTST703', '-W', '-h', '-1', '-Q', `SET NOCOUNT ON; SELECT COUNT(*) FROM Labels WHERE LabelName='${CLROTplITR1}' AND ApprovedBy<>''`], { encoding: 'utf8' }).trim() !== '0') { console.log(`${CLROTplITR1} already approved: nothing to do`); return; }
 
   await test.step('Part 1: create and approve the template (Template Management)', async () => {
     await openMenuItem(page, 'Template Management');
@@ -74,7 +75,7 @@ test('ReadOnly_Setup_10: create and approve the BarTender template CLROTplITR1 f
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Read Only dry runs: Item Translation template (do not delete)');
-    await frame.selectOption('#ddlLabelType', { value: 'CLROLtP1' });
+    await frame.selectOption('#ddlLabelType', { value: CLROLtP1 });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 

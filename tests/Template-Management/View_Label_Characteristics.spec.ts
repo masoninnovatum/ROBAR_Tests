@@ -17,6 +17,7 @@
 // elsewhere by the dropMenu jQuery plugin.
 
 import { test, expect } from '@playwright/test';
+import { CLLabelCharsTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -38,7 +39,7 @@ test('view label characteristics shows a newly created template\'s attributes', 
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLLabelCharsTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLLabelCharsTest + Math.floor(Math.random() * 100000);
   const sharename = 'I_Num';
 
   await test.step('create a template with a text object bound to a real sharename', async () => {
@@ -49,7 +50,7 @@ test('view label characteristics shows a newly created template\'s attributes', 
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (View Label Characteristics)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Same blank starter file as Create_and_Approve_Template.spec.ts -- a text object bound to a
     // sharename gets added to it below, same as that test does.
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
@@ -106,7 +107,7 @@ test('view label characteristics shows a newly created template\'s attributes', 
     const dialog = frame.locator('#labelCharsDialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(templateName);
-    await expect(dialog).toContainText('Carton Label');
+    await expect(dialog).toContainText(STD_LABEL_TYPE);
     // The actual point of this action: the sharename bound to the text object we added shows up
     // as an Attribute row in the characteristics grid.
     await expect(dialog).toContainText(sharename);

@@ -6,6 +6,7 @@
 // for Sentinel." finding this file's scope deliberately stays clear of.
 
 import type { Frame, Page } from '@playwright/test';
+import { ENTITY_DEFAULT } from './fixtures';
 import { findFrame } from './robar';
 
 /**
@@ -53,7 +54,7 @@ export const resetButtonId = 'ctl00_btnResetAll';
  * with Print Entity set (confirmed via source that a fresh page load defaults to "ROBAR", not
  * whatever the account last used -- unlike Campaign Manager's persisted-filter behavior).
  */
-export async function openPrintByOrder(page: Page, printEntity = 'ROBAR'): Promise<Frame> {
+export async function openPrintByOrder(page: Page, printEntity = ENTITY_DEFAULT): Promise<Frame> {
   await page.getByRole('button', { name: 'Print by order', exact: true }).click();
   const frame = await findFrame(page, 'PrintScreen');
   // Real wall-clock settle time before the first interaction -- confirmed live this page's
@@ -61,18 +62,18 @@ export async function openPrintByOrder(page: Page, printEntity = 'ROBAR'): Promi
   // loading; interacting immediately after the frame merely *exists* risks the same broken-postback
   // symptom nativeClick otherwise fixes.
   await page.waitForTimeout(3000);
-  if (printEntity !== 'ROBAR') {
+  if (printEntity !== ENTITY_DEFAULT) {
     await frame.selectOption(`#${printEntityId}`, { label: printEntity });
   }
   return frame;
 }
 
 /** Opens Print by lot (same PrintScreen.aspx family, ConfigName=LotNumber) and returns its iframe. */
-export async function openPrintByLot(page: Page, printEntity = 'ROBAR'): Promise<Frame> {
+export async function openPrintByLot(page: Page, printEntity = ENTITY_DEFAULT): Promise<Frame> {
   await page.getByRole('button', { name: 'Print by lot', exact: true }).click();
   const frame = await findFrame(page, 'PrintScreen');
   await page.waitForTimeout(3000);
-  if (printEntity !== 'ROBAR') {
+  if (printEntity !== ENTITY_DEFAULT) {
     await frame.selectOption(`#${printEntityId}`, { label: printEntity });
   }
   return frame;

@@ -5,6 +5,7 @@
 // The auto-open "not authorised" case uses fixture user CLPROp01 (group CLPRGrp = Login_WebMenu + ResetPassword_Option, seed password).
 
 import { test, expect } from '@playwright/test';
+import { CLNoSuchUser } from '../support/fixtures';
 import { BASE_URL, USERNAME, PASSWORD } from '../support/robar';
 import { NEW_URL, loginNew, openModuleNew, closeModuleTab } from '../support/new-web-menu';
 import { OP } from '../Password-Management/pr-fixtures';
@@ -38,7 +39,7 @@ test('New web menu - login, landing page, Modules, tabs, favorites, Settings, Lo
     });
 
     await test.step('Wrong credentials: one generic message (F.1.3)', async () => {
-      await page.fill('#userIDInput', 'CLNoSuchUser');
+      await page.fill('#userIDInput', CLNoSuchUser);
       await page.fill('#passwordInput', 'whatever1');
       await page.click('input[type=submit]');
       await expect(page.locator('.text-danger')).toHaveText('Invalid UserID/Password');

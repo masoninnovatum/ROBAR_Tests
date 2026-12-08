@@ -12,10 +12,11 @@
 // runs against the same server.
 
 import type { Frame, Locator, Page } from '@playwright/test';
+import { STD_LABEL_TYPE, STD_TEMPLATE } from './fixtures';
 import { findFrame, login, openMenuItem, USERNAME, PASSWORD } from './robar';
 
-export const LABEL_TYPE = 'Carton Label';
-export const TEMPLATE = 'A1SuperTemplate';
+export const LABEL_TYPE = STD_LABEL_TYPE;
+export const TEMPLATE = STD_TEMPLATE;
 
 /**
  * Fixes the hidden #RecordsPerPage field back to a real number. Plain assignment only works if no

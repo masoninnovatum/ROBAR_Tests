@@ -7,6 +7,7 @@
 // Web-only; two fresh records.
 
 import { test, expect } from '@playwright/test';
+import { CLMDX } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as fs from 'fs';
 import * as zlib from 'zlib';
@@ -38,7 +39,7 @@ test('Export to Excel: records what happens and validates the file if one arrive
   test.setTimeout(420_000);
   let frame: Frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDX${stamp}`;
+  const prefix = `${CLMDX}${stamp}`;
   const nums = ['A', 'B'].map((s) => prefix + s);
 
   await test.step('create two records', async () => {

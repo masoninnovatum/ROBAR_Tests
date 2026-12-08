@@ -2,6 +2,7 @@
 // Several small imports into the Images / FP Images schemas; after each, the saved record is read back (every control on the Edit page, both tabs).
 // Nothing is approved and Send To Workflow is never set to True (the Image Workflow Automation EXE would pick the record up).
 import { test } from '@playwright/test';
+import { CLIMG } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as mdm from '../support/master-data';
@@ -45,7 +46,7 @@ test('Images import: case matrix', async ({ page }) => {
     { tag: 'C_fpimages_all', schema: 'FP Images', headers: ['Image Extension', 'Image Type', 'Image Revision', 'Document Reference', 'Destination Folder', 'ECN', 'Send To Workflow', 'Workflow Preset'], values: ['.png', 'Product Image', 'rC', 'DOC-C', 'C:\\Innovatum\\WorkflowDestination', 'ECN-C-' + stamp, 'False', 'ImgPreset1'] },
   ];
   for (const c of cases) {
-    const item = `CLIMG${c.tag.slice(0, 1)}${stamp}`;
+    const item = `${CLIMG}${c.tag.slice(0, 1)}${stamp}`;
     const res = await importSheet(page, ['ItemNumber', 'Description', ...c.headers], [[item, 'case ' + c.tag, ...c.values]], { tag: c.tag + stamp, schema: c.schema });
     console.log(`\n=== CASE ${c.tag} (${c.schema}) item ${item}: ${res?.status} job ${res?.jobId} errors=${JSON.stringify(res?.errorRows)}`);
     await res?.frame.locator('body').screenshot({ path: path.join(OUT, `${c.tag}-job-detail.png`) }).catch(() => {});

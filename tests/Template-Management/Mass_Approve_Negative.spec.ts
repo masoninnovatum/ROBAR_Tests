@@ -7,6 +7,7 @@
 // "unapproved" expectations stay true. The approve job page is rendered INSIDE the Template Management frame (same URL base).
 
 import { test, expect } from '@playwright/test';
+import { MBGDMD, MBSide } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 
@@ -52,7 +53,7 @@ test('Approve Templates: nothing selected, wrong password, incomplete form and a
   };
 
   await test.step('nothing ticked: Approve Templates answers "Please select one or more records."', async () => {
-    await search('MBGDMD');
+    await search(MBGDMD);
     // Bulk Actions only appears once a row is ticked, so tick then untick to get the menu with an empty selection
     await tick(0);
     await Promise.all([
@@ -73,7 +74,7 @@ test('Approve Templates: nothing selected, wrong password, incomplete form and a
   });
 
   await test.step('job page: fields, reasons, Submit stays disabled until everything is filled, wrong password is refused', async () => {
-    await search('MBGDMD');
+    await search(MBGDMD);
     await tick(0);
     await openApprove();
     await expect(f.getByRole('heading', { name: 'Approve Templates' })).toBeVisible({ timeout: 10_000 });
@@ -102,7 +103,7 @@ test('Approve Templates: nothing selected, wrong password, incomplete form and a
     await openMenuItem(page, 'Template Management');
     f = await findFrame(page, 'TemplateManagement');
     await page.waitForTimeout(3000);
-    await search('MBSide');
+    await search(MBSide);
     const rowsText = (await f.locator('#grdJqGrid tr.jqgrow').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '));
     console.log(`MBSide rows: ${JSON.stringify(rowsText.map((t) => t.slice(0, 120)))}`);
     expect(rowsText.length).toBeGreaterThan(0);

@@ -7,6 +7,7 @@
 //  * the spreadsheet is built with exceljs (no sample file needed); the schema's own "Download Template" gives the exact headers.
 
 import type { Page, Frame } from '@playwright/test';
+import { MD_SCHEMA } from './fixtures';
 import ExcelJS from 'exceljs';
 import * as path from 'path';
 import * as os from 'os';
@@ -53,7 +54,7 @@ export async function closeAllModuleTabs(page: Page): Promise<void> {
 }
 
 /** Opens a fresh Excel Import page with the given schema chosen and returns its frame. */
-export async function openImportPage(page: Page, schema = 'RobarMasterData'): Promise<Frame> {
+export async function openImportPage(page: Page, schema = MD_SCHEMA): Promise<Frame> {
   await closeAllModuleTabs(page);
   await openMenuItem(page, 'Master Data Excel Import');
   const f = await findFrame(page, 'MasterDataExcelImport/JobSubmission');

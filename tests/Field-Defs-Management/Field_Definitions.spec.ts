@@ -10,11 +10,12 @@
 // with a blank row returns nothing (and crashed the tab once).
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE, MBCustom, MBDOCX, MBINDD, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { openMenuItem, login, findFrame } from '../support/robar';
 import * as dui from '../support/dynamic-ui';
 
-const LABEL_TYPE = 'MBLT1';
+const LABEL_TYPE = FD_LABEL_TYPE;
 
 test('Field Definitions Management: layout, grid, filters, Edit Record (edit + restore) and the Create New dialog', async ({ page }) => {
   test.setTimeout(420_000);
@@ -56,7 +57,7 @@ test('Field Definitions Management: layout, grid, filters, Edit Record (edit + r
     const labelTypes = (await f.locator('#ddlLabelTypes option').allInnerTexts()).map((t) => t.trim());
     console.log(`label types with field definitions: ${labelTypes.length}`);
     expect(labelTypes[0]).toBe('(Default)');
-    expect(labelTypes).toEqual(expect.arrayContaining(['Carton Label', LABEL_TYPE]));
+    expect(labelTypes).toEqual(expect.arrayContaining([STD_LABEL_TYPE, LABEL_TYPE]));
     await f.locator('#drpMainActions').click();
     await page.waitForTimeout(500);
     expect((await f.locator('ul:visible li a').allInnerTexts()).map((t) => t.trim())).toEqual(['Create New Field Definitions', 'Item Screen Layout']);
@@ -162,8 +163,8 @@ test('Field Definitions Management: layout, grid, filters, Edit Record (edit + r
     await page.waitForTimeout(800);
     const main = (await f.locator('#ddlLabelTypes option').allInnerTexts()).map((t) => t.trim());
     expect(nonFds.filter((n) => main.includes(n)), 'no label type is both a target and already defined').toEqual([]);
-    expect(nonFds).toEqual(expect.arrayContaining(['MBINDD', 'MBCustom', 'MBDOCX']));
-    expect(orig).toEqual(expect.arrayContaining(['(Default)', 'Carton Label', LABEL_TYPE]));
+    expect(nonFds).toEqual(expect.arrayContaining([MBINDD, MBCustom, MBDOCX]));
+    expect(orig).toEqual(expect.arrayContaining(['(Default)', STD_LABEL_TYPE, LABEL_TYPE]));
     await expect(f.locator('#newFieldDefsDialog')).toBeHidden();
   });
 });

@@ -4,14 +4,15 @@
 // someone has completed it (then it stays complete). Not automated: F.4.6 for a REQUIRED column without default (needs a schema change; only the nullable / defaulted columns are checked).
 // Wording differences between a requirement and the live API are recorded as test annotations, not hidden. Evidence per test: runs/API/DL_<stamp>/<id>.json.
 import { test, expect } from '@playwright/test';
+import { CLAPIDLComplete01, CLAPIUnknown01, CLDL } from '../support/fixtures';
 import { PASSWORD } from '../support/robar';
 import { NO_API_USER, API_USER } from './api-fixtures';
 import { RUN_ID, http, lit, logMark, logSince, logWait, markLastSetup, note, sql, useEvidence } from './api-support';
 
 const FRS = 'DLR.20260707.';
 const RUN = RUN_ID;
-const O = (letter: string) => `CLDL${RUN}${letter}`;
-const COMPLETE_ORDER = 'CLAPIDLComplete01';
+const O = (letter: string) => `${CLDL}${RUN}${letter}`;
+const COMPLETE_ORDER = CLAPIDLComplete01;
 
 const t = (frs: string, text: string) => `${FRS}F.${frs} ${text}`;
 const wording = (text: string) => test.info().annotations.push({ type: 'wording difference', description: text });
@@ -197,7 +198,7 @@ test.describe('Destination Labeling REST API (project 20260707-001)', () => {
   });
 
   test(t('3.2', 'an unknown order number returns success false and BadRequest'), async () => {
-    const r = await get(`CLDL${RUN}NONE`);
+    const r = await get(`${CLDL}${RUN}NONE`);
     expect(r.status).toBe(400);
     expect(r.json).toMatchObject({ success: false, errorMessage: `Order Number CLDL${RUN}NONE was not found.` });
   });
@@ -300,9 +301,9 @@ test.describe('Destination Labeling REST API (project 20260707-001)', () => {
   test(t('5.1', 'both operations require Basic authentication; missing or invalid credentials return 401'), async () => {
     const calls = [
       await http('POST', 'Deliveries/CreateOrUpdate', { body: [order(O('q'))], user: null, title: 'CreateOrUpdate without credentials' }),
-      await http('POST', 'Deliveries/CreateOrUpdate', { body: [order(O('q'))], user: 'CLAPIUnknown01', password: 'NotThePassword1', title: 'CreateOrUpdate with an unknown user' }),
+      await http('POST', 'Deliveries/CreateOrUpdate', { body: [order(O('q'))], user: CLAPIUnknown01, password: 'NotThePassword1', title: 'CreateOrUpdate with an unknown user' }),
       await http('GET', 'Deliveries/GetByOrderNumber', { query: { orderNumber: O('a') }, user: null, title: 'GetByOrderNumber without credentials' }),
-      await http('GET', 'Deliveries/GetByOrderNumber', { query: { orderNumber: O('a') }, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: 'GetByOrderNumber with an unknown user' }),
+      await http('GET', 'Deliveries/GetByOrderNumber', { query: { orderNumber: O('a') }, user: CLAPIUnknown01, password: 'NotThePassword1', title: 'GetByOrderNumber with an unknown user' }),
     ];
     calls.forEach((c) => expect(c.status).toBe(401));
     expect(headers(O('q'))).toHaveLength(0);
@@ -340,12 +341,12 @@ test.describe('Destination Labeling REST API (project 20260707-001)', () => {
   });
 
   test(t('6.2', 'a processing error is written to the application log and user credentials never are'), async () => {
-    const tooLong = `CLDL${RUN}ERROR_ORDER_NUMBER_TOO_LONG`; // OrderNumber is nvarchar(20): the insert fails inside the API
+    const tooLong = `${CLDL}${RUN}ERROR_ORDER_NUMBER_TOO_LONG`; // OrderNumber is nvarchar(20): the insert fails inside the API
     const mark = logMark();
     const r = await post([order(tooLong)], 'a delivery that fails in the database (order number longer than the column)');
     expect(first(r.json).success).toBe(false);
     expect(first(r.json).errorMessage).not.toBe('');
-    await http('GET', 'Deliveries/GetByOrderNumber', { query: { orderNumber: O('a') }, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: 'a call with invalid credentials' });
+    await http('GET', 'Deliveries/GetByOrderNumber', { query: { orderNumber: O('a') }, user: CLAPIUnknown01, password: 'NotThePassword1', title: 'a call with invalid credentials' });
     await logWait(mark, /String or binary data would be truncated/);
     const segment = logSince(mark, 'application log: the failure of the call and the rejected login (user id only)', /<Error>|^\s*Type: System\./, 8);
     expect(segment, 'the database error is in the log').toContain('String or binary data would be truncated');

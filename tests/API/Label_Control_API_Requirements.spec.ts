@@ -5,6 +5,7 @@
 // The security tests revoke LC_Manage_ProdAvail / LT_Carton Label from the CL group for a moment (restored in finally and by the last test). Wording differences between a requirement and the live API are recorded
 // as test annotations; confirmed requirement gaps are marked test.fail (tracker rows). Evidence per test: runs/API/LC_<stamp>/<id>.json.
 import { test, expect } from '@playwright/test';
+import { CLAPIRate, CLAPIUnknown01 } from '../support/fixtures';
 import { API_BASE, API_USER, LT_MAIN, NO_API_USER } from './api-fixtures';
 import { RUN_ID, http, lit, note, setGroupProcess, lt, sql, useEvidence } from './api-support';
 
@@ -87,7 +88,7 @@ test.describe('Label Control REST API (project 20250702-001)', () => {
   test(t('1.3', 'the user id and password are validated against the ROBAR Users table'), async () => {
     const ok = await get('GetLCNByLCN', { lcn: data().noMaster }, 'an authorized user');
     expect(ok.status).toBe(200);
-    const unknown = await get('GetLCNByLCN', { lcn: data().noMaster }, 'a user id that is not in the Users table', { user: 'CLAPIUnknown01', password: 'NotThePassword1' });
+    const unknown = await get('GetLCNByLCN', { lcn: data().noMaster }, 'a user id that is not in the Users table', { user: CLAPIUnknown01, password: 'NotThePassword1' });
     expect(unknown.status).toBe(401);
     expect(unknown.text).toContain('No user found in ROBAR');
     const wrong = await get('GetLCNByLCN', { lcn: data().noMaster }, 'a known user with a wrong password', { user: NO_API_USER, password: 'NotThePassword1' });
@@ -97,7 +98,7 @@ test.describe('Label Control REST API (project 20250702-001)', () => {
   });
 
   test(t('1.4', 'an unauthorized user id is rejected with HTTP 401'), async () => {
-    const r = await get('GetLCNByLCN', { lcn: data().noMaster }, 'an unauthorized user id', { user: 'CLAPIUnknown01', password: 'NotThePassword1' });
+    const r = await get('GetLCNByLCN', { lcn: data().noMaster }, 'an unauthorized user id', { user: CLAPIUnknown01, password: 'NotThePassword1' });
     expect(r.status).toBe(401);
     wording(`requirement example: a JSON body {status, error, message "Invalid UserID or Password."}; live: HTTP 401 with the plain JSON text ${JSON.stringify(r.json)}`);
   });
@@ -588,7 +589,7 @@ test.describe('Label Control REST API (project 20250702-001)', () => {
   // ---------------------------------------------------------------------------------------------------------------------------------------------- rate limit (last: it blocks the tested user ids for a minute)
   test(t('1.7', 'more failed logins than MaxAPILoginFailuresPerMinute in a minute: 401 with the maximum-attempts message and a three second delay'), async () => {
     test.setTimeout(240_000);
-    const user = `CLAPIRate${RUN_ID}`;
+    const user = `${CLAPIRate}${RUN_ID}`;
     const timings: number[] = [];
     let last: { status: number; text: string } = { status: 0, text: '' };
     for (let i = 1; i <= 12; i++) {

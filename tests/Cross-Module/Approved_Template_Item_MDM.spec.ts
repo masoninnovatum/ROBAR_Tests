@@ -38,6 +38,7 @@
 // because of Part 1.
 
 import { test, expect } from '@playwright/test';
+import { CLSide, CLSideItm, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as flaui from '../../scripts/flaui_bridge';
@@ -113,7 +114,7 @@ test('new approved template -> approved item -> approved Master Data record', as
 
   await login(page);
 
-  const templateName = 'CLSide' + Math.floor(Math.random() * 100000);
+  const templateName = CLSide + Math.floor(Math.random() * 100000);
 
   await test.step('Part 1: create and approve the template (Template Management)', async () => {
     await openMenuItem(page, 'Template Management');
@@ -126,7 +127,7 @@ test('new approved template -> approved item -> approved Master Data record', as
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via Playwright cross-module test');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 
@@ -351,7 +352,7 @@ test('new approved template -> approved item -> approved Master Data record', as
     await page.locator('li.ui-tabs-tab:has-text("Template Management") .ui-icon-close').click();
   });
 
-  const itemNumber = 'CLSideItm' + Date.now().toString().slice(-6);
+  const itemNumber = CLSideItm + Date.now().toString().slice(-6);
 
   await test.step('Part 2: create and approve a Campaign Manager item using that template', async () => {
     await openMenuItem(page, 'Campaign Manager');
@@ -361,7 +362,7 @@ test('new approved template -> approved item -> approved Master Data record', as
     await cmFrame.click('#btnCreateNew');
     await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
     await cmFrame.fill('#txtItemNumber', itemNumber);
-    await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+    await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
     await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
 
     const editFrame = await findFrame(page, 'items/edit');

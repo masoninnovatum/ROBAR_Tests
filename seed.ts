@@ -37,6 +37,18 @@ export const ROBAR = {
   // generate a random "MBMDMNNNNN" item number each run (default behavior), matching how template
   // and item names are generated elsewhere in this suite.
   mdmItemNumber: process.env.ROBAR_MDM_ITEM_NUMBER || undefined,
+  // Names of the EXISTING records every spec relies on (never created by a spec). Each can be overridden in .env for an environment where it is called
+  // something else; tests/support/fixtures.ts is the only place the specs read them from.
+  data: {
+    labelType: process.env.ROBAR_LABEL_TYPE || 'Carton Label', // the standard label type holding the CL* items
+    template: process.env.ROBAR_TEMPLATE || 'A1SuperTemplate', // approved template the item-creating specs use
+    plainTemplate: process.env.ROBAR_TEMPLATE_PLAIN || 'A1Template', // second, plain approved template
+    fieldDefsLabelType: process.env.ROBAR_FD_LABEL_TYPE || 'MBLT1', // label type whose captions / sharenames the Field Definitions specs edit and restore
+    presetRobarOnly: process.env.ROBAR_PRESET_ROBAR_ONLY || 'ROBAR Only', // seeded workflow preset (never edited)
+    presetMb1: process.env.ROBAR_PRESET_MB1 || 'MBPreset1', // seeded workflow preset (never edited)
+    printEntityDefault: process.env.ROBAR_ENTITY_DEFAULT || 'ROBAR', // the default Print Entity
+    printEntityOther: process.env.ROBAR_ENTITY_OTHER || 'England', // a second Print Entity
+  },
   // Test email inboxes (Gmail) for email-related tests, from ROBAR_TEST_EMAIL_N /
   // ROBAR_TEST_EMAIL_PASSWORD_N (N = 1..4). Slots with no email set are skipped.
   testInboxes: [1, 2, 3, 4].flatMap((n) => {

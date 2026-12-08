@@ -22,13 +22,14 @@
 // approved version -- a template version requires driving BarTender through Save As New > New Version).
 
 import { test, expect } from '@playwright/test';
+import { CLLCUV, MD_SCHEMA, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as mdm from '../support/master-data';
 
-const LABEL_TYPE = 'Carton Label';
-const TEMPLATE = 'A1SuperTemplate';
+const LABEL_TYPE = STD_LABEL_TYPE;
+const TEMPLATE = STD_TEMPLATE;
 const LC_TAB_CLOSE = 'li.ui-tabs-tab:has-text("Label Control") .ui-icon-close';
 
 async function createApprovedItem(page: Page, itemNumber: string): Promise<void> {
@@ -77,7 +78,7 @@ async function createUnapprovedMasterData(page: Page, itemNumber: string): Promi
   await openMenuItem(page, 'Master Data');
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, itemNumber, 'Playwright Update Versions master data');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible({ timeout: 15_000 });
@@ -180,8 +181,8 @@ test('Update Versions: shows current versions, blocks Submit until a change, and
   await login(page);
 
   const stamp = Date.now().toString().slice(-6);
-  const itemNoMd = 'CLLCUV' + stamp + 'A';
-  const itemWithMd = 'CLLCUV' + stamp + 'B';
+  const itemNoMd = CLLCUV + stamp + 'A';
+  const itemWithMd = CLLCUV + stamp + 'B';
 
   await test.step('set up two approved items with control numbers (the second with an unapproved Master Data record)', async () => {
     await createApprovedItem(page, itemNoMd);

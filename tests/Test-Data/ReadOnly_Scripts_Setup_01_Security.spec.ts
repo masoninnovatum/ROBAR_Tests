@@ -9,6 +9,7 @@
 //   CLRONoWebFdGrp      all except Web_Field_Definitions    -> CLRONoWebFd01
 // Idempotent (only creates what is missing, re-checks the process sets). Writes only CL* names (assertMb guard). Users get the seed password (sec.TEST_PASSWORD), reset-at-next-logon OFF.
 import { test, expect } from '@playwright/test';
+import { CLROAll01, CLROAllGrp, CLRONoEdit01, CLRONoEditGrp, CLRONoFdMaint01, CLRONoFdMaintGrp, CLRONoLock01, CLRONoLockGrp, CLRONoSaveAs01, CLRONoSaveAsGrp, CLRONoTrans01, CLRONoTransGrp, CLRONoWebFd01, CLRONoWebFdGrp } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as sec from '../support/security';
@@ -17,17 +18,17 @@ import { FACILITY } from '../API/api-fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
-export const ALL_GROUP = 'CLROAllGrp';
-export const ALL_USER = 'CLROAll01';
+export const ALL_GROUP = CLROAllGrp;
+export const ALL_USER = CLROAll01;
 // RO_SCOPE=current: only what the five current scripts need (CM_ExcelImport-1.7, CM_MassItemUpdate-1.4, IM_CreateNewItem-1.26, FD_BasicFunctions-1.1, CM_ReadOnly-1.39); the SaveAs / Translation users belong to removed scripts.
 const CURRENT_ONLY = process.env.RO_SCOPE === 'current';
 export const EXCEPTIONS = [
-  { group: 'CLRONoEditGrp', user: 'CLRONoEdit01', process: 'CM_Edit_Items' },
-  { group: 'CLRONoLockGrp', user: 'CLRONoLock01', process: 'CM_LockTemplateVersion' },
-  { group: 'CLRONoSaveAsGrp', user: 'CLRONoSaveAs01', process: 'CM_SaveAsNew' },
-  { group: 'CLRONoTransGrp', user: 'CLRONoTrans01', process: 'CM_ItemTranslation' },
-  { group: 'CLRONoFdMaintGrp', user: 'CLRONoFdMaint01', process: 'FD_Maintain_FieldDefs' },
-  { group: 'CLRONoWebFdGrp', user: 'CLRONoWebFd01', process: 'Web_Field_Definitions' },
+  { group: CLRONoEditGrp, user: CLRONoEdit01, process: 'CM_Edit_Items' },
+  { group: CLRONoLockGrp, user: CLRONoLock01, process: 'CM_LockTemplateVersion' },
+  { group: CLRONoSaveAsGrp, user: CLRONoSaveAs01, process: 'CM_SaveAsNew' },
+  { group: CLRONoTransGrp, user: CLRONoTrans01, process: 'CM_ItemTranslation' },
+  { group: CLRONoFdMaintGrp, user: CLRONoFdMaint01, process: 'FD_Maintain_FieldDefs' },
+  { group: CLRONoWebFdGrp, user: CLRONoWebFd01, process: 'Web_Field_Definitions' },
 ].filter((e) => !CURRENT_ONLY || !['CM_SaveAsNew', 'CM_ItemTranslation'].includes(e.process));
 
 async function addGroupCopy(page: any, f: any, group: string, description: string, copyLabel: string) {

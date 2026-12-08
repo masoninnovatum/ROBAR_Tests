@@ -4,6 +4,7 @@
 // headless, TST703. Throw-away lots CLLRQ<stamp>* are imported / added and deleted again.
 
 import { test, expect } from '@playwright/test';
+import { CLLRQ, ENTITY_DEFAULT, MBMDPL } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as os from 'os';
@@ -27,7 +28,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
   const peSetting = await readGlobalSetting(page, 'PrintEntityRequired', 'Innovatum');
   console.log(`PrintEntityRequired = ${peSetting}`);
   const stamp = Date.now().toString().slice(-6);
-  const mk = (s: string) => `CLLRQ${stamp}${s}`;
+  const mk = (s: string) => `${CLLRQ}${stamp}${s}`;
   const files: string[] = [];
   let g: Frame;
   const open = async (p: Page = page): Promise<Frame> => {
@@ -80,7 +81,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
   // leftovers of an earlier failed run (this spec's throw-away lots are CLLRQ<6 digits><letter>)
   for (let i = 0; i < 8; i++) {
     g = await open();
-    await du.retrieve(page, g, 'LotNum', 'Contains', 'CLLRQ', { expectRows: false });
+    await du.retrieve(page, g, 'LotNum', 'Contains', CLLRQ, { expectRows: false });
     await page.waitForTimeout(5000);
     const left = (await du.rows(g)).map((r) => r.split(' ').find((t) => /^CLLRQ\d{6}[A-Z]$/.test(t))).filter(Boolean) as string[];
     if (!left.length) break;
@@ -91,7 +92,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
   try {
     await test.step('LM.160210.F.1.6: no row selected -> pencil / page / trash disabled; one row -> all enabled; several rows -> pencil and page disabled, trash enabled', async () => {
       g = await open();
-      const rows = await search('LotNum', 'Contains', 'MBMDPL');
+      const rows = await search('LotNum', 'Contains', MBMDPL);
       expect(rows.length).toBeGreaterThan(1);
       const state = async () => ({ edit: await du.navEnabled(g, 'edit'), view: await du.navEnabled(g, 'view'), del: await du.navEnabled(g, 'del') });
       const none = await state();
@@ -109,7 +110,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
 
     await test.step('LM.160210.F.1.7: the row-level Actions dropdown offers View Print History, View Lot Data Override, View Serial Numbers, View Locked LCNs', async () => {
       g = await open();
-      await search('LotNum', 'Contains', 'MBMDPL');
+      await search('LotNum', 'Contains', MBMDPL);
       await g.locator('tr.jqgrow').first().getByText('Actions', { exact: true }).click();
       await page.waitForTimeout(600);
       const items = (await g.locator('ul:visible li a').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
@@ -121,7 +122,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
 
     await test.step('LM.150420.F.4.2: Expires, Manufactured and Reassay default to today in the Add Record window', async () => {
       g = await open();
-      await search('LotNum', 'Contains', 'MBMDPL');
+      await search('LotNum', 'Contains', MBMDPL);
       const dlg = await du.openFormDialog(g, 'add');
       const d = new Date();
       const today = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
@@ -141,7 +142,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
       const canProceed = (await validate.count()) > 0 && (await validate.first().isVisible()) && (await validate.first().isEnabled());
       console.log(`Validate before choosing a file: count=${await validate.count()} canProceed=${canProceed}`);
       if (canProceed) deviation('LM.150420.F.5.11', 'the user cannot proceed before a file is chosen', 'Validate is enabled');
-      await imp.locator('input[type=file]').setInputFiles(await mkFile('one', [[`${mk('Z')}O`, mk('Z'), 'MI080301', 'ROBAR', new Date(), new Date(), new Date(), '', '', '', '', '']]));
+      await imp.locator('input[type=file]').setInputFiles(await mkFile('one', [[`${mk('Z')}O`, mk('Z'), 'MI080301', ENTITY_DEFAULT, new Date(), new Date(), new Date(), '', '', '', '', '']]));
       await page.waitForTimeout(2500);
       const s1 = await sheetInfo(imp);
       console.log(`sheet dropdown with one worksheet: ${JSON.stringify(s1)}`);
@@ -156,7 +157,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
 
     await test.step('LM.150420.F.5.12 / F.5.5: validation errors list row-level errors and a Reset button lets the user upload a new file; duplicate rows inside the sheet are reported', async () => {
       const imp = await openImport();
-      const dup = [`${mk('D')}O`, mk('D'), 'MI080301', 'ROBAR', new Date(), new Date(), new Date(), '', '', '', '', ''];
+      const dup = [`${mk('D')}O`, mk('D'), 'MI080301', ENTITY_DEFAULT, new Date(), new Date(), new Date(), '', '', '', '', ''];
       await imp.locator('input[type=file]').setInputFiles(await mkFile('dup', [dup, dup]));
       await imp.locator('#btnValidate').click();
       await page.waitForTimeout(6000);
@@ -171,7 +172,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
     await test.step('LM.150420.F.5.8: dates in other formats (text "2027-12-31" / "31-Dec-2027") are converted to MM/DD/YYYY on import', async () => {
       const lot = mk('F');
       const imp = await openImport();
-      await imp.locator('input[type=file]').setInputFiles(await mkFile('fmt', [[`${lot}O`, lot, 'MI080301', 'ROBAR', '2027-12-31', '31-Dec-2027', '12/31/2027', '', '', '', '', '']]));
+      await imp.locator('input[type=file]').setInputFiles(await mkFile('fmt', [[`${lot}O`, lot, 'MI080301', ENTITY_DEFAULT, '2027-12-31', '31-Dec-2027', '12/31/2027', '', '', '', '', '']]));
       await imp.locator('#btnValidate').click();
       await page.waitForTimeout(6000);
       const b = await importText(imp);
@@ -197,7 +198,7 @@ test('Lot Management vs ValMaster: icon states, row Actions, date defaults, Exce
     await test.step('PE.161004.F.7.1: with PrintEntityRequired = N the Print Entity dropdown is NOT displayed in the Add Record / Edit Record dialog (Print Entity = ROBAR automatically); skipped when the setting is Y', async () => {
       if (peSetting !== 'N') { console.log(`PrintEntityRequired = ${peSetting}: step skipped`); return; }
       g = await open();
-      await search('LotNum', 'Contains', 'MBMDPL');
+      await search('LotNum', 'Contains', MBMDPL);
       const add = await du.openFormDialog(g, 'add');
       const addField = await add.locator('[name="PrintEntity"]').first().evaluate((e: HTMLSelectElement) => ({ tag: e.tagName, visible: !!(e.offsetWidth || e.offsetHeight), value: e.value, options: e.tagName === 'SELECT' ? Array.from(e.options).map((o) => o.text) : [] })).catch(() => null);
       console.log(`Add dialog Print Entity field (setting N): ${JSON.stringify(addField)}`);

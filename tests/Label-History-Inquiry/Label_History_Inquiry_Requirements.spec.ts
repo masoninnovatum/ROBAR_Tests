@@ -7,13 +7,14 @@
 // Confirmed live 2026-11-03 on TST703 (headless). Differences from a requirement are annotated `deviation` and the spec stays green.
 
 import { test, expect } from '@playwright/test';
+import { CLPBR374765, CLPTP560850, CLPTP560850L, MBBQA8457561, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const SINGLE = { item: 'MBBQA8457561', lot: 'CLPTP560850L', printId: 'PID_13F1726FDCD34E47B7954CD808B653BF', order: 'CLPTP560850' };
-const MULTI = { item: 'MI080301', lot: 'CLPBR374765' };
+const SINGLE = { item: MBBQA8457561, lot: CLPTP560850L, printId: 'PID_13F1726FDCD34E47B7954CD808B653BF', order: CLPTP560850 };
+const MULTI = { item: 'MI080301', lot: CLPBR374765 };
 const DEFAULT_COLUMNS = ['LabelType', 'UserID', 'OrderNumber', 'Lot', 'ExpDate', 'LCN', 'Printer', 'Reprint', 'PrintDate'];
 
 function deviation(description: string) {
@@ -109,7 +110,7 @@ test('Label History Inquiry: menu entry, fields, item + lot search, View Detail,
     console.log('detail text:', text.slice(0, 400));
     // the row data (Column Name / Value)
     expect(text).toContain('Column Name Value');
-    for (const [k, v] of [['LabelType', 'Carton Label'], ['UserId', USERNAME], ['OrderNum', SINGLE.order], ['Lot', SINGLE.lot], ['LCN', 'LCN0000557'], ['Printer', 'Microsoft Print to PDF'], ['Reprint', 'No']]) expect(text).toContain(`${k} ${v}`);
+    for (const [k, v] of [['LabelType', STD_LABEL_TYPE], ['UserId', USERNAME], ['OrderNum', SINGLE.order], ['Lot', SINGLE.lot], ['LCN', 'LCN0000557'], ['Printer', 'Microsoft Print to PDF'], ['Reprint', 'No']]) expect(text).toContain(`${k} ${v}`);
     // the print data values (ShareName / ShareValue)
     expect(text).toContain('ShareName ShareValue');
     expect(text).toContain(`I_Num ${SINGLE.item}`);

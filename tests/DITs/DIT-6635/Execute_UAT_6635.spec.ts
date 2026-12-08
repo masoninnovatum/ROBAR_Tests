@@ -3,6 +3,7 @@
 // PrintWorkflowName + DynamicUI_PrintHistory_Upgrade.sql (DynamicUISetup 7.0.3.20349). HEADED (evidence = OS-level desktop screenshots cropped to the browser window, address bar included).
 // Results go to results.json; the spec reports what it observes and never fails on a product deviation. READ-ONLY (item with several older prints, nothing is printed).
 import { test } from '@playwright/test';
+import { CLSerItm8455875 } from '../../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as crypto from 'crypto';
@@ -14,7 +15,7 @@ import * as du from '../../support/dynamic-ui';
 test.use({ headless: false, actionTimeout: 20_000, viewport: { width: 1400, height: 800 } });
 
 const OUT = process.env.UAT_OUT || String.raw`C:\Users\Mason\AppData\Local\Temp\claude\7a2100a52ae82747\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6635_exec`;
-const ITEM = process.env.UAT_ITEM || 'CLSerItm8455875'; // 12 prints, one lot each (CLSPL...), same label template
+const ITEM = process.env.UAT_ITEM || CLSerItm8455875; // 12 prints, one lot each (CLSPL...), same label template
 
 const shot = async (p: Page, name: string): Promise<void> => {
   await p.bringToFront();

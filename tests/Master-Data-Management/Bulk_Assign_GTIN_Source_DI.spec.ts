@@ -9,13 +9,14 @@
 // Web-only.
 
 import { test, expect } from '@playwright/test';
+import { CLGSD } from '../support/fixtures';
 import * as mdm from '../support/master-data';
 
 test('Assign GTIN with an Add Source DI Field row derives the GTIN from the record\'s own DI and replaces the indicator digit', async ({ page }) => {
   test.setTimeout(480_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLGSD${stamp}`;
+  const prefix = `${CLGSD}${stamp}`;
   const items = [
     { n: prefix + 'A', primary: '00841646' + stamp },
     { n: prefix + 'B', primary: '00841647' + stamp },

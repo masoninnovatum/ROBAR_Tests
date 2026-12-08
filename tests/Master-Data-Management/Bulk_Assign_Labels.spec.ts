@@ -2,6 +2,7 @@
 // selected MDM record. Web-only; the result is confirmed in Campaign Manager itself, not just on the job page.
 
 import { test, expect } from '@playwright/test';
+import { CLMDL, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import { openMenuItem, findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
 import * as cm from '../support/campaign-manager';
@@ -10,7 +11,7 @@ test('Assign Labels creates unapproved Campaign Manager items for the selected r
   test.setTimeout(480_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDL${stamp}`;
+  const prefix = `${CLMDL}${stamp}`;
   const [a, b] = ['A', 'B'].map((s) => prefix + s);
 
   await test.step('create two MDM records', async () => {
@@ -35,7 +36,7 @@ test('Assign Labels creates unapproved Campaign Manager items for the selected r
     console.log(`empty submit: ${empty.slice(0, 300)}`);
     expect(empty).toContain('This field is required.');
 
-    await jobFrame.locator('#selLabelTypes').selectOption({ label: 'Carton Label' }, { timeout: 5000 });
+    await jobFrame.locator('#selLabelTypes').selectOption({ label: STD_LABEL_TYPE }, { timeout: 5000 });
     await page.waitForTimeout(800);
     const controls = await jobFrame.evaluate(() =>
       Array.from(document.querySelectorAll('input, select')).filter((e) => (e as HTMLElement).offsetParent).map((e) => `${e.tagName.toLowerCase()}#${(e as HTMLElement).id}[${(e as HTMLInputElement).type ?? ''}]`)
@@ -51,8 +52,8 @@ test('Assign Labels creates unapproved Campaign Manager items for the selected r
     console.log(`section inputs: ${JSON.stringify(sectionInputs)}`);
     // The per-type "Template Name: (Select Template)" select is id-less (`#sel-<type>-lt` is the "Add Field" picker);
     // there is also a "Copy From Master Data" checkbox, ticked by default.
-    const templateSelect = jobFrame.locator('select').filter({ has: jobFrame.locator('option', { hasText: 'A1SuperTemplate' }) }).first();
-    await templateSelect.selectOption({ label: 'A1SuperTemplate' }, { timeout: 5000 });
+    const templateSelect = jobFrame.locator('select').filter({ has: jobFrame.locator('option', { hasText: STD_TEMPLATE }) }).first();
+    await templateSelect.selectOption({ label: STD_TEMPLATE }, { timeout: 5000 });
     // Reason codes on this page: Data Correction / General / New Entry.
     await mdm.fillJobSignature(jobFrame, 'Playwright MDM Assign Labels', 'General');
     const job = await mdm.submitJobAndRead(page, jobFrame, 'MasterDataAssignLabels/JobDetail');
@@ -73,13 +74,13 @@ test('Assign Labels creates unapproved Campaign Manager items for the selected r
       const row = cmFrame.locator('#gridResults tr').filter({ hasText: n });
       const rowText = (await row.first().innerText({ timeout: 5000 })).replace(/\s+/g, ' ');
       console.log(`campaign manager row for ${n}: ${rowText}`);
-      expect(rowText).toContain('Carton Label');
+      expect(rowText).toContain(STD_LABEL_TYPE);
       // the grid shows only the columns saved for the account (the Template column is not there by default, 2026-10-14): check the template on the item's Edit page instead
-      if (!rowText.includes('A1SuperTemplate')) templateNotInGrid.push(n);
+      if (!rowText.includes(STD_TEMPLATE)) templateNotInGrid.push(n);
     }
     for (const n of templateNotInGrid) {
       await cm.goToItem(page, n);
-      expect(await page.locator('select[name="txtTemplateName"]').inputValue({ timeout: 10_000 }), `template of ${n} on its Edit page`).toBe('A1SuperTemplate');
+      expect(await page.locator('select[name="txtTemplateName"]').inputValue({ timeout: 10_000 }), `template of ${n} on its Edit page`).toBe(STD_TEMPLATE);
     }
   });
 });

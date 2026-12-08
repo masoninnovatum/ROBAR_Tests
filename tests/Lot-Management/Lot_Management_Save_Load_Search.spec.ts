@@ -4,13 +4,14 @@
 // keeps ONE saved search named MBPWSS1 (re-used and overwritten every run) -- a leftover owned by the test user, listed in the .agents docs.
 
 import { test, expect } from '@playwright/test';
+import { MBMDPL, MBPWSS1 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login } from '../support/robar';
 import * as du from '../support/dynamic-ui';
 
 test.use({ actionTimeout: 20_000 });
 
-const NAME = 'MBPWSS1';
+const NAME = MBPWSS1;
 
 test('Lot Management: Save Search (new / overwrite / duplicate / required) and Load Search restore the criteria', async ({ page }) => {
   test.setTimeout(600_000);
@@ -47,7 +48,7 @@ test('Lot Management: Save Search (new / overwrite / duplicate / required) and L
 
   g = await open();
   await test.step('Retrieve with LotNum contains MBMDPL', async () => {
-    await du.retrieve(page, g, 'LotNum', 'Contains', 'MBMDPL', { expectRows: false });
+    await du.retrieve(page, g, 'LotNum', 'Contains', MBMDPL, { expectRows: false });
     await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
   });
 
@@ -100,12 +101,12 @@ test('Lot Management: Save Search (new / overwrite / duplicate / required) and L
     g = await du.reopenDynamicUi(page, 'Lot Management');
     // OBSERVED: Load only restores the criteria row (LotNum / Contains / MBMDPL); the grid stays empty until Retrieve Data is clicked
     expect(await du.rows(g)).toHaveLength(0);
-    expect(await g.locator('input').evaluateAll((e) => e.some((x) => (x as HTMLInputElement).value === 'MBMDPL'))).toBe(true);
+    expect(await g.locator('input').evaluateAll((e) => e.some((x) => (x as HTMLInputElement).value === MBMDPL))).toBe(true);
     await g.locator('button:has-text("Retrieve Data"), input[value="Retrieve Data"]').first().click();
     await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
     const rows = await du.rows(g);
     console.log(`rows after load: ${rows.length}`);
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((r) => r.includes('MBMDPL'))).toBe(true);
+    expect(rows.every((r) => r.includes(MBMDPL))).toBe(true);
   });
 });

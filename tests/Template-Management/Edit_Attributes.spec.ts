@@ -14,6 +14,7 @@
 // place -- no separate confirmation step needed.
 
 import { test, expect } from '@playwright/test';
+import { CLEditAttrsTest, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 
@@ -30,7 +31,7 @@ test('edit attributes updates a template\'s description, and rejects a blank one
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLEditAttrsTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLEditAttrsTest + Math.floor(Math.random() * 100000);
   const originalDescription = 'Created via automated Playwright test (Edit Attributes)';
   const updatedDescription = 'Updated via automated Playwright test (Edit Attributes)';
 
@@ -42,7 +43,7 @@ test('edit attributes updates a template\'s description, and rejects a blank one
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', originalDescription);
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     // Blank starter file -- Edit Attributes never touches BarTender content, only the surrounding
     // web dialog, so what's in the file doesn't matter here.
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);

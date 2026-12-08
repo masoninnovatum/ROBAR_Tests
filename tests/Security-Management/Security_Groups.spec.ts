@@ -7,28 +7,29 @@
 //   * process checkboxes post immediately; they persist across a reload; Select All
 
 import { test, expect } from '@playwright/test';
+import { CLPWG, MBSomeSecurity, MBTestGroup1 } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as sec from '../support/security';
 
 test('Security Management Groups: filters, add/edit group, copy security, toggle processes and Select All', async ({ page }) => {
   test.setTimeout(420_000);
   const stamp = Date.now().toString().slice(-6);
-  const group = `CLPWG${stamp}`;
-  const SOURCE = 'MBSomeSecurity';
+  const group = `${CLPWG}${stamp}`;
+  const SOURCE = MBSomeSecurity;
   let f: Frame = await sec.openSecurity(page);
 
   await test.step('layout: Groups is the default view; process table lists every process; filters narrow it', async () => {
     await expect(f.locator('#rbGroups')).toBeChecked();
     await expect(f.locator('#rbBoth')).toBeChecked();
     expect(await f.locator('#group_tableBody_tbody tr').count(), 'many groups exist').toBeGreaterThan(20);
-    await sec.filterGroups(f, 'MBTestGroup1');
+    await sec.filterGroups(f, MBTestGroup1);
     const visible = (await f.locator('#group_tableBody_tbody tr:not(.hidden)').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
     expect(visible).toEqual(['MBTestGroup1 MB QA test group - edited']);
     await sec.filterGroups(f, 'mbtestgroup'); // case-insensitive "contains"
     expect(await f.locator('#group_tableBody_tbody tr:not(.hidden)').count()).toBeGreaterThanOrEqual(1);
     await sec.filterGroups(f, '');
 
-    await sec.selectRow(page, f, sec.groupRow(f, 'MBTestGroup1'));
+    await sec.selectRow(page, f, sec.groupRow(f, MBTestGroup1));
     const all = await sec.readProcesses(f);
     const names = Object.keys(all);
     console.log(`processes: ${names.length}; MBTestGroup1 authorized: ${names.filter((n) => all[n]).length}`);
@@ -71,7 +72,7 @@ test('Security Management Groups: filters, add/edit group, copy security, toggle
     await page.waitForTimeout(1500);
     expect(await sec.dialogMessages(f)).toEqual(['GroupID can not be longer than 30 characters', 'Description can not be longer than 80 characters']);
 
-    await d.locator('#group_input_groupid').fill('MBTestGroup1');
+    await d.locator('#group_input_groupid').fill(MBTestGroup1);
     await d.locator('#group_input_description').fill('duplicate attempt');
     await sec.submitDialog(f);
     const err = f.locator('.ui-dialog:visible').filter({ hasText: 'already exists' });

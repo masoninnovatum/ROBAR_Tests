@@ -3,6 +3,7 @@
 // stuck navigating back to Main Menu. This skips straight to opening the already-imported record.
 
 import { test } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import { login, openMenuItem, findFrame } from '../../support/robar';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -42,7 +43,7 @@ test('Verify UAT_6198 record - import already succeeded live', async ({ page }) 
   // exist on this schema). Click Reset first to clear it back to this schema's own defaults.
   await mdmFrame.getByRole('button', { name: 'Reset' }).click({ timeout: 5_000 }).catch((e) => log('Reset click skipped: ' + e.message));
   await page.waitForTimeout(500);
-  await mdmFrame.selectOption('#ddlSchemas', { label: 'RobarMasterData' }).catch((e) => log('schema select skipped: ' + e.message));
+  await mdmFrame.selectOption('#ddlSchemas', { label: MD_SCHEMA }).catch((e) => log('schema select skipped: ' + e.message));
   await mdmFrame.locator('#drpApproved').selectOption({ label: 'Any' }).catch((e) => log('For Items=Any select skipped: ' + e.message));
   await mdmFrame.getByRole('button', { name: 'Retrieve Data' }).click({ timeout: 10_000 });
   log('Retrieve Data clicked');

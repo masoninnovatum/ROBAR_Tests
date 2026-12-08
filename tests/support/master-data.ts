@@ -5,6 +5,7 @@
 // "Master Data Management" section for the full exploration notes.
 
 import type { Frame, Page } from '@playwright/test';
+import { CLMDM, MD_SCHEMA } from './fixtures';
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -184,8 +185,8 @@ export interface NewRecordOptions {
  * leaving the browser on the Master Data Edit page. Returns the item number.
  */
 export async function createValidRecord(page: Page, frame: Frame, options: NewRecordOptions = {}): Promise<string> {
-  const itemNumber = options.itemNumber ?? 'CLMDM' + Date.now().toString().slice(-7);
-  await selectSchema(frame, options.schema ?? 'RobarMasterData');
+  const itemNumber = options.itemNumber ?? CLMDM + Date.now().toString().slice(-7);
+  await selectSchema(frame, options.schema ?? MD_SCHEMA);
   await openNewRecordAction(frame);
   await submitNewItemDialog(page, frame, itemNumber, options.description ?? 'Playwright MDM record');
   await expect(frame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible({ timeout: 15_000 });
@@ -278,7 +279,7 @@ export async function retrieve(
   } else if (!shownSchema) {
     // A user who has never opened the grid has NO schema selected, and the whole filter area stays hidden until one is picked
     // (the previous seed user always had one persisted). Default to the standard item schema.
-    await selectSchema(frame, 'RobarMasterData');
+    await selectSchema(frame, MD_SCHEMA);
     await delay(1500);
   }
   if ((await frame.locator('select[name="dvFilters[0].Column"]').count()) === 0) {
@@ -409,7 +410,7 @@ export async function resetSelectedColumns(frame: Frame): Promise<string[]> {
   // An account whose persisted schema is blank (seen 2026-10-14) gets RobarMasterData selected by `retrieve`, and selecting a schema re-renders the filter area and RESETS Selected Fields:
   // pick the schema FIRST so that fields added after this call survive the Retrieve.
   if (!(await currentSchema(frame))) {
-    await selectSchema(frame, 'RobarMasterData');
+    await selectSchema(frame, MD_SCHEMA);
     await delay(1500);
   }
   const panel = frame.locator('#selectedLimitColumns');

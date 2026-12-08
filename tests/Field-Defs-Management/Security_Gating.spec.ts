@@ -3,6 +3,7 @@
 // (which label types' definitions are visible everywhere in the module). Roles are read at LOGIN.
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE, STD_LABEL_TYPE } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
@@ -10,7 +11,7 @@ import { loginAs, findFrame, openMenuItem, PASSWORD } from '../support/robar';
 
 const GROUP = MB_LOGIN_GROUP;
 const USER = MB_LOGIN_USER;
-const LT = 'LT_MBLT1';
+const LT = `LT_${FD_LABEL_TYPE}`;
 
 test('Field Defs Management: tile, label-type visibility and edit rights follow Web_Field_Definitions / LT_ / FD_Maintain_FieldDefs', async ({ page, browser }) => {
   test.setTimeout(900_000);
@@ -65,8 +66,8 @@ test('Field Defs Management: tile, label-type visibility and edit rights follow 
       out.actions = await tf.locator('ul:visible li a').evaluateAll((as) => as.filter((a) => (a as HTMLElement).offsetWidth > 0 && (a as HTMLElement).offsetHeight > 0).map((a) => ((a as HTMLElement).textContent ?? '').trim().split('document.getElementById')[0].trim()));
       await tf.locator('#drpMainActions').click({ timeout: 5000 });
       out.newFdSources = (await tf.locator('#ddlOrigLabelTypes option').allInnerTexts()).map((t) => t.trim());
-      if (out.labelTypes.includes('MBLT1')) {
-        await tf.locator('#ddlLabelTypes').selectOption({ label: 'MBLT1' });
+      if (out.labelTypes.includes(FD_LABEL_TYPE)) {
+        await tf.locator('#ddlLabelTypes').selectOption({ label: FD_LABEL_TYPE });
         await p.waitForTimeout(1500);
         while ((await tf.locator('.criteriaFilter-Filter').count()) > 0) {
           await tf.locator('.criteriaFilter-Filter span:has-text("Remove"), .criteriaFilter-Filter a:has-text("Remove")').first().click({ timeout: 5000 });
@@ -96,18 +97,18 @@ test('Field Defs Management: tile, label-type visibility and edit rights follow 
     const o = await observe();
     console.log(`tile only: labelTypes=${JSON.stringify(o.labelTypes)} actions=${JSON.stringify(o.actions)}`);
     expect(o.tile).toBe(true);
-    expect(o.labelTypes).not.toContain('MBLT1');
-    expect(o.labelTypes).not.toContain('Carton Label');
+    expect(o.labelTypes).not.toContain(FD_LABEL_TYPE);
+    expect(o.labelTypes).not.toContain(STD_LABEL_TYPE);
   });
 
   await test.step('+ LT_MBLT1: that label type appears, but the Edit icon stays disabled without FD_Maintain_FieldDefs', async () => {
     await setSet([...BASE, 'Web_Field_Definitions', LT]);
     const o = await observe();
     console.log(`+LT: labelTypes=${JSON.stringify(o.labelTypes)} edit=${o.editEnabled} actions=${JSON.stringify(o.actions)} newFdSources=${JSON.stringify(o.newFdSources)}`);
-    expect(o.labelTypes).toContain('MBLT1');
-    expect(o.labelTypes, 'only the label types the user holds LT_ for').not.toContain('Carton Label');
+    expect(o.labelTypes).toContain(FD_LABEL_TYPE);
+    expect(o.labelTypes, 'only the label types the user holds LT_ for').not.toContain(STD_LABEL_TYPE);
     expect(o.editEnabled, 'edit needs FD_Maintain_FieldDefs').toBe(false);
-    expect(o.newFdSources ?? [], 'the copy-source list is filtered by LT_ too').not.toContain('Carton Label');
+    expect(o.newFdSources ?? [], 'the copy-source list is filtered by LT_ too').not.toContain(STD_LABEL_TYPE);
   });
 
   await test.step('+ FD_Maintain_FieldDefs: the Edit icon is enabled', async () => {

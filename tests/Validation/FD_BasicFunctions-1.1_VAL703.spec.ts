@@ -5,6 +5,7 @@
 // HEADED=1: headed Chromium + window-scoped OS capture (address bar visible), else headless page screenshots (diagnostic).
 // DR_ONLY=1.4,1.5 runs single substeps (it logs in / opens the page on demand). SQL substeps are read-only checks for the tester's information.
 import { test, chromium } from '@playwright/test';
+import { CLROAll01, CLROLtFD, CLROLtP2, CLRONoFdMaint01, CLRONoLtFD01, CLRONoWebFd01 } from '../support/fixtures';
 import type { Frame, Page, Locator } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -12,8 +13,8 @@ import * as path from 'path';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import { sql } from '../Informal/informal-support';
 
-const U01 = 'CLROAll01', U02 = 'CLRONoFdMaint01', U03 = 'CLRONoWebFd01', U04 = 'CLRONoLtFD01';
-const LT1 = 'CLROLtP2', LT2 = 'CLROLtFD';
+const U01 = CLROAll01, U02 = CLRONoFdMaint01, U03 = CLRONoWebFd01, U04 = CLRONoLtFD01;
+const LT1 = CLROLtP2, LT2 = CLROLtFD;
 const FD1 = 'User Defined 1', FD1_SAMPLE = 'Item User Defined 1', FD1_NEW = 'User Defined 1 DR', FD1_SAMPLE_NEW = 'Item User Defined 1 DR';
 const FD2 = 'User Defined 2', FD3 = 'Package Code', FD4 = 'Sterile Method', FD5 = 'Item Number', FD6 = 'Version Number', FD7 = 'Label Type';
 const C1 = 'Caption', O1 = 'Contains', V1 = 'User Defined 1', C2 = 'Sharename', O2 = 'Exactly Matches', V2 = 'I_Pkg';

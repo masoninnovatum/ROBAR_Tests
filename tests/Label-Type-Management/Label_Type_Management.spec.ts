@@ -7,6 +7,7 @@
 //   * the Audit page
 
 import { test, expect } from '@playwright/test';
+import { CLNoCreate, FD_LABEL_TYPE, MBCustom, MBDOCX, MBINDD } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import * as dui from '../support/dynamic-ui';
 
@@ -28,12 +29,12 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     console.log(`MB* label types: ${JSON.stringify(mb)}`);
     expect((await f.locator('select[name="dvFilters[0].Column"] option').allInnerTexts()).map((t) => t.trim())).toEqual(['LabelType', 'FileExtension', 'Description', 'FilePurpose']);
     expect((await f.locator('.ui-jqgrid-htable th').allInnerTexts()).map((t) => t.trim()).filter(Boolean)).toEqual(['ID', 'LabelType', 'FileExtension', 'Description', 'FilePurpose']);
-    for (const lt of ['MBCustom', 'MBDOCX', 'MBINDD', 'MBLT1']) expect(mb.some((r) => r.startsWith(lt + ' ')), lt).toBe(true);
+    for (const lt of [MBCustom, MBDOCX, MBINDD, FD_LABEL_TYPE]) expect(mb.some((r) => r.startsWith(lt + ' ')), lt).toBe(true);
     // fixture facts
     expect(mb.find((r) => r.startsWith('MBDOCX '))).toBe('MBDOCX .docx test Label Requests');
     expect(mb.find((r) => r.startsWith('MBLT1 '))).toBe('MBLT1 .btw MBLT1');
     // operators + exact match
-    expect(await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', 'MBLT1')).toEqual(['MBLT1 .btw MBLT1']);
+    expect(await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', FD_LABEL_TYPE)).toEqual(['MBLT1 .btw MBLT1']);
     const blank = await dui.retrieve(page, f, 'FilePurpose', 'Is Blank', '');
     expect(blank.length).toBeGreaterThan(0);
     for (const r of blank) expect(r).toMatch(/\.btw|\.docx|\.indd|\.ai/);
@@ -44,10 +45,10 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
   });
 
   await test.step('nav icons: Add is always available; Edit / View / Delete need a selected row', async () => {
-    await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', 'MBLT1');
+    await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', FD_LABEL_TYPE);
     expect(await dui.navEnabled(f, 'add')).toBe(true);
     for (const i of ['edit', 'view', 'del'] as const) expect(await dui.navEnabled(f, i), `${i} disabled before selecting`).toBe(false);
-    await dui.selectGridRow(f, 'MBLT1');
+    await dui.selectGridRow(f, FD_LABEL_TYPE);
     await page.waitForTimeout(500);
     for (const i of ['add', 'edit', 'view'] as const) expect(await dui.navEnabled(f, i), `${i} enabled after selecting`).toBe(true);
     // Delete (trash) stays DISABLED for this user even with a row selected (observed: seed user, MBLT1) -- delete needs something
@@ -57,7 +58,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
   });
 
   await test.step('View Record: read-only popup with just a Close button', async () => {
-    await dui.selectGridRow(f, 'MBLT1');
+    await dui.selectGridRow(f, FD_LABEL_TYPE);
     const d = await dui.openFormDialog(f, 'view');
     const text = (await d.innerText()).replace(/\s+/g, ' ');
     expect(text).toContain('View Record');
@@ -68,25 +69,25 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
   });
 
   await test.step('Edit Record: only Description is editable; the change persists and is restored', async () => {
-    await dui.selectGridRow(f, 'MBLT1');
+    await dui.selectGridRow(f, FD_LABEL_TYPE);
     let d = await dui.openFormDialog(f, 'edit');
     expect(await d.locator('#LabelType').isDisabled(), 'LabelType locked once created').toBe(true);
     expect(await d.locator('#FileExtension').isDisabled(), 'FileExtension locked').toBe(true);
     expect(await d.locator('#FilePurpose').isDisabled(), 'FilePurpose locked').toBe(true);
     expect(await d.locator('#Description').isDisabled(), 'Description editable').toBe(false);
-    await expect(d.locator('#Description')).toHaveValue('MBLT1');
+    await expect(d.locator('#Description')).toHaveValue(FD_LABEL_TYPE);
     await d.locator('#Description').fill(`MBLT1 edited ${stamp}`);
     await dui.submitForm(f);
     await page.waitForTimeout(1500);
-    let after = await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', 'MBLT1');
+    let after = await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', FD_LABEL_TYPE);
     expect(after).toEqual([`MBLT1 .btw MBLT1 edited ${stamp}`]);
     // restore
-    await dui.selectGridRow(f, 'MBLT1');
+    await dui.selectGridRow(f, FD_LABEL_TYPE);
     d = await dui.openFormDialog(f, 'edit');
-    await d.locator('#Description').fill('MBLT1');
+    await d.locator('#Description').fill(FD_LABEL_TYPE);
     await dui.submitForm(f);
     await page.waitForTimeout(1500);
-    after = await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', 'MBLT1');
+    after = await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', FD_LABEL_TYPE);
     expect(after).toEqual(['MBLT1 .btw MBLT1']);
   });
 
@@ -98,7 +99,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     expect(purposes).toEqual(expect.arrayContaining(['Approvals', 'Change Report', 'IFU', 'Label Requests', 'Redline', 'Training Certificate', 'Vision Inspection']));
 
     // every field except FilePurpose is required on the client: "Description: Field is required"
-    await d.locator('#LabelType').fill(`CLNoCreate${stamp}`);
+    await d.locator('#LabelType').fill(`${CLNoCreate}${stamp}`);
     await d.locator('#FileExtension').selectOption('.btw');
     await dui.submitForm(f);
     expect(await dui.formError(f), 'Description is required').toContain('Description: Field is required');
@@ -106,7 +107,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     await d.locator('#Description').fill('MB no create');
     await dui.submitForm(f);
     expect(await dui.formError(f), 'LabelType is required').toContain('LabelType: Field is required');
-    await d.locator('#LabelType').fill(`CLNoCreate${stamp}`);
+    await d.locator('#LabelType').fill(`${CLNoCreate}${stamp}`);
 
     // .btw + a purpose is refused
     await d.locator('#FileExtension').selectOption('.btw');
@@ -121,7 +122,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     console.log(`.docx + blank purpose: "${await dui.formError(f)}"`);
     expect(await dui.formError(f)).toBe('File Purpose value cannot be blank if File Extension is not .btw');
     // a duplicate Label Type is refused
-    await d.locator('#LabelType').fill('MBLT1');
+    await d.locator('#LabelType').fill(FD_LABEL_TYPE);
     await d.locator('#FileExtension').selectOption('.btw');
     await d.locator('#FilePurpose').selectOption({ index: 0 });
     await dui.submitForm(f);
@@ -129,7 +130,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     expect(await dui.formError(f)).toBe('Record already exists');
     await dui.cancelForm(f);
     // nothing was created
-    expect(await dui.retrieve(page, f, 'LabelType', 'Contains', `CLNoCreate${stamp}`, { expectRows: false })).toEqual([]);
+    expect(await dui.retrieve(page, f, 'LabelType', 'Contains', `${CLNoCreate}${stamp}`, { expectRows: false })).toEqual([]);
   });
 
   await test.step('Audit page', async () => {

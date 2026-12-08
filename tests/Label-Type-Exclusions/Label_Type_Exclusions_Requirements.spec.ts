@@ -5,6 +5,7 @@
 // the list because it neither printed nor holds an exclusion. Confirmed live 2026-11-03 on TST703 (headless).
 
 import { test, expect } from '@playwright/test';
+import { CLWS } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login } from '../support/robar';
 import * as lte from './lte-helpers';
@@ -12,8 +13,8 @@ import * as lte from './lte-helpers';
 test.use({ actionTimeout: 20_000 });
 
 const stamp = Date.now().toString().slice(-6);
-const WS1 = `CLWS${stamp}`;
-const WS2 = `CLWS${stamp}B`;
+const WS1 = `${CLWS}${stamp}`;
+const WS2 = `${CLWS}${stamp}B`;
 
 function deviation(description: string) {
   test.info().annotations.push({ type: 'deviation', description });

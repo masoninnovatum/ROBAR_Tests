@@ -4,6 +4,7 @@
 // One throw-away lot CLPBR<stamp> per run (the lot can be deleted again in Lot Management, verified 2026-10-09). Only Microsoft Print to PDF.
 
 import { test, expect } from '@playwright/test';
+import { CLPBR, CLPBRO } from '../support/fixtures';
 import { login, PASSWORD, USERNAME } from '../support/robar';
 import { viewPrintHistory } from '../support/print-history';
 import * as printing from '../support/printing';
@@ -17,7 +18,7 @@ test('Print by Lot reprint: Reprint box locked on, reason + password required, w
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const lot = `CLPBR${stamp}`;
+  const lot = `${CLPBR}${stamp}`;
   const p = new PrintByLot(page);
 
   const msg = async (): Promise<string> => {
@@ -36,7 +37,7 @@ test('Print by Lot reprint: Reprint box locked on, reason + password required, w
 
   await test.step('first print of a new lot succeeds', async () => {
     await p.open();
-    await p.toLabelScreen(lot, ITEM, `CLPBRO${stamp}`);
+    await p.toLabelScreen(lot, ITEM, `${CLPBRO}${stamp}`);
     expect(await p.print()).toMatch(/Printed PID_\w+\.prn to Microsoft Print to PDF/);
     await expect(p.opt('btnDoPrint'), 'the whole print panel is locked after a print').toBeDisabled();
   });

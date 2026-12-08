@@ -2,11 +2,12 @@
 // (LM.160202.F.4.x), so the tests use ONE CL label type, `CLLabelType` (.btw, no file purpose), created the first time and found again on every later run (user OK 2026-11-03: "create it if missing, reuse it").
 
 import type { Frame, Page } from '@playwright/test';
+import { CLLabelType } from '../support/fixtures';
 import { expect } from '@playwright/test';
 import * as dui from '../support/dynamic-ui';
 
 export const TILE = 'Label Type Management';
-export const CL_LABEL_TYPE = 'CLLabelType';
+export const CL_LABEL_TYPE = CLLabelType;
 export const CL_DESCRIPTION = 'CL label type for automated tests (do not delete)';
 
 /** Looks for CLLabelType in the grid; adds it only when it is missing. Returns whether THIS call created it. The frame must be the Label Type Management Dynamic UI frame. */

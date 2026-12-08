@@ -9,6 +9,7 @@
 // NOTE: `cm.openCampaignManager()` calls login() -- a second login on a logged-in session crashes the page, so open the tile directly.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow, STD_LABEL_TYPE, STD_TEMPLATE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, BASE_URL, USERNAME, PASSWORD } from '../support/robar';
 import * as cm from '../support/campaign-manager';
@@ -18,7 +19,7 @@ test('item workflow: Send to Workflow locks the item; approving closes it Approv
   test.setTimeout(900_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const items: Record<string, string> = {};
   const workflowIds: Record<string, string> = {};
   let f: Frame;
@@ -28,7 +29,7 @@ test('item workflow: Send to Workflow locks the item; approving closes it Approv
     await page.waitForTimeout(2500);
   };
   const itemFacts = async (item: string) => {
-    await cm.goToItem(page, item, 'Carton Label');
+    await cm.goToItem(page, item, STD_LABEL_TYPE);
     const status = ((await page.locator('span[data-bind*="approvedStatus"]').first().textContent()) ?? '').trim();
     const saveEnabled = await page.locator('button:has-text("Save")').first().isEnabled().catch(() => false);
     const descEditable = await page.locator('input[name="txtDescription"]').isEditable().catch(() => false);
@@ -106,7 +107,7 @@ test('item workflow: Send to Workflow locks the item; approving closes it Approv
       for (const key of ['A', 'B']) {
         const row = rows.find((r) => r.includes(`Item: ${items[key]},`));
         expect(row, `item workflow ${key} on page 1`).toBeTruthy();
-        expect(row).toMatch(new RegExp(`Item: ${items[key]}, Version: 0; Label Type: Carton Label; Label: A1SuperTemplate, Version: 0 Open`));
+        expect(row).toMatch(new RegExp(`Item: ${items[key]}, Version: 0; Label Type: ${STD_LABEL_TYPE}; Label: ${STD_TEMPLATE}, Version: 0 Open`));
         workflowIds[key] = (row!.match(/^(\d{8}-\d{4})/) ?? [])[1];
         expect(workflowIds[key]).toBeTruthy();
       }

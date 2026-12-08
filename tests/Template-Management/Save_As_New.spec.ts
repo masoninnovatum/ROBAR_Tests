@@ -15,6 +15,7 @@
 // unapproved template so the row action under test isn't blocked by approval state).
 
 import { test, expect } from '@playwright/test';
+import { CLSaveAsNewCopy, CLSaveAsNewSrc, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 
@@ -31,8 +32,8 @@ test('save as new creates an independent copy of the template under a new name',
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const sourceTemplateName = 'CLSaveAsNewSrc' + Math.floor(Math.random() * 100000);
-  const newTemplateName = 'CLSaveAsNewCopy' + Math.floor(Math.random() * 100000);
+  const sourceTemplateName = CLSaveAsNewSrc + Math.floor(Math.random() * 100000);
+  const newTemplateName = CLSaveAsNewCopy + Math.floor(Math.random() * 100000);
   const sharename = 'I_Num';
 
   await test.step('create a throwaway source template with a known sharename', async () => {
@@ -43,7 +44,7 @@ test('save as new creates an independent copy of the template under a new name',
 
     await frame.fill('#txtTemplateName', sourceTemplateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Save As New source)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 
@@ -141,7 +142,7 @@ test('save as new creates an independent copy of the template under a new name',
   await test.step('rejects a duplicate template name', async () => {
     await templateNameInput.fill(sourceTemplateName);
     await descriptionInput.fill('Testing duplicate name validation');
-    await labelTypeSelect.selectOption({ label: 'Carton Label' });
+    await labelTypeSelect.selectOption({ label: STD_LABEL_TYPE });
     await submitButton.click();
     await page.waitForTimeout(500);
 
@@ -156,7 +157,7 @@ test('save as new creates an independent copy of the template under a new name',
   await test.step('submits a valid, unique name and confirms the new template opens in BarTender', async () => {
     await templateNameInput.fill(newTemplateName);
     await descriptionInput.fill('Created via automated Playwright test (Save As New copy)');
-    await labelTypeSelect.selectOption({ label: 'Carton Label' });
+    await labelTypeSelect.selectOption({ label: STD_LABEL_TYPE });
 
     const [saveAsNewResponse, tokenResponse] = await Promise.all([
       page.waitForResponse((r) => r.url().includes('/TemplateManagement/SaveAsNew'), { timeout: 15_000 }),

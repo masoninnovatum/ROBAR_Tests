@@ -4,6 +4,7 @@
 // native-app/FlaUI dependency - Playwright's setInputFiles works directly, no OS file dialog).
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import { login, openMenuItem, findFrame, USERNAME, PASSWORD } from '../../support/robar';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -39,7 +40,7 @@ test('Execute UAT_6198 - DIT #6198 Excel Import blank-cell bug', async ({ page }
   const importFrame = await findFrame(page, 'ExcelImport');
   await page.waitForTimeout(1000);
 
-  await importFrame.selectOption('#ddlSchemas', { label: 'RobarMasterData' });
+  await importFrame.selectOption('#ddlSchemas', { label: MD_SCHEMA });
   log('schema selected');
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(SHOT_DIR, 'step1_import_file_prepared.png'), fullPage: true });
@@ -125,7 +126,7 @@ test('Execute UAT_6198 - DIT #6198 Excel Import blank-cell bug', async ({ page }
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
 
-  await mdmFrame.selectOption('#ddlSchemas', { label: 'RobarMasterData' }).catch((e) => log('schema select skipped: ' + e.message));
+  await mdmFrame.selectOption('#ddlSchemas', { label: MD_SCHEMA }).catch((e) => log('schema select skipped: ' + e.message));
   await mdmFrame.locator('#drpApproved').selectOption({ label: 'Any' }).catch((e) => log('For Items=Any select skipped: ' + e.message));
   await mdmFrame.getByRole('button', { name: 'Retrieve Data' }).click({ timeout: 10_000 });
   log('Retrieve Data clicked');

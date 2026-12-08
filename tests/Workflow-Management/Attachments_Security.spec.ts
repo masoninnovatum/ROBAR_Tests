@@ -6,6 +6,7 @@
 // A and to B. Then the group's processes are changed step by step and MBPWLogin01 looks at A and B in a second browser context.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as path from 'path';
@@ -26,7 +27,7 @@ test('workflow attachments security: add on open / closed, delete own / any user
   test.setTimeout(1_500_000);
   sec.assertMb(GROUP);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame;
 

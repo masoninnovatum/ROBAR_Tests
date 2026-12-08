@@ -4,6 +4,7 @@
 // Signer rights (controller Authenticate): EI_Codes / EI_Codes_Upd are checked ONLY when the file contains rows that already exist (replace path) - see the last step.
 
 import { test, expect } from '@playwright/test';
+import { CLCX, MBCodesTest } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
@@ -21,7 +22,7 @@ function deviation(requirement: string, expected: string, actual: string): void 
   test.info().annotations.push({ type: `deviation ${requirement}`, description: `expected ${expected}; actual ${actual}` });
 }
 
-const TYPE = 'MBCodesTest';
+const TYPE = MBCodesTest;
 let HEADERS: string[] = [];
 
 const mgmt = (page: Page): Frame => page.frames().filter((x) => /InnoPages\/Codes\/Management/i.test(x.url())).pop()!;
@@ -93,8 +94,8 @@ async function testRows(page: Page, part: string): Promise<string[]> {
 test('Codes Management Excel Import: template, validation errors, new rows, overwrite prompt, signer rights', async ({ page, browser }) => {
   test.setTimeout(1_500_000);
   const stamp = Date.now().toString().slice(-6);
-  const A = `CLCX${stamp}a`;
-  const B = `CLCX${stamp}b`;
+  const A = `${CLCX}${stamp}a`;
+  const B = `${CLCX}${stamp}b`;
   const files: string[] = [];
   await login(page);
 
@@ -161,15 +162,15 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
     expect(after).toContain('Upload Successful');
     await importFrame(page).locator('a').filter({ hasText: 'Previous Page' }).first().click();
     await page.waitForTimeout(4000);
-    const rows = await testRows(page, `CLCX${stamp}`);
-    console.log(`after import: ${JSON.stringify(rows.filter((x) => x.includes(`CLCX${stamp}`)))}`);
+    const rows = await testRows(page, `${CLCX}${stamp}`);
+    console.log(`after import: ${JSON.stringify(rows.filter((x) => x.includes(`${CLCX}${stamp}`)))}`);
     expect(rows).toContain(`${TYPE} ${A} Imported 1 Y`);
     expect(rows).toContain(`${TYPE} ${B} N`);
   });
 
   await test.step('Active = "Maybe" is NOT rejected by validation (defect candidate); what the upload then does', async () => {
     await openImport(page);
-    const M = `CLCX${stamp}m`;
+    const M = `${CLCX}${stamp}m`;
     const file = await makeXlsx(`codes_badactive_${stamp}`, [{ CodeType: TYPE, Code: M, Description: 'bad active', Active: 'Maybe' }]); files.push(file);
     const r = await validate(page, file);
     console.log(`Active=Maybe validation: ${r.body.slice(0, 200)}`);
@@ -184,7 +185,7 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
     await openImport(page);
     await importFrame(page).locator('a').filter({ hasText: 'Previous Page' }).first().click();
     await page.waitForTimeout(4000);
-    const rows = await testRows(page, `CLCX${stamp}`);
+    const rows = await testRows(page, `${CLCX}${stamp}`);
     console.log(`Active=Maybe code in grid: ${JSON.stringify(rows.filter((x) => x.includes(M)))}`);
   });
 
@@ -214,7 +215,7 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
     expect(await text(importFrame(page))).toContain('Upload Successful');
     await importFrame(page).locator('a').filter({ hasText: 'Previous Page' }).first().click();
     await page.waitForTimeout(4000);
-    const rows = await testRows(page, `CLCX${stamp}`);
+    const rows = await testRows(page, `${CLCX}${stamp}`);
     console.log(`after overwrite: ${JSON.stringify(rows.filter((x) => x.includes(A)))}`);
     expect(rows).toContain(`${TYPE} ${A} Imported 2 N`);
   });
@@ -251,13 +252,13 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
       expect(insOnly).toMatch(/not authorized for this task.{0,6}EI_Codes_Upd/i);
       const updOnly = await attempt(['EI_Codes_Upd'], replaceRow, 'upd', true);
       console.log('replace, signer with EI_Codes_Upd only: ' + updOnly.slice(-260));
-      const fresh = await attempt([], [{ CodeType: TYPE, Code: `CLCX${stamp}c`, Description: 'no rights signer', Active: 'Y' }], 'new', false);
+      const fresh = await attempt([], [{ CodeType: TYPE, Code: `${CLCX}${stamp}c`, Description: 'no rights signer', Active: 'Y' }], 'new', false);
       console.log('NEW row only, signer with no EI_* rights: ' + fresh.slice(-260));
       if (!/not authorized for this task.{0,3}EI_Codes/i.test(fresh)) deviation('CM.160202.F.4.1', '"User not authorized for this task EI_Codes" for a signer without EI_Codes', 'an empty error dialog (no message); nothing is created');
       await openImport(page);
       await importFrame(page).locator('a').filter({ hasText: 'Previous Page' }).first().click();
       await page.waitForTimeout(4000);
-      console.log(`NEW row by a signer with no EI_* rights was created: ${JSON.stringify(await testRows(page, `CLCX${stamp}c`))}`);
+      console.log(`NEW row by a signer with no EI_* rights was created: ${JSON.stringify(await testRows(page, `${CLCX}${stamp}c`))}`);
     } finally {
       await sec.setGroupProcesses(admin, MBGROUP, ['Login_WebMenu']);
       await adminCtx.close();

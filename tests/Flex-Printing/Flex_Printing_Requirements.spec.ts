@@ -4,6 +4,7 @@
 // Differences from a requirement are annotated `deviation <id>`. Test data: lots CLFLX<stamp>A / B (item MBBQA8457561); they are deleted again in Lot Management (MB-prefixed rows only).
 
 import { test, expect } from '@playwright/test';
+import { CLFLX, MBBQA8457561, MBBQN954324, MBBQN954324L, MBLCCR3269267 } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 import { login } from '../support/robar';
 import * as du from '../support/dynamic-ui';
@@ -11,9 +12,9 @@ import { FlexPrint, ensureFlexBase } from '../support/flex-print';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const ITEM = 'MBBQA8457561'; // existing approved item with a label master (from the batch quantity specs)
-const ITEM2 = 'MBLCCR3269267'; // a different existing item (Label Control specs)
-const EXISTING_LOT = 'MBBQN954324L'; // existing lot of ITEM, order MBBQN954324
+const ITEM = MBBQA8457561; // existing approved item with a label master (from the batch quantity specs)
+const ITEM2 = MBLCCR3269267; // a different existing item (Label Control specs)
+const EXISTING_LOT = MBBQN954324L; // existing lot of ITEM, order MBBQN954324
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);
@@ -46,7 +47,7 @@ async function deleteMbLots(page: Page, prefix: string): Promise<void> {
 test('Flex Printing: entry screen, lot lookup, add-at-print-time, messages, Reset (config: Item + Lot visible, Order AddOnly)', async ({ page }) => {
   test.setTimeout(900_000);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLFLX${stamp}`;
+  const prefix = `${CLFLX}${stamp}`;
   await login(page);
   await ensureFlexBase(page);
   const fp = new FlexPrint(page);
@@ -69,7 +70,7 @@ test('Flex Printing: entry screen, lot lookup, add-at-print-time, messages, Rese
       const b = await fp.body();
       const order = await fp.f.locator('input[id$="deLot_txtOrderNumber"]').inputValue().catch(() => '');
       console.log(`EXISTING LOT: order=${order} body=${b.slice(0, 200)}`);
-      if (order !== 'MBBQN954324') deviation('FLX.190301.F.1.5', 'the order number of the matching lot is displayed', `"${order}"`);
+      if (order !== MBBQN954324) deviation('FLX.190301.F.1.5', 'the order number of the matching lot is displayed', `"${order}"`);
       expect(await fp.f.locator('input[id$="deLot_txtLotNumber"]').inputValue()).toBe(EXISTING_LOT);
     });
 

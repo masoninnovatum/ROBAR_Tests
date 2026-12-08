@@ -3,6 +3,7 @@
 // (Manufactured must be before Expires) and writes the lot. A throw-away lot `CLMDPV<stamp>` is created by the real print (deletable in Lot Management, verified 2026-10-09). Headed: FlaUI confirms the two Sentinel prompts.
 
 import { test, expect } from '@playwright/test';
+import { CLMDPV, CLMDVO, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { login } from '../support/robar';
 import { assertPdfPrinters } from '../support/print-by-lot';
@@ -18,8 +19,8 @@ test('Multi Document Printing: Override Lot Data (editable fields, validation, S
   test.setTimeout(600_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLMDVO${stamp}`;
-  const lot = `CLMDPV${stamp}`;
+  const order = `${CLMDVO}${stamp}`;
+  const lot = `${CLMDPV}${stamp}`;
   let browserPid = 0;
   let f: Frame;
 
@@ -119,7 +120,7 @@ test('Multi Document Printing: Override Lot Data (editable fields, validation, S
 
   await test.step('real Print to PDF with the overridden lot, then InnoView shows the 2030 expiry', async () => {
     const row = f.locator('tr').filter({ has: f.locator('select') }).filter({ hasText: PDF_PRINTER });
-    await row.locator('select').filter({ hasText: 'Select a label type' }).selectOption({ label: 'Carton Label' });
+    await row.locator('select').filter({ hasText: 'Select a label type' }).selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
     const responses: string[] = [];
     const onResponse = async (r: import('@playwright/test').Response) => {

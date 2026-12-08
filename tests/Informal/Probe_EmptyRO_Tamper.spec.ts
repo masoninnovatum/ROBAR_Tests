@@ -2,13 +2,14 @@
 // Case A: CLINF387735 (u2 stored as empty string). Case B (control): CLROEXI4 (u2 has a stored value). Both: unlock the greyed-out u2 input in the page, type a value, Save, read the database.
 // Items.u2 is NOT NULL default '' on TST703, so "empty" is always an empty string here.
 import { test } from '@playwright/test';
+import { CLINF387735, CLROAll01, CLROEXI4, CLROLtP1 } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 import * as fs from 'fs';
 import { freshLogin, sql } from './informal-support';
 import * as cm from '../support/campaign-manager';
 
 test.use({ actionTimeout: 20_000 });
-const LT = 'CLROLtP1';
+const LT = CLROLtP1;
 const OUT = 'C:/Users/Mason/ROBAR_Tests/runs/Informal_2026-12-03_EmptyRO';
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -18,7 +19,7 @@ const showTab = async (page: Page, name: string) => { await page.locator('#group
 async function tamperCase(page: Page, tag: string, item: string, value: string) {
   const before = dbU2(item);
   console.log(`[${tag}] ${item} before: u2="${before[0]}" u3="${before[1]}"`);
-  await freshLogin(page, 'CLROAll01');
+  await freshLogin(page, CLROAll01);
   await cm.goToItem(page, item, LT);
   const cont = page.locator('button:has-text("Continue")');
   if (await cont.count()) { await cont.first().click(); await page.waitForTimeout(1000); }
@@ -48,7 +49,7 @@ async function tamperCase(page: Page, tag: string, item: string, value: string) 
 
 test('Read Only tamper: empty stored value vs stored value', async ({ page }) => {
   test.setTimeout(900_000);
-  const a = await tamperCase(page, 'A_empty', 'CLINF387735', 'TAMPER-EMPTY');
-  const b = await tamperCase(page, 'B_stored', 'CLROEXI4', 'TAMPER-STORED');
+  const a = await tamperCase(page, 'A_empty', CLINF387735, 'TAMPER-EMPTY');
+  const b = await tamperCase(page, 'B_stored', CLROEXI4, 'TAMPER-STORED');
   fs.writeFileSync(`${OUT}/result.json`, JSON.stringify({ A_empty: a, B_stored: b }, null, 2));
 });

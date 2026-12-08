@@ -4,6 +4,7 @@
 // Test file: a new CLLinkEdit<stamp>.pdf (hand-built, one page) linked By Item to the approved item in test-data/link-actions-item.json (uploads cannot be deleted).
 
 import { test, expect } from '@playwright/test';
+import { CLLinkEdit } from '../support/fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -61,7 +62,7 @@ test('Link Management Edit on a PDF: Sentinel opens it for editing', async ({ pa
   await login(page);
   const item = JSON.parse(fs.readFileSync('test-data/link-actions-item.json', 'utf8')).item as string;
   const stamp = Date.now().toString().slice(-7);
-  const fileName = `CLLinkEdit${stamp}.pdf`;
+  const fileName = `${CLLinkEdit}${stamp}.pdf`;
   const filePath = path.join(os.tmpdir(), fileName);
   const originalPdf = makePdf(`Original text ${stamp}`);
   const originalSize = originalPdf.length;

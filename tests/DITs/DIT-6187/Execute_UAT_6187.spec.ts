@@ -7,6 +7,7 @@
 // all, so there's no credential-boundary conflict here).
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import { login, openMenuItem, findFrame } from '../../support/robar';
 import * as flaui from '../../../scripts/flaui_bridge';
 import * as fs from 'fs';
@@ -39,7 +40,7 @@ test('Execute UAT_6187 step 2 only - hover Issuing Agency, capture real tooltip'
   log('Master Data frame found');
   await page.waitForTimeout(1000);
 
-  await mdmFrame.selectOption('#ddlSchemas', { label: 'RobarMasterData' }, { timeout: 5_000 }).catch((e) => log('schema select failed: ' + e.message));
+  await mdmFrame.selectOption('#ddlSchemas', { label: MD_SCHEMA }, { timeout: 5_000 }).catch((e) => log('schema select failed: ' + e.message));
   log('schema selected on MDM page');
   // Remove any pre-existing leftover filter row so Retrieve Data isn't scoped to a stale value.
   await mdmFrame.getByText('Remove', { exact: true }).first().click({ timeout: 5_000 }).catch((e) => log('Remove filter click skipped: ' + e.message));

@@ -5,6 +5,7 @@
 // Confirmed live 2026-11-03 on TST703 (headless). Requirement ids: LM.160202.F.1.x / F.2.x / F.3.x / F.4.x / U.x.
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE, MBDOCX } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as dui from '../support/dynamic-ui';
 import { USERNAME } from '../support/robar';
@@ -74,7 +75,7 @@ test('Label Type Management: grid footer, Retrieve-first, filters AND / OR, doub
   });
 
   await test.step('Several filters with AND / OR, and "No records to view" (F.1.9, F.1.10, F.1.7)', async () => {
-    await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', 'MBLT1');
+    await dui.retrieve(page, f, 'LabelType', 'Exactly Matches', FD_LABEL_TYPE);
     if ((await f.locator('select[name="dvFilters[1].Column"]').count()) === 0) {
       await f.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
       await page.waitForTimeout(500);
@@ -86,7 +87,7 @@ test('Label Type Management: grid footer, Retrieve-first, filters AND / OR, doub
     await f.locator('select[name="dvFilters[1].Column"]').selectOption('LabelType');
     await f.locator('select[name="dvFilters[1].Operator"]').selectOption({ label: 'Exactly Matches' });
     await page.waitForTimeout(300);
-    await f.locator('input[name="dvFilters[1].Value"]').fill('MBDOCX');
+    await f.locator('input[name="dvFilters[1].Value"]').fill(MBDOCX);
     await andOr.first().selectOption({ label: 'And' }).catch(() => andOr.first().selectOption({ index: 0 }));
     await f.click('#btnRetrieveData');
     await page.waitForTimeout(3500);

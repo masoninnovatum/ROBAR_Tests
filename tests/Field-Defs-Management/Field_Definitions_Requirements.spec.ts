@@ -5,6 +5,7 @@
 // F.2.4 Dictionary Language list (alphabetical, blank default); F.3.3 / F.3.5 confirmation text and No; F.2.3 unauthorized double-click message (MB user without FD_Maintain_FieldDefs).
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE, STD_LABEL_TYPE } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
@@ -13,7 +14,7 @@ import * as dui from '../support/dynamic-ui';
 
 test.use({ actionTimeout: 20_000 });
 
-const LABEL_TYPE = 'MBLT1';
+const LABEL_TYPE = FD_LABEL_TYPE;
 const GROUP = MB_LOGIN_GROUP;
 const MB = MB_LOGIN_USER;
 
@@ -119,7 +120,7 @@ test('Field Definitions Management vs ValMaster: retrieve, pager, No records, Di
     await page.waitForTimeout(2000);
     await expect(f.locator('#newFieldDefsDialog')).toBeVisible();
     await f.locator('#ddlNonFdsLabelTypes').selectOption({ index: 0 }).catch(() => {});
-    await f.locator('#ddlOrigLabelTypes').selectOption({ label: 'Carton Label' }, { timeout: 5000 }).catch(() => {});
+    await f.locator('#ddlOrigLabelTypes').selectOption({ label: STD_LABEL_TYPE }, { timeout: 5000 }).catch(() => {});
     await f.locator('#btnSubmitNewFds').click({ timeout: 5000 });
     await page.waitForTimeout(1500);
     const confirm = (await f.locator('.ui-dialog:visible').allInnerTexts()).join(' ').replace(/\s+/g, ' ');

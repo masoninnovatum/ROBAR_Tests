@@ -41,6 +41,7 @@
 // steps (Section 4), which need direct DB access this suite doesn't have.
 
 import { test, expect } from '@playwright/test';
+import { CLMDM, MBNonItemSchema, MD_SCHEMA } from '../support/fixtures';
 import { login, findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
 import { ROBAR } from '../../seed';
@@ -59,7 +60,7 @@ test('new record creates item-schema and non-item-schema master data records, an
   await page.waitForTimeout(1000);
 
   const schemaName = ROBAR.mdmSchema;
-  const itemNumber = ROBAR.mdmItemNumber || 'CLMDM' + Math.floor(Math.random() * 100000);
+  const itemNumber = ROBAR.mdmItemNumber || CLMDM + Math.floor(Math.random() * 100000);
 
   await test.step(`creates a new record for an item schema (${schemaName})`, async () => {
     await mdm.selectSchema(frame, schemaName);
@@ -76,7 +77,7 @@ test('new record creates item-schema and non-item-schema master data records, an
     await mdm.setItemDescription(frame, 'Playwright MDM New Record test item');
 
     // See header comment (discrepancy #3) -- specific to the RobarMasterData fixture schema.
-    if (schemaName === 'RobarMasterData') {
+    if (schemaName === MD_SCHEMA) {
       await mdm.selectDropdownFieldByCaption(frame, 'Labeler Duns Number', 'Innovatum');
       await mdm.fillFieldByCaption(frame, 'Primary DI Number', '00841646' + String(Math.floor(Math.random() * 1000000)).padStart(6, '0'));
       await mdm.fillFieldByCaption(frame, 'Brand Name', 'Playwright Test Brand');
@@ -117,7 +118,7 @@ test('new record creates item-schema and non-item-schema master data records, an
   });
 
   await test.step('creates a new record for a non-item schema (MBNonItemSchema)', async () => {
-    await mdm.selectSchema(frame, 'MBNonItemSchema');
+    await mdm.selectSchema(frame, MBNonItemSchema);
     // Confirmed live: for a non-item schema, New Record skips the "Create New Master Data" dialog
     // entirely (there's no item number to prompt for) and goes straight to a blank Master Data Edit
     // page for the schema's own fields.

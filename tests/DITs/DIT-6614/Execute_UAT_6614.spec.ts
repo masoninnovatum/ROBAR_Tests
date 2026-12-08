@@ -2,6 +2,7 @@
 // must be selectable again in the Preset drop-down without a JavaScript error (old code read the length of the empty description).
 // HEADED (evidence = OS-level desktop screenshots with the address bar). TST703 may not carry the fix yet -- the result is reported as observed.
 import { test, expect } from '@playwright/test';
+import { CLPW6614, PRESET_MB1, PRESET_ROBAR_ONLY } from '../../support/fixtures';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -28,7 +29,7 @@ test('UAT 6614 execution', async ({ page }) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const jsErrors: string[] = [];
   page.on('pageerror', (e) => { jsErrors.push(e.message); console.log('PAGEERROR ' + e.message); });
-  const name = `CLPW6614${Date.now().toString().slice(-6)}`;
+  const name = `${CLPW6614}${Date.now().toString().slice(-6)}`;
   const log: Record<string, unknown> = { name };
 
   await login(page);
@@ -48,7 +49,7 @@ test('UAT 6614 execution', async ({ page }) => {
   await shot(1);
 
   // Step 2: Save As based on an existing preset, description left EMPTY
-  await choose(process.env.UAT_PRESET_A || 'MBPreset1');
+  await choose(process.env.UAT_PRESET_A || PRESET_MB1);
   await f.getByRole('button', { name: 'Save As' }).click({ timeout: 5000 });
   await page.waitForTimeout(1200);
   await f.locator('#txtSaveAsName').fill(name);
@@ -74,7 +75,7 @@ test('UAT 6614 execution', async ({ page }) => {
 
   // Step 4: select another preset, then the deactivated one
   const errsBefore = jsErrors.length;
-  await choose(process.env.UAT_PRESET_B || 'ROBAR Only');
+  await choose(process.env.UAT_PRESET_B || PRESET_ROBAR_ONLY);
   await shot(6);
   await choose(name);
   await shot(7);

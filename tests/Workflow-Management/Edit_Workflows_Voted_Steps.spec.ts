@@ -3,6 +3,7 @@
 // and the per-workflow job messages + resulting steps are logged. Throw-away preset deleted; workflows closed at the end.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_USER3, MB_USER4 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
@@ -14,7 +15,7 @@ test('Edit Workflows with an already voted step: observe warning, per-workflow m
   test.setTimeout(1_200_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   const ids: Record<string, string> = {};
   let f: Frame = await wf.openWorkflowManagement(page);
 

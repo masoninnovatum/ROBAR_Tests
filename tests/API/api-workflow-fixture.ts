@@ -3,6 +3,7 @@
 // there is none, creates the fixture item CLAPIWFItem01 (through the API, supplied by the caller) and sends it to a workflow through Campaign Manager > Send to Workflow, once. The workflow is never voted, so the
 // item stays locked for good: later runs only do the SQL lookup. Items, workflows and presets cannot be deleted; this leaves one of each behind.
 import type { Browser } from '@playwright/test';
+import { CLAPIWFItem01, CLAPIWFPreset01 } from '../support/fixtures';
 import { expect } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME, BASE_URL } from '../support/robar';
 import * as cm from '../support/campaign-manager';
@@ -10,9 +11,9 @@ import * as wf from '../support/workflow';
 import { lit, sql, note } from './api-support';
 import { LT_MAIN, LT_SECOND } from './api-fixtures';
 
-export const WF_ITEM = 'CLAPIWFItem01';
+export const WF_ITEM = CLAPIWFItem01;
 /** Does not match the /^(MB|CL)PW(Flow|Preset)/ clean-up of the other workflow specs, so they leave it alone. */
-export const WF_PRESET = 'CLAPIWFPreset01';
+export const WF_PRESET = CLAPIWFPreset01;
 
 export interface WorkflowItem { itemNumber: string; labelType: string; versionNumber: number; source: 'existing' | 'fixture' }
 

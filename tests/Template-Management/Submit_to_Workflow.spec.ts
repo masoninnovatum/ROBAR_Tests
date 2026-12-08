@@ -18,6 +18,7 @@
 //   Message) showing per-template status ("Inserted" immediately after submit).
 
 import { test, expect } from '@playwright/test';
+import { CLWorkflowTest, PRESET_ROBAR_ONLY, STD_LABEL_TYPE } from '../support/fixtures';
 import { login, openMenuItem, findFrame } from '../support/robar';
 import * as bartender from '../support/bartender';
 import { selectAnyApproval } from '../support/templates';
@@ -34,7 +35,7 @@ test('submit to workflow submits a template into a workflow preset', async ({ pa
   await openMenuItem(page, 'Template Management');
   const frame = await findFrame(page, 'TemplateManagement');
 
-  const templateName = 'CLWorkflowTest' + Math.floor(Math.random() * 100000);
+  const templateName = CLWorkflowTest + Math.floor(Math.random() * 100000);
 
   await test.step('create a throwaway template', async () => {
     await frame.click('#drpMainActions');
@@ -44,7 +45,7 @@ test('submit to workflow submits a template into a workflow preset', async ({ pa
 
     await frame.fill('#txtTemplateName', templateName);
     await frame.fill('#txtDescription', 'Created via automated Playwright test (Submit to Workflow)');
-    await frame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+    await frame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
     await frame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
     await page.waitForTimeout(500);
 
@@ -104,7 +105,7 @@ test('submit to workflow submits a template into a workflow preset', async ({ pa
 
     await Promise.all([
       page.waitForResponse((r) => r.url().includes('GetWorkflowSteps'), { timeout: 10_000 }).catch(() => null),
-      frame.selectOption('#drpPreset', { label: 'ROBAR Only' }),
+      frame.selectOption('#drpPreset', { label: PRESET_ROBAR_ONLY }),
     ]);
     await page.waitForTimeout(500);
 

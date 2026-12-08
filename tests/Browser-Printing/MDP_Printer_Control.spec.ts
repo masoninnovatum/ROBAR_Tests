@@ -4,6 +4,7 @@
 // Results go to RESULT_FILE (json lines). Needs the Sentinel client on this machine (the module prompts "Open SentinelLauncher?" which is confirmed with FlaUI).
 
 import { test } from '@playwright/test';
+import { CLNoSuchPrinter, CLOTHERITEM, CLPCL, CLPCO, ENTITY_DEFAULT } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import { openDynamicUi, openFormDialog, submitForm, cancelForm, formError, retrieve, rows, selectGridRow, clearCriteria } from '../support/dynamic-ui';
@@ -17,7 +18,7 @@ const ITEM = 'MI080301';
 const TPL = 'A1TemplateMT';
 const PDF = 'Microsoft Print to PDF';
 const Z2 = 'Zebra 110Xi4 (300 dpi)';
-const BAD = 'CLNoSuchPrinter';
+const BAD = CLNoSuchPrinter;
 
 type Row = { t: string; item: string; ws?: string; printer: string };
 const SCENARIOS: { id: string; title: string; rows: Row[] }[] = [
@@ -31,7 +32,7 @@ const SCENARIOS: { id: string; title: string; rows: Row[] }[] = [
   { id: 'S7', title: 'Printer = * (wildcard printer)', rows: [{ t: TPL, item: ITEM, printer: '*' }] },
   { id: 'S8', title: 'Template = * (wildcard template)', rows: [{ t: '*', item: ITEM, printer: PDF }] },
   { id: 'S9', title: 'Workstation = * (wildcard workstation)', rows: [{ t: TPL, item: ITEM, ws: '*', printer: PDF }] },
-  { id: 'S10', title: 'row for a different item only', rows: [{ t: TPL, item: 'CLOTHERITEM', printer: PDF }] },
+  { id: 'S10', title: 'row for a different item only', rows: [{ t: TPL, item: CLOTHERITEM, printer: PDF }] },
   { id: 'S11', title: 'row for a template the item does not use', rows: [{ t: 'ADHOC1', item: ITEM, printer: PDF }] },
 ];
 
@@ -133,9 +134,9 @@ test('MDP labeling grid vs Printer Control rows (no printing)', async ({ page })
   const runMdp = async (id: string): Promise<unknown> => {
     await mdpTab();
     const stamp = Date.now().toString().slice(-5);
-    await g!.locator('select').first().selectOption({ label: 'ROBAR' }).catch(() => {});
-    await g!.locator('input[name="FlexLot_OrderNum"]').fill(`CLPCO${id}${stamp}`);
-    await g!.locator('input[name="FlexLot_LotNum"]').fill(`CLPCL${id}${stamp}`);
+    await g!.locator('select').first().selectOption({ label: ENTITY_DEFAULT }).catch(() => {});
+    await g!.locator('input[name="FlexLot_OrderNum"]').fill(`${CLPCO}${id}${stamp}`);
+    await g!.locator('input[name="FlexLot_LotNum"]').fill(`${CLPCL}${id}${stamp}`);
     await g!.locator('input[name="FlexLot_ItemNumber"]').fill(ITEM);
     await g!.locator('input[name="FlexLot_ItemNumber"]').press('Tab');
     await g!.getByRole('button', { name: 'Next' }).click();

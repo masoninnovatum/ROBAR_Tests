@@ -8,10 +8,11 @@
 // real mouse events (down, move in steps, up). MBLT1 starts at Unassigned 17 / Basic 12 / Other 13 / User 8 fields (50 in all).
 
 import { test, expect } from '@playwright/test';
+import { FD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, findFrame } from '../support/robar';
 
-const LABEL_TYPE = 'MBLT1';
+const LABEL_TYPE = FD_LABEL_TYPE;
 const FIELD = 'row_u18'; // a "User Defined 18" field, unassigned by default
 
 test('Item Screen Layout: tabs, moving a field between tabs, Save persists, Cancel discards (MBLT1, reverted)', async ({ page }) => {

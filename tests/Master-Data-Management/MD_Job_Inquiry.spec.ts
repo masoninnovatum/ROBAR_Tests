@@ -4,6 +4,7 @@
 // the id), check the row, and open the job's detail from it.
 
 import { test, expect } from '@playwright/test';
+import { CLMDJ } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { openMenuItem, findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
@@ -12,7 +13,7 @@ test('MD Job Inquiry finds a Mass Approve job by its Job Id and opens its detail
   test.setTimeout(420_000);
   let frame: Frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDJ${stamp}`;
+  const prefix = `${CLMDJ}${stamp}`;
   const nums = ['A', 'B'].map((s) => prefix + s);
   let jobId = '';
 

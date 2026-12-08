@@ -6,6 +6,7 @@
 // context after each group change; the seed user toggles CLPRGrp (only CL* is ever written) and restores it. The direct Save probe only ever targets MBNonItemschema2 (an MB-owned fixture).
 
 import { test, expect } from '@playwright/test';
+import { MBNonItemschema2 } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { PASSWORD, login, loginAs, openMenuItem, findFrame } from '../support/robar';
 import * as sec from '../support/security';
@@ -14,7 +15,7 @@ import { OP, OP_GROUP, OP_PROCESSES } from '../Password-Management/pr-fixtures';
 
 test.use({ actionTimeout: 20_000 });
 
-const FIXTURE = 'MBNonItemschema2';
+const FIXTURE = MBNonItemschema2;
 const stamp = Date.now().toString().slice(-6);
 const C = { view: `CL View ${stamp}`, edit: `CL Edit ${stamp}`, plain: `CL Plain ${stamp}` };
 const S = { view: `cl_view_${stamp}`, edit: `cl_edit_${stamp}`, plain: `cl_plain_${stamp}` };

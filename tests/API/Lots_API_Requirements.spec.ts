@@ -3,6 +3,7 @@
 // rows and for "replace only if not printed": the only write sent to them is an update that must be ignored, or one that re-sends their own current values.
 // Wording differences between a requirement and the live API are recorded as test annotations, not hidden. Evidence per test: runs/API/Lots_<stamp>/<id>.json.
 import { test, expect } from '@playwright/test';
+import { CLAPIPE, CLAPIUnknown01, ENTITY_DEFAULT } from '../support/fixtures';
 import { API_USER, NO_API_USER } from './api-fixtures';
 import { http, lit, note, sql, useEvidence } from './api-support';
 import { RUN, audit, auditCount, create, existingItem, existingLcns, first, key, lcnRows, lot, lotRows, mustOk, overrideRows, printedLot, serialRows } from './lots-helpers';
@@ -33,7 +34,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   test(t('1.2', 'Basic authorization is required and the user id / password are validated against the ROBAR Users table'), async () => {
     const bearer = await http('POST', 'Lots/LotsCreateRecord', { body: { lots: [lot('a3')] }, headers: { Authorization: 'Bearer abc' }, user: null, title: 'a non-Basic Authorization header' });
     expect(bearer.status).toBe(401);
-    const unknown = await http('POST', 'Lots/LotsCreateRecord', { body: { lots: [lot('a3')] }, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: 'a user that is not in the Users table' });
+    const unknown = await http('POST', 'Lots/LotsCreateRecord', { body: { lots: [lot('a3')] }, user: CLAPIUnknown01, password: 'NotThePassword1', title: 'a user that is not in the Users table' });
     expect(unknown.status).toBe(401);
     const wrong = await http('POST', 'Lots/LotsCreateRecord', { body: { lots: [lot('a3')] }, user: NO_API_USER, password: 'NotThePassword1', title: 'a known user with a wrong password' });
     expect(wrong.status).toBe(401);
@@ -52,7 +53,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   });
 
   test(t('1.4', 'an unauthorized user id returns 401'), async () => {
-    const r = await http('GET', 'Lots/GetByID', { query: { lotID: 'x' }, user: 'CLAPIUnknown01', password: 'NotThePassword1', title: 'GetByID with an unknown user id' });
+    const r = await http('GET', 'Lots/GetByID', { query: { lotID: 'x' }, user: CLAPIUnknown01, password: 'NotThePassword1', title: 'GetByID with an unknown user id' });
     expect(r.status).toBe(401);
     expect(r.text).toContain('No user found in ROBAR');
   });
@@ -100,12 +101,12 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   });
 
   test(t('2.4', 'a request with replaceExisting, replaceOnlyIfNotPrinted, itemMustExist and lots with every listed property is processed'), async () => {
-    const l = lot('b7', { printEntity: 'ROBAR', serialNums: ['A1'], shareNameOverrides: [{ shareName: 'I_Desc', value: 'v' }] });
+    const l = lot('b7', { printEntity: ENTITY_DEFAULT, serialNums: ['A1'], shareNameOverrides: [{ shareName: 'I_Desc', value: 'v' }] });
     const r = await create([l], { replaceExisting: true, replaceOnlyIfNotPrinted: true, itemMustExist: false });
     expect(r.status).toBe(200);
     expect(first(r.json)).toMatchObject({ success: true, errorMessage: '' });
     const row = lotRows(l)[0];
-    expect(row).toMatchObject({ PrintEntity: 'ROBAR', Expires: '2030-12-31', Manufactured: '2026-01-15', Reassay: '2031-06-30', u1: 'u1 value', u2: 'u2 value', u3: 'u3 value', u4: 'u4 value', u5: 'u5 value' });
+    expect(row).toMatchObject({ PrintEntity: ENTITY_DEFAULT, Expires: '2030-12-31', Manufactured: '2026-01-15', Reassay: '2031-06-30', u1: 'u1 value', u2: 'u2 value', u3: 'u3 value', u4: 'u4 value', u5: 'u5 value' });
     expect(serialRows(l)).toEqual(['A1']);
     expect(overrideRows(l)).toEqual([{ ShareName: 'I_Desc', ShareValue: 'v' }]);
   });
@@ -115,7 +116,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
     expect(Object.keys(r.json).sort()).toEqual(['errorMessage', 'lots', 'success']);
     expect(typeof r.json.success).toBe('boolean');
     expect(Object.keys(first(r.json)).sort()).toEqual(['errorMessage', 'id', 'itemNumber', 'lotNum', 'orderNum', 'printEntity', 'success', 'updateExistingLot']);
-    expect(first(r.json)).toMatchObject({ lotNum: key('b8').lotNum, orderNum: key('b8').orderNum, itemNumber: key('b8').itemNumber, printEntity: 'ROBAR' });
+    expect(first(r.json)).toMatchObject({ lotNum: key('b8').lotNum, orderNum: key('b8').orderNum, itemNumber: key('b8').itemNumber, printEntity: ENTITY_DEFAULT });
     wording('the requirement lists "updatedExistingLot"; the live property is "updateExistingLot"');
   });
 
@@ -331,12 +332,12 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   test(t('3.1', "a blank printEntity defaults to 'ROBAR'"), async () => {
     const l = lot('h1', { printEntity: '' });
     const r = await create([l]);
-    expect(first(r.json)).toMatchObject({ success: true, printEntity: 'ROBAR' });
-    expect(lotRows({ ...l, printEntity: 'ROBAR' })[0].PrintEntity).toBe('ROBAR');
+    expect(first(r.json)).toMatchObject({ success: true, printEntity: ENTITY_DEFAULT });
+    expect(lotRows({ ...l, printEntity: ENTITY_DEFAULT })[0].PrintEntity).toBe(ENTITY_DEFAULT);
   });
 
   test(t('3.2', 'a printEntity that is not in the PrintEntity table: the lot is still inserted or updated with it'), async () => {
-    const pe = `CLAPIPE${RUN}`;
+    const pe = `${CLAPIPE}${RUN}`;
     expect(sql<{ n: number }>(`select count(*) n from PrintEntity where PrintEntity = ${lit(pe)}`, 'PrintEntity table: the value does not exist')[0].n).toBe(0);
     const l = lot('h2', { printEntity: pe, u1: 'inserted' });
     const created = await create([l]);
@@ -425,7 +426,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   test(t('7.3', 'all relevant data of the matching lot record is returned'), async () => {
     const r = await getById(lotL.id);
     expect(r.json.lot).toMatchObject({
-      printEntity: 'ROBAR', lotNum: lotL.req.lotNum, orderNum: lotL.req.orderNum, itemNumber: lotL.req.itemNumber, expirationDate: '2030-12-31', manufactureDate: '2026-01-15', reassayDate: '2031-06-30',
+      printEntity: ENTITY_DEFAULT, lotNum: lotL.req.lotNum, orderNum: lotL.req.orderNum, itemNumber: lotL.req.itemNumber, expirationDate: '2030-12-31', manufactureDate: '2026-01-15', reassayDate: '2031-06-30',
       u1: 'u1 value', u2: 'u2 value', u3: 'u3 value', u4: 'u4 value', u5: 'u5 value',
     });
     expect([...r.json.lot.serialNums].sort()).toEqual(['M-1', 'M-2']);
@@ -489,7 +490,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------- F.9 GetUsingPopulated
   test(t('9.1', 'GET GetUsingPopulated retrieves lots by orderNum, lotNum, itemNumber and printEntity'), async () => {
-    const r = await populated({ itemNumber: lotL.req.itemNumber!, orderNum: lotL.req.orderNum!, lotNum: lotL.req.lotNum!, printEntity: 'ROBAR' });
+    const r = await populated({ itemNumber: lotL.req.itemNumber!, orderNum: lotL.req.orderNum!, lotNum: lotL.req.lotNum!, printEntity: ENTITY_DEFAULT });
     expect(r.status).toBe(200);
     expect(r.json.success).toBe(true);
     expect(r.json.lots).toHaveLength(1);
@@ -498,7 +499,7 @@ test.describe('Lots REST API (project 20240924-001)', () => {
   });
 
   test(t('9.2', 'a subset of the parameters is accepted'), async () => {
-    for (const q of [{ itemNumber: lotL.req.itemNumber! }, { orderNum: lotL.req.orderNum! }, { lotNum: lotL.req.lotNum! }, { orderNum: lotL.req.orderNum!, printEntity: 'ROBAR' }]) {
+    for (const q of [{ itemNumber: lotL.req.itemNumber! }, { orderNum: lotL.req.orderNum! }, { lotNum: lotL.req.lotNum! }, { orderNum: lotL.req.orderNum!, printEntity: ENTITY_DEFAULT }]) {
       const r = await populated(q, `GetUsingPopulated with ${Object.keys(q).join(' + ')}`);
       expect(r.status, JSON.stringify(q)).toBe(200);
       expect(r.json.lots.some((x: any) => x.id === lotL.id), JSON.stringify(q)).toBe(true);

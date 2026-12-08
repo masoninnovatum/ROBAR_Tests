@@ -7,18 +7,19 @@
 // (file purpose NotificationAttachment, from the legacy MBNotification row) is used for the attachment checks.
 
 import { test, expect } from '@playwright/test';
+import { CLNotifA, CLNotifB } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import * as du from '../support/dynamic-ui';
 import { PASSWORD } from '../support/robar';
 import { loginNew, closeModuleTab } from '../support/new-web-menu';
-import { OP } from '../Password-Management/pr-fixtures';
+import { OP, OP_GROUP } from '../Password-Management/pr-fixtures';
 import { dayOffset, deviation, fmt, openSettings, closeAllTabs, deleteMatching } from './wm-helpers';
 
 test.use({ actionTimeout: 20_000 });
 
 const stamp = Date.now().toString().slice(-6);
-const NA = 'CLNotifA' + stamp;
-const NB = 'CLNotifB' + stamp;
+const NA = CLNotifA + stamp;
+const NB = CLNotifB + stamp;
 const ATTACH = 'Notification.pdf';
 
 async function addNotification(page: Page, f: Frame, o: { name: string; message: string; begin: string; end: string; days: string; attach?: string }): Promise<void> {
@@ -109,7 +110,7 @@ test('New web menu - notifications: setup, popup at login, acknowledge, bell, at
       const userOpts = await d.locator('#UserID option').allInnerTexts();
       expect(userOpts[0]).toBe('*');
       expect(userOpts).toContain(OP);
-      expect(await d.locator('#GroupID option').allInnerTexts()).toEqual(expect.arrayContaining(['*', 'CLPRGrp']));
+      expect(await d.locator('#GroupID option').allInnerTexts()).toEqual(expect.arrayContaining(['*', OP_GROUP]));
       console.log('PrintEntity default in the Add dialog:', await d.locator('#PrintEntity').inputValue(), '| options:', (await d.locator('#PrintEntity option').allInnerTexts()).join(' | '));
       await du.cancelForm(f);
       await addLink(f, { user: OP, notification: NA });
@@ -254,7 +255,7 @@ test('New web menu - notifications: setup, popup at login, acknowledge, bell, at
     await test.step('The same notification linked twice for one user is listed twice (precedence rules are not de-duplicated)', async () => {
       // A is still effective; add a second, more specific link (user + group)
       const f = await openSettings(page, 'Notifications Link Management');
-      await addLink(f, { user: OP, group: 'CLPRGrp', notification: NA });
+      await addLink(f, { user: OP, group: OP_GROUP, notification: NA });
       await op.reload();
       await op.waitForSelector('#moduleDialogToggle');
       await op.click('#notificationsIcon');

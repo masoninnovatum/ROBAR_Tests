@@ -1,6 +1,7 @@
 // Investigation 2026-10-30 (FP report): "Images schema: import only imports some of the columns".
 // Imports a fully populated sheet (every Images field caption, protected ones included) into the Images schema and reads the saved record back.
 import { test } from '@playwright/test';
+import { CLIMG } from '../support/fixtures';
 import * as fs from 'fs';
 import * as path from 'path';
 import ExcelJS from 'exceljs';
@@ -16,7 +17,7 @@ const SCHEMA = process.env.IMG_SCHEMA ?? 'Images';
 test(`Images import: which columns are saved (${SCHEMA})`, async ({ page }) => {
   test.setTimeout(900_000);
   const stamp = Date.now().toString().slice(-6);
-  const item = `CLIMG${stamp}`;
+  const item = `${CLIMG}${stamp}`;
   const md = await mdm.openMasterData(page);
 
   // 1. dropdown options of the schema (so the sheet uses legal values)

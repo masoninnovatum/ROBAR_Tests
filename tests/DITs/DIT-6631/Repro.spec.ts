@@ -1,5 +1,6 @@
 // DIT 6631 repro spike: Master Data > Load External Filter > Upload External File: the Filter Selections dialog's Select Sheet list should hold the workbook's sheets.
 import { test } from '@playwright/test';
+import { MD_SCHEMA } from '../../support/fixtures';
 import * as path from 'path';
 import * as mdm from '../../support/master-data';
 
@@ -10,7 +11,7 @@ test('Select Sheet list', async ({ page }) => {
   const consoleMsgs: string[] = [];
   page.on('response', async (r) => { if (r.url().includes('UploadExternalFile')) console.log('UPLOADRESP', (await r.text().catch(() => '')).slice(0, 300)); }); page.on('console', (m) => { if (/csp|content security|nonce|refused/i.test(m.text())) consoleMsgs.push(m.text().slice(0, 200)); });
   const frame = await mdm.openMasterData(page);
-  await mdm.selectSchema(frame, 'RobarMasterData');
+  await mdm.selectSchema(frame, MD_SCHEMA);
   await page.waitForTimeout(2500);
   const ops = await frame.locator("select[name$='Operator']").first().locator('option').allInnerTexts().catch(() => []);
   console.log('OPS', JSON.stringify(ops));

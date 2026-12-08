@@ -2,13 +2,14 @@
 // Web-only. A (unapproved) is selected alone first, then B + C (approved via a Mass Approve job) are versioned together.
 
 import { test, expect } from '@playwright/test';
+import { CLMDV } from '../support/fixtures';
 import * as mdm from '../support/master-data';
 
 test('bulk Save as New Version refuses unapproved records and versions approved ones', async ({ page }) => {
   test.setTimeout(480_000);
   let frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDV${stamp}`;
+  const prefix = `${CLMDV}${stamp}`;
   const [a, b, c] = ['A', 'B', 'C'].map((s) => prefix + s);
 
   await test.step('create A, B, C; approve B and C with a Mass Approve job', async () => {

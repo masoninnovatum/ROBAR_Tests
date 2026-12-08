@@ -7,6 +7,7 @@
 // A real print creates the lot (the lot can be deleted again in Lot Management, verified 2026-10-09): one throw-away `CLMDPL<stamp>` lot per run.
 
 import { test, expect } from '@playwright/test';
+import { CLMDPL, CLMDPO, STD_LABEL_TYPE } from '../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { login, USERNAME } from '../support/robar';
 import { viewPrintHistory } from '../support/print-history';
@@ -21,8 +22,8 @@ test('Multi Document Printing: entry, lot panel, label rows, preview, Test Print
   test.setTimeout(600_000);
   await login(page);
   const stamp = Date.now().toString().slice(-6);
-  const order = `CLMDPO${stamp}`;
-  const lot = `CLMDPL${stamp}`;
+  const order = `${CLMDPO}${stamp}`;
+  const lot = `${CLMDPL}${stamp}`;
   let browserPid = 0;
   let f: Frame;
 
@@ -85,8 +86,8 @@ test('Multi Document Printing: entry, lot panel, label rows, preview, Test Print
     const row = pdfRow();
     expect((await row.locator('select').first().locator('option').allInnerTexts()).map((t) => t.trim()).length).toBeGreaterThan(0);
     const labelType = row.locator('select').filter({ hasText: 'Select a label type' });
-    expect((await labelType.locator('option').allInnerTexts()).map((t) => t.trim())).toEqual(['Select a label type', 'Carton Label']);
-    await labelType.selectOption({ label: 'Carton Label' });
+    expect((await labelType.locator('option').allInnerTexts()).map((t) => t.trim())).toEqual(['Select a label type', STD_LABEL_TYPE]);
+    await labelType.selectOption({ label: STD_LABEL_TYPE });
     await page.waitForTimeout(4000);
     const text = (await pdfRow().innerText()).replace(/\s+/g, ' ');
     console.log(`PDF row: ${text}`);

@@ -14,6 +14,7 @@
 // user can decide whether to keep or discard it afterward.
 
 import { test, expect } from '@playwright/test';
+import { MD_SCHEMA, STD_LABEL_TYPE } from '../../support/fixtures';
 import { openMenuItem, findFrame } from '../../support/robar';
 import * as mdm from '../../support/master-data';
 import * as flaui from '../../../scripts/flaui_bridge';
@@ -82,7 +83,7 @@ test('Execute UAT_6589 - DIT #6589 regression across Template Management / Campa
 
   await tmFrame.fill('#txtTemplateName', templateName);
   await tmFrame.fill('#txtDescription', 'DIT #6589 regression UAT - Template Management/Campaign Manager/MDM chain');
-  await tmFrame.selectOption('#ddlLabelType', { value: 'Carton Label' });
+  await tmFrame.selectOption('#ddlLabelType', { value: STD_LABEL_TYPE });
   await tmFrame.setInputFiles('#newFileInput', String.raw`\\vmsrvtst703\BaseTemplates\NewTemplate.btw`);
   await page.waitForTimeout(500);
 
@@ -213,7 +214,7 @@ test('Execute UAT_6589 - DIT #6589 regression across Template Management / Campa
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
   await cmFrame.fill('#txtItemNumber', itemNumber);
-  await cmFrame.selectOption('#ddlLabelType', 'Carton Label');
+  await cmFrame.selectOption('#ddlLabelType', STD_LABEL_TYPE);
   await cmFrame.click('.ui-dialog-buttonpane button:has-text("Submit")');
 
   const editFrame = await findFrame(page, 'items/edit');
@@ -254,7 +255,7 @@ test('Execute UAT_6589 - DIT #6589 regression across Template Management / Campa
   const mdmFrame = await findFrame(page, 'MasterData');
   await page.waitForTimeout(1000);
 
-  await mdm.selectSchema(mdmFrame, 'RobarMasterData');
+  await mdm.selectSchema(mdmFrame, MD_SCHEMA);
   await mdm.openNewRecordAction(mdmFrame);
   await mdm.submitNewItemDialog(page, mdmFrame, itemNumber, 'DIT #6589 regression UAT master data record');
   await expect(mdmFrame.getByRole('heading', { name: 'Master Data Edit' })).toBeVisible();

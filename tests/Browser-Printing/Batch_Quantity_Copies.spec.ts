@@ -5,6 +5,7 @@
 // Each case enters a NEW order + lot, ticks Override on the lot panel, sets the Batch Qty and reads the Copy field of the label screen. The unprinted lots are deleted in Lot Management at the end.
 
 import { test, expect } from '@playwright/test';
+import { CLBQL, CLBQO } from '../support/fixtures';
 import * as fs from 'fs';
 import { login } from '../support/robar';
 import * as printing from '../support/printing';
@@ -34,8 +35,8 @@ test('Batch Quantity x Multiplier + Extra: the Copy field on Print by Order / Pr
   /** New order / lot for `itemNumber`, optional Override + Batch Qty, returns the label-screen Copy value. */
   const copyFor = async (tile: 'Print by order' | 'Print by lot', itemNumber: string, batch: string | null): Promise<string> => {
     n += 1;
-    const order = `CLBQO${stamp}${n}`;
-    const lot = `CLBQL${stamp}${n}`;
+    const order = `${CLBQO}${stamp}${n}`;
+    const lot = `${CLBQL}${stamp}${n}`;
     lots.push(lot);
     const pb = new PrintByLot(page, tile);
     await pb.open();

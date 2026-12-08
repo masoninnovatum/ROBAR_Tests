@@ -4,6 +4,7 @@
 // ViewPrintHistorySerialDetails_Upgrade.sql. HEADED (evidence = OS-level desktop screenshots cropped to the browser window, address bar included). Results go to results.json; the spec
 // reports what it observes and never fails on a product deviation. READ-ONLY: nothing is printed (fixture prints of test-data/phi-fixture.json and the items' older prints).
 import { test } from '@playwright/test';
+import { CLSerItm8455875, CLSerSItm9785379, MBBQA8457561 } from '../../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -14,9 +15,9 @@ import * as du from '../../support/dynamic-ui';
 test.use({ headless: false, actionTimeout: 20_000, viewport: { width: 1400, height: 800 } });
 
 const OUT = process.env.UAT_OUT || String.raw`C:\Users\Mason\AppData\Local\Temp\claude\7a2100a52ae82747\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6622_exec`;
-const ITEM_USER_SERIAL = process.env.UAT_ITEM_USERSERIAL || 'CLSerItm8455875'; // S_USerial template, prints with serial numbers 001 002 003
-const ITEM_S_SER = process.env.UAT_ITEM_SSER || 'CLSerSItm9785379'; // S_Ser template (BarTender numbers the labels)
-const ITEM_PLAIN = process.env.UAT_ITEM_PLAIN || 'MBBQA8457561'; // ordinary print, no serials
+const ITEM_USER_SERIAL = process.env.UAT_ITEM_USERSERIAL || CLSerItm8455875; // S_USerial template, prints with serial numbers 001 002 003
+const ITEM_S_SER = process.env.UAT_ITEM_SSER || CLSerSItm9785379; // S_Ser template (BarTender numbers the labels)
+const ITEM_PLAIN = process.env.UAT_ITEM_PLAIN || MBBQA8457561; // ordinary print, no serials
 const REPEATS = 4;
 
 const shot = async (p: Page, name: string): Promise<void> => {

@@ -1,11 +1,12 @@
 // Investigation 2026-10-30: re-import over an EXISTING unapproved Images record (in-place UPDATE, not an INSERT) - does ECN / Workflow Preset persist?
 import { test } from '@playwright/test';
+import { CLIMGA827831 } from '../support/fixtures';
 import * as path from 'path';
 import * as mdm from '../support/master-data';
 import { findFrame } from '../support/robar';
 import { importSheet, closeAllModuleTabs } from '../support/master-data-import';
 const OUT = path.join(__dirname, '..', '..', 'runs', 'Images_Import_Lang_Overlap_2026-10-30');
-const ITEM = process.env.IMG_ITEM ?? 'CLIMGA827831';
+const ITEM = process.env.IMG_ITEM ?? CLIMGA827831;
 test('Images re-import over existing record', async ({ page }) => {
   test.setTimeout(500_000);
   await mdm.openMasterData(page);

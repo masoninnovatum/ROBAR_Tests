@@ -4,6 +4,7 @@
 // BarTender needed); the workflow is rejected by both voters at the end (the template stays unapproved) and the preset is deleted.
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow, MBGDMD } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
@@ -20,7 +21,7 @@ test('Linked Documents security: the button is disabled without LM_View_LinkMana
   test.setTimeout(900_000);
   sec.assertMb(GROUP);
   const stamp = Date.now().toString().slice(-6);
-  const preset = `CLPWFlow${stamp}`;
+  const preset = `${CLPWFlow}${stamp}`;
   let template = '';
   let workflowId = '';
   let f: Frame;
@@ -81,7 +82,7 @@ test('Linked Documents security: the button is disabled without LM_View_LinkMana
       await t.locator('.criteriaFilter-AddButton span:not(.ui-icon)').click({ timeout: 5000 });
       await t.locator('select[name="dvFilters[0].Column"]').selectOption('LabelName', { timeout: 5000 });
       await t.locator('select[name="dvFilters[0].Operator"]').selectOption('Contains', { timeout: 5000 });
-      await t.locator('input[name="dvFilters[0].Value"]').fill('MBGDMD', { timeout: 5000 });
+      await t.locator('input[name="dvFilters[0].Value"]').fill(MBGDMD, { timeout: 5000 });
       await Promise.all([page.waitForResponse((r) => r.url().includes('/TemplateManagement/GridSessionStart'), { timeout: 20_000 }), t.click('#btnRetrieveData')]);
       await page.waitForTimeout(2500);
       template = ((await t.locator('#grdJqGrid tr.jqgrow').first().innerText()).replace(/\s+/g, ' ').trim().split(' ')[1]) || '';

@@ -7,6 +7,7 @@
 //   3. Unsaved changes: navigating away asks "Changes will be lost. Would you like to proceed?" (observed outcome logged)
 
 import { test, expect } from '@playwright/test';
+import { CLMDQ } from '../support/fixtures';
 import type { Frame } from '@playwright/test';
 import { findFrame } from '../support/robar';
 import * as mdm from '../support/master-data';
@@ -15,7 +16,7 @@ test('Quick Edit pages through selected records and saves only the changed ones'
   test.setTimeout(480_000);
   let frame: Frame = await mdm.openMasterData(page);
   const stamp = Date.now().toString().slice(-6);
-  const prefix = `CLMDQ${stamp}`;
+  const prefix = `${CLMDQ}${stamp}`;
   const [a, b, c] = ['A', 'B', 'C'].map((s) => prefix + s);
 
   await test.step('create three records', async () => {

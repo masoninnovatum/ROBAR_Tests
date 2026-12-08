@@ -4,6 +4,7 @@
 // Evidence = OS-level desktop screenshots cropped to the browser window (address bar included). Results go to results.json; the spec reports what it observes and never fails on a product deviation.
 // A real print creates the throw-away lot CLPBL<stamp> (lots can be deleted in Lot Management; print history cannot). Only Microsoft Print to PDF, Copy 1.
 import { test } from '@playwright/test';
+import { CLPBL, CLPBO } from '../../support/fixtures';
 import type { Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -45,8 +46,8 @@ test('UAT 6636 execution', async ({ page }) => {
   test.skip(setting !== 'N' || reason !== 'N', `precondition not met: PrintEntityRequired=${setting} (needs N), AddLotReasonRequired=${reason} (needs N); the user flips settings`);
 
   const stamp = Date.now().toString().slice(-6);
-  const lot = `CLPBL${stamp}`;
-  const order = `CLPBO${stamp}`;
+  const lot = `${CLPBL}${stamp}`;
+  const order = `${CLPBO}${stamp}`;
   let pid = 0;
   let f: Frame;
   const body = async () => (await f.locator('body').innerText()).replace(/\s+/g, ' ');

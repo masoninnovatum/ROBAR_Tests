@@ -5,6 +5,7 @@
 // can be a step user and vote in a second browser context. Every scenario uses its own throw-away preset (deleted) and workflow (closed by the end).
 
 import { test, expect } from '@playwright/test';
+import { CLPWFlow } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, USERNAME, PASSWORD } from '../support/robar';
@@ -31,7 +32,7 @@ test('multi-step presets: sequential groups, parallel group, Vote For Entire Gro
   const mb = MB + ' (';
   /** Creates a preset with `steps` and ONE workflow from it; returns the workflow id. */
   const scenario = async (name: string, steps: PresetStep[]): Promise<string> => {
-    const preset = `CLPWFlow${stamp}${name}`;
+    const preset = `${CLPWFlow}${stamp}${name}`;
     presets.push(preset);
     f = await wf.openWorkflowManagement(page);
     const pf = await wf.openPresetManagement(page, f);

@@ -5,6 +5,7 @@
 //   F.7.1 / F.7.2 / F.9.2 UI gating by Security_EditUsersAndGroups and Security_EditSecurity (Add icon, process checkboxes, Select All, Copy Security Settings From).
 
 import { test, expect } from '@playwright/test';
+import { CLSMR, MBTestGroup1 } from '../support/fixtures';
 import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD, BASE_URL } from '../support/robar';
@@ -22,13 +23,13 @@ test('Security Management vs ValMaster: tooltip, reset-at-next-logon, inactive u
   test.setTimeout(900_000);
   sec.assertMb(GROUP);
   const stamp = Date.now().toString().slice(-6);
-  const user = `CLSMR${stamp}`;
+  const user = `${CLSMR}${stamp}`;
   sec.assertMb(user);
   let f: Frame = await sec.openSecurity(page);
 
   await test.step('F.8.5: hovering a process name shows its Description (tooltip)', async () => {
     await sec.setView(f, 'GROUP');
-    await sec.selectRow(page, f, sec.groupRow(f, 'MBTestGroup1'));
+    await sec.selectRow(page, f, sec.groupRow(f, MBTestGroup1));
     for (const [process, description] of [['BP_Reprint_Label', 'Allows user to reprint a label.'], ['BP_Test_Print', 'Allows user to perform test prints'], ['BP_Change_Print_Quantity', 'Allows user to change batch qty.']]) {
       const row = sec.processRow(f, process);
       await expect(row).toHaveCount(1);
@@ -111,7 +112,7 @@ test('Security Management vs ValMaster: tooltip, reset-at-next-logon, inactive u
   await test.step('F.7.1 / F.9.2: View_Security + Security_EditUsersAndGroups: Add / Edit work, process checkboxes, Select All and Copy Security Settings From are disabled', async () => {
     const { p, mf, close } = await asMb(['Login_WebMenu', 'View_Security', 'Security_EditUsersAndGroups']);
     try {
-      await sec.selectRow(p, mf, sec.groupRow(mf, 'MBTestGroup1'));
+      await sec.selectRow(p, mf, sec.groupRow(mf, MBTestGroup1));
       const add = await mf.locator('#btnAddRecord').isEnabled();
       const selectAll = await mf.locator('#cbSelectAll').isEnabled();
       const box = await sec.processBox(mf, 'BP_Reprint_Label').isEnabled();
@@ -133,7 +134,7 @@ test('Security Management vs ValMaster: tooltip, reset-at-next-logon, inactive u
   await test.step('F.7.2: View_Security + Security_EditSecurity: process checkboxes and Select All work, Add / Edit icons are disabled', async () => {
     const { p, mf: mf0, close } = await asMb(['Login_WebMenu', 'View_Security', 'Security_EditSecurity']);
     try {
-      await sec.selectRow(p, mf0, sec.groupRow(mf0, 'MBTestGroup1'));
+      await sec.selectRow(p, mf0, sec.groupRow(mf0, MBTestGroup1));
       await p.waitForTimeout(2500);
       const mf = await (await import('../support/robar')).findFrame(p, 'Security/Management');
       const present = async (sel: string) => ((await mf.locator(sel).count()) ? mf.locator(sel).isEnabled() : false); // the icons are not rendered at all without Security_EditUsersAndGroups
