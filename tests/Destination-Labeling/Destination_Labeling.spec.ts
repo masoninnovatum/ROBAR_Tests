@@ -1,4 +1,4 @@
-// Destination Labeling (live 2026-10-08, headless, TST703, seed user Claude01). Source of truth = ValMaster requirements (module "Destination Labeling", Customer Specific blank; see .agents/valmaster-destination-labeling.md);
+// Destination Labeling (live 2026-10-08, headless, TST703, seed user). Source of truth = ValMaster requirements (module "Destination Labeling", Customer Specific blank; see .agents/valmaster-destination-labeling.md);
 // each step cites the requirement id (DL.171227.*). Page: `InnoPages/DestLabeling/DestLabeling?ConfigName=DestLabeling` (tile "Destination Labeling"): Pick Order panel (#orderNumberInput, #orderStatusText,
 // #submitOrderNumberButton "Next", #createOrderButton "Create Order", #requireVerification), then after an order is loaded: #destSelect (Destination Code), languages, #barcodeEntry, Print Multiple Copies / Auto Print Labels /
 // Auto Print Documents, #btnReset, #btnScanHistory. Scanning / printing need the Sentinel client (headless scan = "Timeout waiting for response from Sentinel. Waited 10 seconds.") -> separate HEADED spec.

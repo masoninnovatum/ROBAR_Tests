@@ -1,4 +1,4 @@
-// Flex Printing training (live 2026-10-12, HEADED, TST703, seed user Claude01; nothing is printed). Requirements: .agents/valmaster-flex-printing.md (FLX.190301.*, FP.160323.*, FP.160601.*).
+// Flex Printing training (live 2026-10-12, HEADED, TST703, seed user; nothing is printed). Requirements: .agents/valmaster-flex-printing.md (FLX.190301.*, FP.160323.*, FP.160601.*).
 // Config at the time (PrintConfig FlexPrinting): Flex_Identifier_1 = FlexLot_ItemNumber, _2 = FlexLot_LotNum, _3 = FlexLot_OrderNum AddOnly (set by Claude 2026-10-12 with the user's permission; the earlier duplicate
 // Item identifier made Next crash with a Server Error). So the entry screen shows Item Number + Lot Number and the Order Number box appears only when it is needed (AddOnly).
 // Differences from a requirement are annotated `deviation <id>`. Test data: lots CLFLX<stamp>A / B (item MBBQA8457561); they are deleted again in Lot Management (MB-prefixed rows only).

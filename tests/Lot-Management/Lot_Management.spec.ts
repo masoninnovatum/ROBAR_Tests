@@ -1,4 +1,4 @@
-// Lot Management (live 2026-10-06, Claude01, headless): DynamicUI page `DynamicUI?Heading=Lot_Management&Definition=Lots`. Grid columns Actions, ID, OrderNum, LotNum, ItemNumber, PrintEntity, Expires,
+// Lot Management (live 2026-10-06, seed user, headless): DynamicUI page `DynamicUI?Heading=Lot_Management&Definition=Lots`. Grid columns Actions, ID, OrderNum, LotNum, ItemNumber, PrintEntity, Expires,
 // Manufactured, Reassay, U1-U5, LastTouch; Actions menu: Excel Import, Excel Export, Audit, Save Search, Load Search, Adjust Page Size; jqGrid nav icons add / edit / view / del.
 // Edit dialog: ItemNumber, PrintEntity and LastTouch are disabled. One throw-away lot (CLLMO<stamp>/CLLML<stamp>, item MI080301) is added, searched, edited, viewed and deleted again.
 

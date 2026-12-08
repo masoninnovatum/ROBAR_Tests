@@ -1,4 +1,4 @@
-// Workflow Summary Report (live 2026-10-05, Claude01): Workflow Management > tick workflows > Bulk Actions > Report (`#actWfReport`, process
+// Workflow Summary Report (live 2026-10-05, seed user): Workflow Management > tick workflows > Bulk Actions > Report (`#actWfReport`, process
 // WF_Generate_Report) opens the dialog "Workflow Summary Report": Subdirectory `#txtSubdir` (required: blank shows "Required" in red), "Merge selected
 // workflows into a single report?" `#chkMergedReport` (checked by default; unchecked = one PDF per workflow), Cancel / Submit. Submit posts to the InnoTasc
 // service (`/WFReportSummary/CreatePDFs`) and the result dialog says "Your report has been created: \\<server>\Network\SignatureReport\<subdirectory>".

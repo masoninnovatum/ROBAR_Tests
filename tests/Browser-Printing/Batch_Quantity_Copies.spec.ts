@@ -1,4 +1,4 @@
-// Batch Quantity x Multiplier + Extra on the print screens (live 2026-10-09, HEADED: the Sentinel prompt is confirmed with FlaUI -- hands off the mouse; seed user Claude01, TST703; PRINTS NOTHING).
+// Batch Quantity x Multiplier + Extra on the print screens (live 2026-10-09, HEADED: the Sentinel prompt is confirmed with FlaUI -- hands off the mouse; seed user, TST703; PRINTS NOTHING).
 // ValMaster (module "WEB - Print Request"): FRS-8.1.7.3 total printed quantity = (Batch qty) x (Multiplier) + (extra); the extra may be written with a "P" / "p" suffix = percent of (batch x multiplier), always rounded up.
 // Print Config (Print1 / LotNumber / ...): LotBatchQuantityField = u2 (the lot's U2, labelled "Batch Qty" on the lot panel), ItemQuantityMultiplierField = Qty2, ItemExtraQuantityField = u5 (item fields).
 // Fixture items (created once, approved, LCN assigned, no label master, template A1SuperTemplate / Carton Label): A = Qty2 3 / u5 2, B = Qty2 2 / u5 "10P" (test-data/batchqty-item-a.json / -b.json).

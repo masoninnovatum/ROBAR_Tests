@@ -271,11 +271,11 @@ export async function openPresetManagement(page: Page, f: Frame): Promise<Frame>
 }
 
 /**
- * Creates a preset with one step per entry of `stepUsers` (an option label PREFIX such as "Claude01 (" or "MBUser1 (") and
+ * Creates a preset with one step per entry of `stepUsers` (an option label PREFIX such as "<seed user> (" or "MBUser1 (") and
  * returns the Preset Management frame. Approval Group auto-increments per step (1, 2, ...).
  */
 export interface PresetStep {
-  /** option text prefix of the step user, e.g. "Claude01 (" */
+  /** option text prefix of the step user, e.g. "<seed user> (" */
   user: string;
   /** approval group number (steps of the same group are voted in parallel); default = the form's auto-incremented value (a new group) */
   group?: number;

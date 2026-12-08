@@ -1,4 +1,4 @@
-// Flex Printing identifier layouts (live 2026-10-12, HEADED, TST703, seed user Claude01; nothing is printed). The FlexPrinting PrintConfig rows Flex_Identifier_1..3 are changed through Print Config Management
+// Flex Printing identifier layouts (live 2026-10-12, HEADED, TST703, seed user; nothing is printed). The FlexPrinting PrintConfig rows Flex_Identifier_1..3 are changed through Print Config Management
 // (the user allowed this for FlexPrinting only; tests/support/print-config.ts guards the old value) and ALWAYS restored in `finally`:
 //   base: _1 = "FlexLot_ItemNumber, Item Number", _2 = "FlexLot_LotNum, Lot Number", _3 = "FlexLot_OrderNum, Order Number, AddOnly".
 // Requirements (.agents/valmaster-flex-printing.md): FLX.190301.F.1.6 / F.2.3 / F.2.1, FP.160601.F.1.x (date picker). Differences are annotated `deviation <id>`.
@@ -80,7 +80,7 @@ test('Flex Printing identifier layouts: Order+Item, Order+Lot (Item AddOnly / no
       if (!(await dateBox.count())) deviation('FP.160601.F.1.1', 'a date selector on the Flex Printing UI', JSON.stringify(info));
       else {
         console.log(`DATE BOX id=${await dateBox.getAttribute('id')} readonly=${await dateBox.getAttribute('readonly')} class=${await dateBox.getAttribute('class')}`);
-        // FP.160601.F.1.5: BP_FlexPriorDate lets a user enter past dates; without it the picker has minDate 0 (today). Claude01 (seed admin) is expected to hold the process.
+        // FP.160601.F.1.5: BP_FlexPriorDate lets a user enter past dates; without it the picker has minDate 0 (today). seed user (seed admin) is expected to hold the process.
         const minDate = await dateBox.evaluate((e) => (window as any).jQuery(e).datepicker('option', 'minDate'));
         const format = await dateBox.evaluate((e) => (window as any).jQuery(e).datepicker('option', 'dateFormat'));
         console.log(`DATE PICKER minDate=${JSON.stringify(minDate)} dateFormat=${format}`);

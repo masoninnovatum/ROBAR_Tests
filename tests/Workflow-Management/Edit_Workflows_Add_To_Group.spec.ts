@@ -1,4 +1,4 @@
-// Edit Workflows > Actions > Add User > "Add to Group" (headless, Claude01). The Add form (`#dvMainEdit`) has an approval group number `#txtApprovalGroup` (enabled for this action)
+// Edit Workflows > Actions > Add User > "Add to Group" (headless, seed user). The Add form (`#dvMainEdit`) has an approval group number `#txtApprovalGroup` (enabled for this action)
 // and two radios `#rdAddToGroup` ("Add Step inside of Approval Group, does not create a new group if the selected group already exists") and `#rdInsertGroup` ("Create a new
 // approval group, shifting other approval groups upward if necessary"). Two throw-away workflows share the preset [test user group 1, MBUser3 group 2]:
 //   Add MBUser4 to group 1 with "Add to Group"  -> group 1 = test user + MBUser4, group 2 = MBUser3 (no new group)

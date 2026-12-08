@@ -1,7 +1,7 @@
 // New web menu (Web Menu Improvements, http://<server>/ROBAR/): login page, landing page, Modules list, tabs, favorites, Settings (gear), Log off, language, auto-open module, Help.
 // Requirements (docs/agents/valmaster-web-menu-improvements.md): F.1.3, F.1.5, F.3.1, F.3.2, F.4.1, F.4.2, F.7.1-F.7.6, F.9.1-F.9.3, F.10.1, F.11.1, U.7, U.9, U.10.
 // Confirmed live 2026-11-02 on TST703 (7.0.3.20198). Source notes: Innovatum.WebMenu (AccountController, WebMenuController, MainMenuLayout.cshtml).
-// Test data: reads only. The seed user's FAVORITES are changed for a moment (Claude01 has none at the start) and cleared again in `finally`.
+// Test data: reads only. The seed user's FAVORITES are changed for a moment (seed user has none at the start) and cleared again in `finally`.
 // The auto-open "not authorised" case uses fixture user CLPROp01 (group CLPRGrp = Login_WebMenu + ResetPassword_Option, seed password).
 
 import { test, expect } from '@playwright/test';

@@ -1,5 +1,5 @@
 // Label Type Management (Main Menu tile "Label Type Management" = DynamicUI Definition=LabelTypes), re-derived live 2026-10-04 as
-// Claude01. Headless. NOTHING IS CREATED OR DELETED: creating a Label Type auto-provisions an `LT_<name>` security process that is
+// seed user. Headless. NOTHING IS CREATED OR DELETED: creating a Label Type auto-provisions an `LT_<name>` security process that is
 // ENABLED for every existing group and user (including non-MB ones), so this spec only exercises the Add dialog's validation
 // (every submit here is refused) and edits the DESCRIPTION of the MB* fixture MBLT1 (restored at the end).
 //   * layout, columns, filter operators, nav icons
@@ -50,7 +50,7 @@ test('Label Type Management: layout, filters, View/Edit/Add dialogs (validation 
     await dui.selectGridRow(f, 'MBLT1');
     await page.waitForTimeout(500);
     for (const i of ['add', 'edit', 'view'] as const) expect(await dui.navEnabled(f, i), `${i} enabled after selecting`).toBe(true);
-    // Delete (trash) stays DISABLED for this user even with a row selected (observed: Claude01, MBLT1) -- delete needs something
+    // Delete (trash) stays DISABLED for this user even with a row selected (observed: seed user, MBLT1) -- delete needs something
     // this account does not hold (no delete security process was found for Label Types; see tracker). Not exercised: deleting a
     // Label Type would also remove its LT_ security process.
     console.log(`delete icon enabled after selecting MBLT1: ${await dui.navEnabled(f, 'del')}`);

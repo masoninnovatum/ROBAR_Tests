@@ -1,4 +1,4 @@
-// Link Management > row action Edit on a PDF (HEADED, TST703, seed user Claude01; moves the real mouse in the Acrobat window it started). Edit = GetFileToken -> "innoclient:" protocol -> Sentinel DocumentEdit plugin downloads the file into
+// Link Management > row action Edit on a PDF (HEADED, TST703, seed user; moves the real mouse in the Acrobat window it started). Edit = GetFileToken -> "innoclient:" protocol -> Sentinel DocumentEdit plugin downloads the file into
 // C:\Innovatum\SentinelClient\DocumentFolder\<staging id>\ and opens it in the default PDF application (Acrobat here), watches the local file and uploads a changed file as a new version.
 // ONLY PDF can be edited: the DocumentEdit plugin is registered with SupportedExtensions ".pdf" (a .txt / .docx gets "This type of file cannot be edited.", see Link_Management_Actions).
 // Test file: a new CLLinkEdit<stamp>.pdf (hand-built, one page) linked By Item to the approved item in test-data/link-actions-item.json (uploads cannot be deleted).

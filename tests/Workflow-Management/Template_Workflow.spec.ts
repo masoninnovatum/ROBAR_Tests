@@ -1,4 +1,4 @@
-// TEMPLATE workflows (live 2026-10-05, Claude01, HEADED because creating the template drives BarTender): Template Management > Bulk
+// TEMPLATE workflows (live 2026-10-05, seed user, HEADED because creating the template drives BarTender): Template Management > Bulk
 // Actions > Submit to Workflow puts templates into a workflow; Workflow Management lists them and the step user votes them.
 // One Submit to Workflow job covers TWO templates: a fresh one (will be APPROVED) and an existing unapproved MBGDMD fixture (will be
 // REJECTED, so it stays unapproved and the Search_and_Filter / Mass_Approve_Negative expectations about MBGDMD hold).

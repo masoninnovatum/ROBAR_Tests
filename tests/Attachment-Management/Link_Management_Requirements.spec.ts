@@ -1,4 +1,4 @@
-// Link Management re-checked against ValMaster (module "Link Management", AT.170103.F.3-F.22 / LM.170330.*; live 2026-10-11, headless, TST703, seed user Claude01). READ-ONLY: nothing is linked or detached.
+// Link Management re-checked against ValMaster (module "Link Management", AT.170103.F.3-F.22 / LM.170330.*; live 2026-10-11, headless, TST703, seed user). READ-ONLY: nothing is linked or detached.
 // Requirements: .agents/valmaster-link-management.md. Differences are annotated `deviation <id>` (the spec stays green).
 
 import { test, expect } from '@playwright/test';

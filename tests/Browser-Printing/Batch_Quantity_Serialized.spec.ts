@@ -1,4 +1,4 @@
-// Serialized templates and Batch Quantity x Multiplier + Extra (live 2026-10-09, HEADED, PRINTS NOTHING; seed user Claude01, TST703).
+// Serialized templates and Batch Quantity x Multiplier + Extra (live 2026-10-09, HEADED, PRINTS NOTHING; seed user, TST703).
 // ValMaster LCP.170105.F.10.1: a template with S_Ser or S_USerial sets Copy to 1 and ignores batch qty / multipliers / extra in ALL printing modules.
 // ValMaster MDP.180418.F.9.11 (conflicting): serial copies in Multi Document Printing take Batch Quantity, Multiplier and Extra into account.
 // Items (Qty2 3, u5 2, no label master): MBBQU... on template Userial_na (S_USerial) and MBBQR... on SingleSer_na (S_Ser) -- test-data/batchqty-item-userial.json / -ser.json.

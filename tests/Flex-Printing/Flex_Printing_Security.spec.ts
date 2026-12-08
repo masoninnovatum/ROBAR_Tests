@@ -1,4 +1,4 @@
-// Flex Printing security (live 2026-10-12, HEADED, TST703; nothing is printed). MB fixtures only: group MBPWLoginGrp / user MBPWLogin01 (the group is left without processes). The seed user Claude01 sets the group's processes.
+// Flex Printing security (live 2026-10-12, HEADED, TST703; nothing is printed). MB fixtures only: group MBPWLoginGrp / user MBPWLogin01 (the group is left without processes). The seed user sets the group's processes.
 // Requirements: FLX.190301.F.1.1 (no BP_Add_Lot_PrintTime -> "user not authorized to add lot records"), F.2.2 (with it the lot can be added at print time); tile process BP_FlexPrinting_Option; Override_Lot_At_Print for changed lot data.
 // Test data: lot CLFLX<stamp>S (item MBBQA8457561) added at print time in the last state; deleted again in Lot Management (MB-prefixed rows only).
 

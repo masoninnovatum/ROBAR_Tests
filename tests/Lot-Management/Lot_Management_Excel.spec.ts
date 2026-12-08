@@ -1,4 +1,4 @@
-// Lot Management Excel Export / Import (live 2026-10-06, Claude01, headless). Export: Actions > Excel Export opens an in-page dialog (`#fileName`, radios `#limitResults` / `#unlimitedResults`,
+// Lot Management Excel Export / Import (live 2026-10-06, seed user, headless). Export: Actions > Excel Export opens an in-page dialog (`#fileName`, radios `#limitResults` / `#unlimitedResults`,
 // `#submitBtn`, then the `#downloadLnk` link) that exports the retrieved lots. Import: Actions > Excel Import -> `DynamicUI/ExcelImport?pageID=` (Download Template link, file input
 // `#spreadsheetFile`, sheet select, `#btnValidate`, then `#btnSubmit`), job result `ExcelImportJobDetail?jobID=YYYYMMDD-NNNN`. The Lots template is one sheet "Sheet1" with the headers
 // OrderNum, LotNum, ItemNumber, PrintEntity, Expires, Manufactured, Reassay, U1-U5; blank date cells are invalid. Throw-away lots CLLIMP<stamp> are imported and deleted again.

@@ -1,4 +1,4 @@
-// Print by Order / Print by Lot when the number is assigned to MULTIPLE items (live 2026-10-09, HEADED because the screens raise the Sentinel prompt; PRINTS NOTHING; seed user Claude01, TST703).
+// Print by Order / Print by Lot when the number is assigned to MULTIPLE items (live 2026-10-09, HEADED because the screens raise the Sentinel prompt; PRINTS NOTHING; seed user, TST703).
 // ValMaster (module "WEB - Print Request"): FRS-8.1.3.13 -- printing with Print by Order and an Order number assigned to multiple items displays an error; FRS-8.1.3.12 -- the same for Print by (Lot) with a Lot number
 // assigned to multiple items. Setup through Lot Management (Add): order O with lots L1 (item A) and L2 (item B); lot L1 again under order O2 with item B. The unprinted lots are deleted at the end.
 

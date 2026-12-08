@@ -1,4 +1,4 @@
-// Print History Inquiry re-checked against ValMaster (module "Print History Inquiry", 26 active rows: docs/agents/valmaster-print-history-inquiry.md; live 2026-10-15, headless, TST703 7.0.3.20260, seed user Claude01).
+// Print History Inquiry re-checked against ValMaster (module "Print History Inquiry", 26 active rows: docs/agents/valmaster-print-history-inquiry.md; live 2026-10-15, headless, TST703 7.0.3.20260, seed user).
 // READ-ONLY: nothing is printed (Exact Reprint / Regenerate are only opened). Uses real prints made earlier (test-data/phi-fixture.json; print history cannot be deleted).
 // Differences from a requirement are annotated `deviation <id>` and the spec stays green. The page is a Dynamic UI grid (definition PrintHistory, gate process PrintHist_Login, view v_PrintHistory):
 // most FRS-15.x rows describe the old page (Select Action drop-down + Do Action button, radio buttons, Reset All), so wording differences are expected.

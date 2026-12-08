@@ -1,5 +1,5 @@
-// Label Control bulk-action job submission pages re-checked against ValMaster (LC.161207.F.4 / F.6 / F.7 / F.8 / F.16; live 2026-10-11, headless, TST703, seed user Claude01).
-// READ-ONLY: pages are opened and invalid submissions (empty job description / empty e-signature) are tried; NO valid job is submitted and NO wrong password is tried (a failed e-signature could lock Claude01).
+// Label Control bulk-action job submission pages re-checked against ValMaster (LC.161207.F.4 / F.6 / F.7 / F.8 / F.16; live 2026-10-11, headless, TST703, seed user).
+// READ-ONLY: pages are opened and invalid submissions (empty job description / empty e-signature) are tried; NO valid job is submitted and NO wrong password is tried (a failed e-signature could lock seed user).
 // Differences from a requirement are annotated `deviation <id>`.
 
 import { test, expect } from '@playwright/test';

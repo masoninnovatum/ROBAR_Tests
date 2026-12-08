@@ -1,5 +1,5 @@
 // Field Definitions Management (Main Menu "Field Defs Management" -> InnoPages/FieldDefsManagement/Management), re-derived live
-// 2026-10-04 as Claude01. Headless. Only the MB fixture label type MBLT1 is touched (a caption / sharename edit, restored):
+// 2026-10-04 as seed user. Headless. Only the MB fixture label type MBLT1 is touched (a caption / sharename edit, restored):
 // field definitions are per Label Type and renaming one is reflected on every Item Edit page of that label type. NOTHING is created:
 // "Create New Field Definitions" is only opened and cancelled (it clones a whole field set and "cannot be undone").
 //   * layout: Label Type dropdown, Actions (Create New Field Definitions / Item Screen Layout), criteria widget, Advanced Options

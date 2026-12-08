@@ -1,9 +1,9 @@
-// Workflow Management search filters (live 2026-10-05, Claude01). Page `Management`: Find Workflows for User `#drpUser`, "Show item open for voting"
+// Workflow Management search filters (live 2026-10-05, seed user). Page `Management`: Find Workflows for User `#drpUser`, "Show item open for voting"
 // `#chkOpenForVotingOnly`, Advanced Options (`#btAdvanced`): radios `#rdIncluded` / `#rdCanVote` (default Can Vote), `#drpApproved` (All / Open Only / Closed Only),
 // `#chkLatest`, `#chkEffective`, `#txtLimit` (Limit Results, 500), `#drpFieldDefs` (Field Definitions: label type), the criteria widget, `#drpCCIds` (change control)
 // + Select All / Select Page links and the "Checked Rows: N" counter.
-// Data: a two-step preset (Claude01 then MBUser3) and two workflows: W1 gets Claude01's vote (so it now waits for MBUser3 -- Claude01 is still INCLUDED but cannot
-// vote), W2 is untouched (Claude01 can vote). Everything is closed again at the end (MBUser3's step is removed with Edit Workflows) and the preset is deleted.
+// Data: a two-step preset (seed user then MBUser3) and two workflows: W1 gets the seed user's vote (so it now waits for MBUser3 -- seed user is still INCLUDED but cannot
+// vote), W2 is untouched (seed user can vote). Everything is closed again at the end (MBUser3's step is removed with Edit Workflows) and the preset is deleted.
 
 import { test, expect } from '@playwright/test';
 import type { Frame } from '@playwright/test';

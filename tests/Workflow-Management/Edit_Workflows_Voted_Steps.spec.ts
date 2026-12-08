@@ -1,4 +1,4 @@
-// Edit Workflows on workflows whose step has ALREADY been voted (headless, Claude01). Docs: the bulk editor only changes OPEN steps without votes; it warns when some selected
+// Edit Workflows on workflows whose step has ALREADY been voted (headless, seed user). Docs: the bulk editor only changes OPEN steps without votes; it warns when some selected
 // workflows are past that point. W1 = the test user already approved step 1, W2 = untouched. OBSERVATION first: both are edited together (Replace User test user -> MBUser4)
 // and the per-workflow job messages + resulting steps are logged. Throw-away preset deleted; workflows closed at the end.
 

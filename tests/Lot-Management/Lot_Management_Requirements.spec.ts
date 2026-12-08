@@ -1,6 +1,6 @@
 // Lot Management re-check against the ValMaster requirements (2026-10-08; see .agents/valmaster-lot-management.md). Covers requirements the earlier script-based specs did not check:
 // LM.160210.F.1.6 (icon states), LM.160210.F.1.7 (row-level Actions), LM.150420.F.4.2 (date defaults), LM.150420.F.5.11 / F.5.15 / F.5.12 / F.5.8 / F.5.5 (Excel Import page rules)
-// PE.161004.F.7.1 (no Print Entity dropdown while PrintEntityRequired = N; the Y-state Edit-dialog lock F.7.9 is in Lot_Management_Edit_Entity_Lock.spec.ts). A requirement that the live system does not meet is recorded as a test annotation `deviation <id>` (not a failure) so the regression run stays green. Seed user Claude01 (`*`),
+// PE.161004.F.7.1 (no Print Entity dropdown while PrintEntityRequired = N; the Y-state Edit-dialog lock F.7.9 is in Lot_Management_Edit_Entity_Lock.spec.ts). A requirement that the live system does not meet is recorded as a test annotation `deviation <id>` (not a failure) so the regression run stays green. Seed user seed user (`*`),
 // headless, TST703. Throw-away lots CLLRQ<stamp>* are imported / added and deleted again.
 
 import { test, expect } from '@playwright/test';

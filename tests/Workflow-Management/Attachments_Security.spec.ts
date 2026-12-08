@@ -2,7 +2,7 @@
 //   * Detail dialog > Attachments > "Add Attachments" (`#btnUpload`) is enabled only with WM_AddAttachment_Open (workflow Open) or WM_AddAttachment_Closed (workflow not Open)
 //   * a file can be deleted (Delete button `deleteFileBtn<n>` enabled) only while the workflow is OPEN, only if it was added more than 10 s after the workflow was
 //     created, and only for users with WM_DeleteWFAttachments -- and only their OWN files unless they also hold WM_DeleteWFAttachments_Anyuser
-// Setup (test user Claude01): preset [test user, MB user] in one approval group; workflow A stays open, workflow B is closed (both vote), Claude01 attaches a file to
+// Setup (test user seed user): preset [test user, MB user] in one approval group; workflow A stays open, workflow B is closed (both vote), seed user attaches a file to
 // A and to B. Then the group's processes are changed step by step and MBPWLogin01 looks at A and B in a second browser context.
 
 import { test, expect } from '@playwright/test';

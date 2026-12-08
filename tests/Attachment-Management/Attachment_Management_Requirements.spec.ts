@@ -1,4 +1,4 @@
-// Attachment Management re-checked against ValMaster (module "Attachment Management", AT.170103.F.12.* / F.16 / F.19 / SNT.170330.F.6; live 2026-10-11, headless, TST703, seed user Claude01).
+// Attachment Management re-checked against ValMaster (module "Attachment Management", AT.170103.F.12.* / F.16 / F.19 / SNT.170330.F.6; live 2026-10-11, headless, TST703, seed user).
 // Tile "Attachment Management" (process AM_Attachment_Management, MenuParent Document Control) opens `InnoPages/LinkAttachmentManagement/AttachmentManagement?LinkedFromWebmenu=1`.
 // Works on the MB test files uploaded by Attachment_Upload_Requirements.spec.ts (Attachment Group MBAUT<stamp>, file names MBAUT<stamp>_a.txt / _b.txt). Only those MB rows are ever edited.
 // Differences are annotated `deviation <id>` (the spec stays green).

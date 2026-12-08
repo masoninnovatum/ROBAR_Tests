@@ -1,4 +1,4 @@
-// Workflow Management > Actions > Preset Management (InnoPages/WorkflowManagement/PresetManagement), live 2026-10-05 as Claude01.
+// Workflow Management > Actions > Preset Management (InnoPages/WorkflowManagement/PresetManagement), live 2026-10-05 as seed user.
 // Only throw-away MB presets (`CLPWPreset<stamp>`) are created and they are DELETED again (presets, unlike groups/schemas/label
 // types, can be removed), including leftovers from an interrupted run. Page anatomy: preset `#ddlSelectPreset` + "Create New"
 // button; per-preset controls `Save As`, `#btDeletePreset`, `#chkActive`, `#txtPresetDescription` + "Submit Changes", "Add Step"

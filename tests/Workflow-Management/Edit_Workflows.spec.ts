@@ -1,4 +1,4 @@
-// Workflow Management > Bulk Actions > Edit Workflows (live 2026-10-05, Claude01): the bulk step editor changes the steps of the
+// Workflow Management > Bulk Actions > Edit Workflows (live 2026-10-05, seed user): the bulk step editor changes the steps of the
 // ticked OPEN workflows in one job: Actions > Delete User / Replace User / Add User (at Beginning / at End / to Group).
 // Two throw-away workflows A and B are created from a throw-away one-step preset (test user), then edited together:
 //   add MBUser3 at END, add MBUser4 at BEGINNING, replace MBUser3 by MBUser5, delete MBUser4, delete MBUser5

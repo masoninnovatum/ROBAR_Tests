@@ -1,4 +1,4 @@
-// Multi-step presets: approval groups, Vote For Entire Group and Veto (live 2026-10-05, Claude01 + MB fixture user MBPWLogin01).
+// Multi-step presets: approval groups, Vote For Entire Group and Veto (live 2026-10-05, seed user + MB fixture user MBPWLogin01).
 // Steps with different approval groups are voted in sequence (group 1, then 2, ...); steps in the SAME group are voted in parallel (all must approve);
 // "Vote For Entire Group" lets one voter's vote count for the whole group; "Vote Counts as Veto" (Approve / Reject / Both) makes that user's vote decisive.
 // MBPWLoginGrp is given the voting processes (Login_WebMenu, Web_WorkflowManagement, WM_ViewAndVote, WM_ViewAndVoteCheckBox, WM_ViewAndVoteSkipComment) so MBPWLogin01

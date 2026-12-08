@@ -1,5 +1,5 @@
 // Workflow Management security gating (live 2026-10-05). Fixtures: MB group `MBPWLoginGrp` and MB user `MBPWLogin01` (password = seed password) --
-// ONLY MB accounts are touched. The test user (Claude01) edits the group in Security Management, MBPWLogin01 logs in on a second browser context.
+// ONLY MB accounts are touched. The test user (seed user) edits the group in Security Management, MBPWLogin01 logs in on a second browser context.
 //   S0 Login_WebMenu + Web_WorkflowManagement: tile + page; Actions "Create New Workflow" (WM_Create_New_Workflow) and "Preset Management"
 //      (WM_Create_Workflow_Preset) are greyed with the tooltip "User not authorized for this task <process>."
 //   S1 + WM_ViewAndVote: the user can be a step user; Bulk Actions: View And Vote enabled, Edit Workflows (WorkflowEdit_Option) and Report
@@ -7,7 +7,7 @@
 //      ("Comments are required for rejected workflows.")
 //   S2 + WM_ViewAndVoteSkipComment: rejecting without a comment goes through
 //   S3 + WM_Create_New_Workflow, WM_Create_Workflow_Preset, WorkflowEdit_Option, WF_Generate_Report: every menu item enabled
-// Two throw-away workflows (closed by the end) and a throw-away preset (deleted) are created by Claude01. The group is left with no processes.
+// Two throw-away workflows (closed by the end) and a throw-away preset (deleted) are created by seed user. The group is left with no processes.
 
 import { test, expect } from '@playwright/test';
 import type { Browser, Frame, Page } from '@playwright/test';

@@ -1,4 +1,4 @@
-// Workflow attachments (live 2026-10-05, Claude01): Workflow Management > row Detail > "Attachments" tab lists the files (User, Date, file name link,
+// Workflow attachments (live 2026-10-05, seed user): Workflow Management > row Detail > "Attachments" tab lists the files (User, Date, file name link,
 // Download, Delete); its "Add Attachments" button (`#btnUpload`, enabled by WM_AddAttachment_Open for an open workflow / WM_AddAttachment_Closed for a
 // closed one) opens `GetUploadWorkflowAttachmentsData?workflowId=<id>` (Workflow Id + Description read-only, "+ Add Attachments" adds a file input,
 // Submit stays disabled until a file is chosen). Submit -> `SubmitWorkflowAttachments` ("success"). Checks: a file name that is already attached

@@ -1,4 +1,4 @@
-// Template Management search & filter (TM_Search&Filter-1.5, re-derived live 2026-10-04 as Claude01): Column/Operator/Value rows
+// Template Management search & filter (TM_Search&Filter-1.5, re-derived live 2026-10-04 as seed user): Column/Operator/Value rows
 // (widget instance "dvFilters"), the Approved dropdown (#drpApprove), Latest Version Only / Effective Only, Filter by Data Source
 // (#chkFilterByDataSource + the multi-select share-name list), Limit Results, paging and Reset. Headless -- nothing is created or
 // changed. Needs templates whose names start with MBGDMD (Get_Data_Master_Data.spec.ts creates them; this spec only reads) and

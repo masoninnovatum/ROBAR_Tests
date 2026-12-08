@@ -1,4 +1,4 @@
-// Print Entity Management (live 2026-12-07, TST703, Claude01 = seed user with every process). `InnoPages/PrintEntity/Management` is a jqGrid page (Print Entity / Description / Active) with the criteria filter,
+// Print Entity Management (live 2026-12-07, TST703, seed user = seed user with every process). `InnoPages/PrintEntity/Management` is a jqGrid page (Print Entity / Description / Active) with the criteria filter,
 // Add (+) and Edit (pencil) icons that open the jqGrid Add/Edit dialog (Print Entity, Print Entity Description, Active, Submit, Cancel). Requirements: ValMaster `Print Entity - Print Entity Management`
 // (docs/agents/valmaster-print-entity-management.md, PE.161004.F.1.x / F.2.x, script PE_PrintEntityManagement). Source: Innovatum.Pages.PrintEntity.MVC (PrintEntityController, Management.cshtml, printEntity.js).
 // Test-data policy: print entities can NOT be deleted, so ONE fixed test entity `CLPEMgmt` is created (idempotent, reused) and left INACTIVE (an inactive entity never shows on the print screens); the seeded

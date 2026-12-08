@@ -1,6 +1,6 @@
 // Lot Management and Print Entities (live 2026-10-06, headless; MB fixtures MBPWLoginGrp / MBPWLogin01 only). Documented behaviour (PE_LotManagment): search results and the Add dialog's Print Entity
 // are limited to the user's assigned entities; ONE entity -> the Add/Edit Print Entity field is pre-set and disabled; NO entity -> "No records to view" and every icon disabled; `*` (All) sees everything.
-// The test user (Claude01, entity `*`) adds lot LPR (entity ROBAR) and LPE (entity England); the MB user's entities are changed with `setUserPrintEntities` (User Print Entity Management) and the
+// The test user (seed user, entity `*`) adds lot LPR (entity ROBAR) and LPE (entity England); the MB user's entities are changed with `setUserPrintEntities` (User Print Entity Management) and the
 // MB user looks at Lot Management in a second browser context. At the end: lots deleted, MB user without entities, group without processes.
 
 import { test, expect } from '@playwright/test';

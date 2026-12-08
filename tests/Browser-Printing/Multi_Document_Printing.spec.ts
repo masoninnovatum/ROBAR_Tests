@@ -1,4 +1,4 @@
-// Multi Document Printing (live 2026-10-05, Claude01, HEADED): `InnoPages/MultiDocPrinting/MultiDocumentPrinting?ConfigName=MultiDocPrint`.
+// Multi Document Printing (live 2026-10-05, seed user, HEADED): `InnoPages/MultiDocPrinting/MultiDocumentPrinting?ConfigName=MultiDocPrint`.
 // Order / Lot / Item -> Next shows ONE screen: the Lot Panel plus a Labeling grid with one row per printer of the print entity, each row with its own
 // label type / template / LCN / copies and an Action menu (View Preview / View Master / View Compare). Print and Test Print only use the
 // "Microsoft Print to PDF" row (HARD RULE: never a real printer). Opening the module AND every Print raise the native "Open SentinelLauncher?"

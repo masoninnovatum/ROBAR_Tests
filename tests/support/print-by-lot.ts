@@ -57,7 +57,7 @@ export class PrintByLot {
     if (this.entity) await this.selectEntity(this.entity);
   }
 
-  /** Print Entity to select after open() (only meaningful with PrintEntityRequired = Y, where the screen pre-selects the user's first entity, England for Claude01). */
+  /** Print Entity to select after open() (only meaningful with PrintEntityRequired = Y, where the screen pre-selects the user's first entity, England for seed user). */
   entity = '';
 
   /** Picks a Print Entity in the drop-down; always fires a change (selects another entry first when it is already shown). */

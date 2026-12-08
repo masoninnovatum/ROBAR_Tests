@@ -1,4 +1,4 @@
-// User Print Entity Management (live 2026-10-05, Claude01): `InnoPages/PrintEntity/UserManagement` is a grid of users with their assigned Print
+// User Print Entity Management (live 2026-10-05, seed user): `InnoPages/PrintEntity/UserManagement` is a grid of users with their assigned Print
 // Entities (User ID, Full Name, Security Group, Active User, Facility, Print Entity); Bulk Actions > "User Print Entity Update" opens
 // `UserPrintEntityUpdate`, a checkbox grid of Print Entities (`*` All, ROBAR, England, Mars (inactive), MLAUser1, Vendors, 1240 Germany (inactive))
 // that assigns / removes entities for ALL the selected users at once (tri-state: checked for everyone, indeterminate for some, unchecked).

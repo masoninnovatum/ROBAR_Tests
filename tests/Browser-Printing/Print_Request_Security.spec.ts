@@ -1,4 +1,4 @@
-// Print by Lot security processes on the label screen (live 2026-10-09, HEADED, PRINTS NOTHING; MB fixtures MBPWLoginGrp / MBPWLogin01 only; the seed user Claude01 sets the group's processes and the MB user's Print Entity).
+// Print by Lot security processes on the label screen (live 2026-10-09, HEADED, PRINTS NOTHING; MB fixtures MBPWLoginGrp / MBPWLogin01 only; the seed user sets the group's processes and the MB user's Print Entity).
 // ValMaster (module "WEB - Print Request"): FRS-8.1.7.5 a security setting allows / disallows changes to the calculated quantities (process BP_Change_Print_Quantity -> Copies / Batch Qty boxes enabled);
 // WP20130208001F103.2.4 security settings determine whether a user can perform test prints (BP_Test_Print); FRS-8.1.13.1 digital signatures for reprints (BP_Reprint_Label / BP_Reprint_CanSign).
 // The MB user opens Print by Lot on an EXISTING printed lot (MBBQN..., item A) -> straight to the label screen -> state is read, nothing is printed. The group is left without processes at the end.

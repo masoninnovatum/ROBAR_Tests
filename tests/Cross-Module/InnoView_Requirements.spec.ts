@@ -1,4 +1,4 @@
-// InnoView re-checked against ValMaster (module "InnoView", IVURS / IVFRS-3.x / IV.220311.*; live 2026-10-11, headless, TST703, seed user Claude01). READ-ONLY: reports are only opened, run and read.
+// InnoView re-checked against ValMaster (module "InnoView", IVURS / IVFRS-3.x / IV.220311.*; live 2026-10-11, headless, TST703, seed user). READ-ONLY: reports are only opened, run and read.
 // Requirements: .agents/valmaster-innoview.md. Differences are annotated `deviation <id>` (the spec stays green).
 // InnoView is the legacy ASP.NET app `Innovatum/innoview/Screens/ViewReport.aspx?ReportName=<name>`; the web-menu tile "InnoView" shows a category tree.
 

@@ -142,7 +142,7 @@ test('Campaign Manager: Read Only informal tests', async ({ page, browser }) => 
     await t.shot(page, 'Same field on another label type: editable');
   });
 
-  // ---------- Mass Item Update (Claude01)
+  // ---------- Mass Item Update (seed user)
   const miu = async (field: 'u2' | 'u3', value: string) => {
     await freshLogin(page); await openMenuItem(page, 'Campaign Manager'); const cmFrame = await findFrame(page, 'campaignmanager'); await page.waitForTimeout(1000);
     await cm.retrieveAndSelectItem(page, cmFrame, ITEM);

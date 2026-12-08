@@ -1,4 +1,4 @@
-// Reprint rule with Batch Quantity (live 2026-10-09, HEADED, Print to PDF only, FEW copies; seed user Claude01, TST703).
+// Reprint rule with Batch Quantity (live 2026-10-09, HEADED, Print to PDF only, FEW copies; seed user, TST703).
 // ValMaster FRS-8.1.9.1/9.2 (module "WEB - Print Request"): with ReprintBasedOnBatchQty = Y the Reprint box is defaulted AND forced on when (already printed qty + qty about to print) exceeds the batch qty
 // x multiplier + extra of the item / label type; reprint records in the history are ignored in the count. Item A (Qty2 3, u5 2), Override Batch Qty 1 -> allowed total 5 copies.
 // Sequence on ONE new order/lot: print 3 (total 3), print 2 (total 5 = allowed), print 1 (total 6 > 5 -> must be a reprint). 6 copies in all. The lot stays unless deleted in Lot Management (possible, verified 2026-10-09).

@@ -1,4 +1,4 @@
-// Workflow Management end to end (live 2026-10-05, Claude01): two STANDALONE workflows created with Actions > Create New Workflow on
+// Workflow Management end to end (live 2026-10-05, seed user): two STANDALONE workflows created with Actions > Create New Workflow on
 // a throw-away preset whose only step is the test user, then found, inspected and voted in ONE View And Vote job (A approved, B
 // rejected). Pages: `Management` (search grid `#gridResults`), `SendToWorkflowJobSubmission` (Create New Workflow; `#txtJobDescription`,
 // `#txtComment`, `#drpPreset`, `#btnFormSubmit`), `WFJobDetail` (job result with "Workflow Id: YYYYMMDD-NNNN"), `WFViewAndVote/JobSubmission`

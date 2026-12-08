@@ -1,9 +1,9 @@
 // Evidence run for Training Issues Report row 6 (Workflow Management / View And Vote, outcome rule), TST703, WFRejectHasVetoPower = N.
-// HEADED, two browser windows (test user Claude01 + MB fixture user MBPWLogin01) placed at fixed screen positions; every evidence shot is an
+// HEADED, two browser windows (test user seed user + MB fixture user MBPWLogin01) placed at fixed screen positions; every evidence shot is an
 // OS-level desktop capture cropped to ONE browser window so the address bar (environment) is visible. Output: runs/WF_MixedVote_<date>/*.png + evidence.json.
-//   S1  two approval groups [Claude01 g1, MB g2]: g1 REJECTS (workflow stays Open), g2 APPROVES            -> Approved
-//   S2  ONE parallel group  [Claude01 g1, MB g1]: one REJECT, one APPROVE                                  -> Approved
-//   S3  two approval groups [Claude01 g1, MB g2]: g2 votes FIRST (approve, while g1 is still pending), then g1 REJECTS -> Rejected
+//   S1  two approval groups [seed user g1, MB g2]: g1 REJECTS (workflow stays Open), g2 APPROVES            -> Approved
+//   S2  ONE parallel group  [seed user g1, MB g1]: one REJECT, one APPROVE                                  -> Approved
+//   S3  two approval groups [seed user g1, MB g2]: g2 votes FIRST (approve, while g1 is still pending), then g1 REJECTS -> Rejected
 // (S1 vs S3: the same two votes give opposite results depending only on the order they are cast; S3 also shows a later group voting before an earlier one.)
 import { test, expect } from '@playwright/test';
 import type { Browser, Frame, Page } from '@playwright/test';

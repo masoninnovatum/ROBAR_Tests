@@ -1,6 +1,6 @@
 // SMOKE TIER 0 (headless, read-only, ~3 min): (1) the Main Menu shows every expected module tile; (2) every NON-print module opens into its page without an error and with content.
 // Print tiles (Print by Lot/Order, Flex, Version/Misc/Server/DX, SPF, MDP, Destination Labeling, ...) are opened by the Tier 2 print tests, because opening them can raise the Sentinel prompt.
-// Tile list and URLs recorded live 2026-10-14 on TST703 7.0.3.20260 as the seed user Claude01 (sees every tile). A NEW tile on the menu is only reported (annotation), a MISSING one fails.
+// Tile list and URLs recorded live 2026-10-14 on TST703 7.0.3.20260 as the seed user (sees every tile). A NEW tile on the menu is only reported (annotation), a MISSING one fails.
 // Each module is its own test.step, so one broken page is reported without hiding the others (soft assertions).
 
 import { test, expect } from '@playwright/test';

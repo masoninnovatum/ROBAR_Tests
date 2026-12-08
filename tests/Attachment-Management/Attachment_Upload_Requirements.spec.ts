@@ -1,4 +1,4 @@
-// Attachment Upload re-checked against ValMaster (module "Attachment Upload", AU.170103.*; live 2026-10-11, headless, TST703, seed user Claude01). Menu tile "Attachment Upload" (process Attach_Upload_View) opens
+// Attachment Upload re-checked against ValMaster (module "Attachment Upload", AU.170103.*; live 2026-10-11, headless, TST703, seed user). Menu tile "Attachment Upload" (process Attach_Upload_View) opens
 // `InnoPages/LinkAttachmentManagement/UploadAttachments?LinkedFromWebmenu=1`. Differences from a requirement are annotated `deviation <id>` (the spec stays green).
 // Data policy: the only real upload is TWO tiny text files named MBAUT<stamp>_a.txt / _b.txt with Attachment Group MBAUT<stamp> (the AttachmentFiles rows are found and, where the page allows, set inactive in
 // Attachment_Management_Requirements.spec.ts). Everything else only selects files in the grid (nothing is submitted).

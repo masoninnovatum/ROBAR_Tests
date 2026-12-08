@@ -1,4 +1,4 @@
-// ITEM workflows (live 2026-10-05, Claude01): Campaign Manager > Send to Workflow starts a workflow for an item; Workflow Management
+// ITEM workflows (live 2026-10-05, seed user): Campaign Manager > Send to Workflow starts a workflow for an item; Workflow Management
 // lists it (description `Item: <n>, Version: <v>; Label Type: <lt>; Label: <template>, Version: <v>`) and lets the step user vote it.
 // Observed lifecycle on item A (APPROVED) and item B (REJECTED), each on a throw-away one-step preset:
 //   * while the workflow is open the item is LOCKED: its Item Edit page shows "Item being routed in workflow - cannot be modified."

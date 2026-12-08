@@ -1,5 +1,5 @@
 // Field Definitions Management > Actions > Item Screen Layout (InnoPages/FieldDefsManagement/ItemScreenLayout?labelType=<LT>), live
-// 2026-10-04/05 as Claude01 on the MB fixture label type MBLT1 ONLY (every change is reverted). The page lets an admin lay out which
+// 2026-10-04/05 as seed user on the MB fixture label type MBLT1 ONLY (every change is reverted). The page lets an admin lay out which
 // Item Edit fields appear on which tab:
 //   tabs `ul.sortable-tabs li.tab-li` (`#tab-li-N`, heading `a#tabs-N-heading`): Unassigned (index 0, not editable) + Basic / Other /
 //   User, plus the `(+)` tab `a#tabs-addTab-heading`; each tab's fields live in `div#tabs-N-tabgrid` as `.row-template` rows whose

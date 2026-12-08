@@ -1,7 +1,7 @@
 // Dynamic UI re-checked against ValMaster (module "Dynamic UI", DUI.20190822.*; live 2026-10-09, headless, TST703). The expectations come from the shipped seed (`DynamicUIHeaderDefaultRecords.cs`):
 // DUI.F.3.1 a security column of Y / N / process name -> everybody / nobody / holders of the process; DUI.F.3.3-3.5 a disabled CanAdd / CanEdit / CanDelete disables the grid button; CanExcelImport / CanExcelExport /
 // CanViewAudit decide the entries of the Actions menu; DUI.F.3.2 a user without the CanView process gets "User is not authorized to view this page" on the page.
-// Part A: the seed user Claude01 (`*`) -> icon states and Actions menu per page. Part B: MB fixture user MBPWLogin01 with only Login_WebMenu opening the pages by URL. Nothing is changed.
+// Part A: the seed user (`*`) -> icon states and Actions menu per page. Part B: MB fixture user MBPWLogin01 with only Login_WebMenu opening the pages by URL. Nothing is changed.
 
 import { test, expect } from '@playwright/test';
 import type { Browser } from '@playwright/test';

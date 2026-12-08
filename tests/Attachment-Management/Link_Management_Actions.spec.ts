@@ -1,5 +1,5 @@
 // Link Management ACTIONS (IQ17): View, Download, Edit, Detach and Link By LCN / Item / Item Version / Template / Template Version -- the write side that the read-only
-// Link_Management_Requirements / _Security specs never touched. Self-contained (headless, TST703, seed user Claude01, no BarTender): creates and approves a Campaign Manager item
+// Link_Management_Requirements / _Security specs never touched. Self-contained (headless, TST703, seed user, no BarTender): creates and approves a Campaign Manager item
 // (A1SuperTemplate), assigns it an LCN, uploads ONE new text file (unique name; uploads cannot be deleted), then links that file in turn
 //   By LCN, By Item, By Item Version, By Template, By Template Version
 // each time: Link Management -> Associate drop-down -> the Link page -> filter to the target, check it -> Attach -> Attachment Management (filter on the file name, check, Link) -> job details

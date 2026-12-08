@@ -1,4 +1,4 @@
-// Multi Document Printing x Printer Control (live 2026-10-27, TST703, Claude01, HEADED). Exploration of how Printer Control rows drive the Labeling grid
+// Multi Document Printing x Printer Control (live 2026-10-27, TST703, seed user, HEADED). Exploration of how Printer Control rows drive the Labeling grid
 // (ValMaster MDP.180418.F.15.7 / F.25.1 / F.25.13, script MDP_PrinterControl-1.10). Creates Printer Control rows for THIS workstation only (never touches the
 // shared `* * * * N None` row) and deletes them again. NEVER clicks Print: only the grid is read, so no label / PDF is produced and no real printer is used.
 // Results go to RESULT_FILE (json lines). Needs the Sentinel client on this machine (the module prompts "Open SentinelLauncher?" which is confirmed with FlaUI).

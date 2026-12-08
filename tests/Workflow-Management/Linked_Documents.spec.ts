@@ -1,4 +1,4 @@
-// Linked Documents (live 2026-10-05, Claude01): in the Detail dialog of an ITEM or LABEL (template) workflow the "Workflow Image" tab has a
+// Linked Documents (live 2026-10-05, seed user): in the Detail dialog of an ITEM or LABEL (template) workflow the "Workflow Image" tab has a
 // "Linked Documents" button (`#btnLinkManagement`, enabled by LM_View_LinkManagement). It opens Link Management (`InnoPages/LinkAttachmentManagement/
 // LinkManagement?workflowId=<id>`) in a new "LinkManagement" menu tab, pre-filtered (criteria rows dvFilters[n]) by the workflow's object:
 //   item workflow     -> ItemNumber, ItemVersion, LabelType  (Exactly Matches; an LCN filter would be used instead if the item had one)

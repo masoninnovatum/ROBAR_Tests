@@ -1,4 +1,4 @@
-// Test Print on Print by Order and the default printer (live 2026-10-09, HEADED, Print to PDF only, THREE copies printed: 1 test + 1 test + 1 real; seed user Claude01, TST703).
+// Test Print on Print by Order and the default printer (live 2026-10-09, HEADED, Print to PDF only, THREE copies printed: 1 test + 1 test + 1 real; seed user, TST703).
 // ValMaster (module "WEB - Print Request"): WP20130208001F103.0.1 a Test checkbox in the print options changes the Print button into a red "Test Print" button; F103.1.1 the user can click Test Print indefinitely until Test is
 // unchecked; F103.1.2 test prints are excluded from reprint calculations; F103.3.1 test prints are recorded with status "Test Printed" (not checked here: Print History Inquiry returns HTTP 500 on TST703 and the InnoView
 // report lists real prints only); FRS-8.1.10.2 the default printer is the last printer used for the label (only when it exists on the user's machine); FRS-8.1.10.3 no printing after a successful print without reset.

@@ -1,5 +1,5 @@
 // Dry-run data setup for formal script WM_ExportToExcel-18.1 on VAL703 (2026-10-27). Run with ROBAR_BASE_URL=http://vmsrvval703/innovatum/WebMenu/
-// Builds PRESET1 (one step: Claude01), ITM1/ITM2 (template A1Template) each sent to a workflow (WF1/WF2), TMP2/TMP3 (new unapproved
+// Builds PRESET1 (one step: seed user), ITM1/ITM2 (template A1Template) each sent to a workflow (WF1/WF2), TMP2/TMP3 (new unapproved
 // templates, no BarTender editor opened) submitted to workflows (WF3/WF4). Writes the real ids to test-data/dryrun-wm-export.json.
 // The e-signature vote that approves WF2 is NOT automated (left to the tester).
 import { test, expect } from '@playwright/test';

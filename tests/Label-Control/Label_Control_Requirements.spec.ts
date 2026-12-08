@@ -1,4 +1,4 @@
-// Label Control main page re-checked against ValMaster (module "Label Control", LC.161207.*; live 2026-10-11, headless, TST703, seed user Claude01). READ-ONLY: no job is submitted, nothing is edited.
+// Label Control main page re-checked against ValMaster (module "Label Control", LC.161207.*; live 2026-10-11, headless, TST703, seed user). READ-ONLY: no job is submitted, nothing is edited.
 // Differences from a requirement are annotated `deviation <id>` (the spec stays green). Requirements: .agents/valmaster-label-control.md.
 
 import { test, expect } from '@playwright/test';
