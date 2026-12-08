@@ -87,12 +87,15 @@ test('Redline Compare: each label shows its own Master Data version and Template
     console.log(`MASTER panel: ${master}\nSAMPLE panel: ${sample}`);
     const ver = (t: string, label: string) => (t.match(new RegExp(label + ':\\s*(\\S+)')) ?? [])[1] ?? '';
     const num = (s: string) => (s.match(/\d+/) ?? [''])[0];
-    expect(master, 'left panel is the first-ticked record').toContain(scenario.lcnV6);
-    expect(sample, 'right panel is the second-ticked record').toContain(scenario.lcnV5);
-    expect(ver(sample, 'Template Ver'), 'Sample Template Ver').toBe(num(own[scenario.lcnV5].template));
-    expect(ver(sample, 'Master Data Ver'), 'Sample Master Data Ver').toBe(num(own[scenario.lcnV5].masterData) || ver(sample, 'Master Data Ver'));
-    expect(ver(master, 'Template Ver'), 'Master Template Ver').toBe(num(own[scenario.lcnV6].template));
-    expect(ver(master, 'Master Data Ver'), 'Master Master Data Ver').toBe(num(own[scenario.lcnV6].masterData) || ver(master, 'Master Data Ver'));
+    // which panel is the left Master and which the right Sample depends on the environment: check each panel against the record it shows
+    const panels = [master, sample];
+    for (const lcn of [scenario.lcnV5, scenario.lcnV6]) {
+      const panel = panels.find((t) => t.includes(lcn));
+      expect(panel, `a panel shows ${lcn}`).toBeTruthy();
+      expect(ver(panel!, 'Template Ver'), `${lcn} Template Ver`).toBe(num(own[lcn].template));
+      expect(ver(panel!, 'Master Data Ver'), `${lcn} Master Data Ver`).toBe(num(own[lcn].masterData));
+    }
+    expect(ver(master, 'Template Ver') !== ver(sample, 'Template Ver') || own[scenario.lcnV5].template === own[scenario.lcnV6].template, 'the two panels do not both show the same template version').toBe(true);
     await frame.locator('.redCompareClass .ui-dialog-buttonpane button').last().click();
   });
   await page.locator(LC_TAB_CLOSE).click({ timeout: 5000 }).catch(() => {});

@@ -16,6 +16,7 @@
 // version), Recreate Master on the v0 record only (reason code "DataLoad").
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import { resetLabelControlGrid } from '../support/label-control';
 import type { Frame, Page } from '@playwright/test';
 import { openMenuItem, findFrame, loginAs, USERNAME, PASSWORD } from '../support/robar';
@@ -182,10 +183,13 @@ test('Link to Label Master: exact match, latest fallback, already-linked and upd
 
   /** Runs one single-record Link to Label Master job and returns the record's row from its Job Detail. */
   async function runLinkJob(lcn: string, options: { useLatest?: boolean; updateExisting?: boolean }, description: string) {
-    const frame = await openLabelControlAndQuery(page, itemNumber);
-    await selectRowsAndOpenAction(page, frame, [lcn], '#actLinkToLabelMaster');
-
-    const jobFrame = await findFrame(page, 'LinkToLabelMaster/JobSubmission');
+    // a click on the bulk action can be lost on this server: open the module again and retry once
+    let jobFrame!: Frame;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const frame = await openLabelControlAndQuery(page, itemNumber);
+      await selectRowsAndOpenAction(page, frame, [lcn], '#actLinkToLabelMaster');
+      try { jobFrame = await findFrame(page, 'LinkToLabelMaster/JobSubmission'); break; } catch (e) { if (attempt === 1) throw e; }
+    }
     await jobFrame.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
     await page.waitForTimeout(1000);
     // The two checkboxes have no ids, only Knockout data-bind attributes.
@@ -243,18 +247,39 @@ test('Link to Label Master: exact match, latest fallback, already-linked and upd
   });
 
   await test.step('E. View Label Master offers the View Master link for the linked item to a user without ViewUnapprovedLabelMasters', async () => {
+    // the master is only offered as "View Master" once its Label Control Number is released: release the version-0 record (Manage Production Availability, Allow Print)
+    {
+      const frame = await openLabelControlAndQuery(page, itemNumber);
+      await selectRowsAndOpenAction(page, frame, [lcnV0()], '#actManageProduct');
+      const rel = await findFrame(page, 'ManageProduction/JobSubmission');
+      await rel.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+      await page.waitForTimeout(1000);
+      await rel.locator('#AllowPrint').check({ timeout: 5000 });
+      await rel.fill('#txtJobDescription', 'Playwright Link to Label Master (success) -- release LCN', { timeout: 5000 });
+      await fillSignature(rel, { index: 1 });
+      const [relResp] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes('ManageProduction/SubmitJob'), { timeout: 15_000 }),
+        rel.click('#submitBtn', { timeout: 5000 }),
+      ]);
+      expect((await relResp.json()).Success).toBe(true);
+      expect((await readJobDetail(page, 'ManageProduction/JobDetail')).status).toBe('Completed');
+      await page.locator(LC_TAB_CLOSE).click({ timeout: 5000 }).catch(() => {});
+    }
     // A user holding ViewUnapprovedLabelMasters always gets the link, which would hide a missing-link fault: the restricted group gets only Login_WebMenu + LM_View_LabelMaster for this step.
-    const GROUP = 'MBPWLoginGrp';
-    const USER = 'MBPWLogin01';
+    const GROUP = MB_LOGIN_GROUP;
+    const USER = MB_LOGIN_USER;
     sec.assertMb(GROUP);
-    let sf = await sec.openSecurity(page);
+    // openSecurity logs in itself, so the security work gets its own browser context (the main page is already logged in)
+    const secCtx = await browser.newContext();
+    const sp = await secCtx.newPage();
+    let sf = await sec.openSecurity(sp);
     await sec.setView(sf, 'GROUP');
-    await sec.selectRow(page, sf, sec.groupRow(sf, GROUP));
+    await sec.selectRow(sp, sf, sec.groupRow(sf, GROUP));
     const cur = await sec.readProcesses(sf);
     const original = Object.keys(cur).filter((k) => cur[k]).sort();
     const ctx = await browser.newContext();
     try {
-      await sec.setGroupProcesses(page, GROUP, ['Login_WebMenu', 'LM_View_LabelMaster']);
+      await sec.setGroupProcesses(sp, GROUP, ['Login_WebMenu', 'LM_View_LabelMaster']);
       const p2 = await ctx.newPage();
       await loginAs(p2, USER, PASSWORD);
       await p2.waitForTimeout(2000);
@@ -270,15 +295,24 @@ test('Link to Label Master: exact match, latest fallback, already-linked and upd
       await p2.waitForTimeout(5000);
       const rows = vf.locator('#gridResults tr.jqgrow');
       await expect(rows, 'the item with a Label Master is listed').not.toHaveCount(0);
-      const text = await vf.locator('#gridResults').innerText();
-      expect(text, 'a linked master must not be reported as unlinked').not.toContain('Master must be linked');
       const link = vf.locator('#gridResults tr.jqgrow a[id^="detail-"]');
-      await expect(link, 'one View Master link per listed master').toHaveCount(await rows.count());
+      // the release takes a moment to show: query again (up to 4 times) until every listed master offers its link
+      let text = '';
+      for (let attempt = 0; attempt < 4; attempt++) {
+        text = (await vf.locator('#gridResults').innerText()).replace(/\s+/g, ' ');
+        if ((await link.count()) > 0 && (await link.count()) === (await rows.count())) break;
+        await p2.waitForTimeout(5000);
+        await vf.locator('#btnRetrieveItems').click();
+        await p2.waitForTimeout(5000);
+      }
+      expect(text, 'a linked master must not be reported as unlinked').not.toContain('Master must be linked');
+      expect(await link.count(), `one View Master link per listed master; the grid says: ${text.slice(0, 300)}`).toBe(await rows.count());
       await link.first().click();
       await expect(vf.locator('#imageDiv')).toBeVisible({ timeout: 20_000 });
     } finally {
       await ctx.close();
-      await sec.setGroupProcesses(page, GROUP, original);
+      await sec.setGroupProcesses(sp, GROUP, original);
+      await secCtx.close();
     }
   });
 });
