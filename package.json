@@ -12,7 +12,8 @@
     "smoke:tier1": "playwright test --grep @tier1",
     "smoke:headed": "playwright test --grep @tier2",
     "smoke:full": "npm run smoke:fast && npm run smoke:tier1 && npm run smoke:headed",
-    "snapshot": "playwright test tests/Smoke/snapshot --workers=1"
+    "snapshot": "playwright test tests/Smoke/snapshot --workers=1",
+    "check:data-names": "node scripts/check-data-names.js"
   },
   "keywords": [],
   "author": "",
