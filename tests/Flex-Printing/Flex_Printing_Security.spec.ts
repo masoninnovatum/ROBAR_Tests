@@ -3,6 +3,7 @@
 // Test data: lot CLFLX<stamp>S (item MBBQA8457561) added at print time in the last state; deleted again in Lot Management (MB-prefixed rows only).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -13,8 +14,8 @@ import { FlexPrint, ensureFlexBase } from '../support/flex-print';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu', 'Print_Label', 'BP_FlexPrinting_Option', 'LT_Carton Label']; // LT_<label type> authorizes the label type on the print screens
 const ITEM = 'MBBQA8457561';
 

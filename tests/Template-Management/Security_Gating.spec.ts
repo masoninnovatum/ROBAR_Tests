@@ -10,12 +10,13 @@
 // Note: the roles are read at LOGIN, so every state needs a fresh login.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
 import { loginAs, findFrame, openMenuItem, PASSWORD } from '../support/robar';
 
-const GROUP = 'MBPWLoginGrp';
-const USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const USER = MB_LOGIN_USER;
 const NOT_AUTH = (p: string) => `User not authorized for this task ${p}.`;
 
 type Titles = Record<string, string>;

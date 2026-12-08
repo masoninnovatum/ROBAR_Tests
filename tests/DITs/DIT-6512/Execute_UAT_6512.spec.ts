@@ -1,6 +1,7 @@
 // Execution of UAT_6512 (DIT #6512): Security Management must enforce PasswordMinLength / PasswordNeedsLetters / PasswordNeedsNumbers when a new user is added.
 // Run HEADED (evidence = OS-level desktop screenshots so the address bar / environment is visible). Prereq: PasswordMinLength 5, NeedsLetters Y, NeedsNumbers Y (user-set, restart done).
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP } from '../../support/fixture-users';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -45,7 +46,7 @@ test('UAT 6512 execution', async ({ page }) => {
     await d.locator('#users_input_userid').fill(id);
     await d.locator('#users_input_fullname').fill(`UAT 6512 ${id}`);
     await d.locator('#users_input_timezone').selectOption({ label: '[+00.00] Greenwich Mean Time' }, { timeout: 5000 });
-    await d.locator('#users_input_group').selectOption({ label: 'MBPWLoginGrp' }, { timeout: 5000 });
+    await d.locator('#users_input_group').selectOption({ label: MB_LOGIN_GROUP }, { timeout: 5000 });
     await d.locator('#users_input_password').fill(pw);
     await d.locator('#users_input_confirmpassword').fill(pw);
     await d.locator('#users_input_resetpassword').uncheck();

@@ -3,14 +3,15 @@
 // Bulk actions are rendered with `menuDisable` + `processName`; this reads which are disabled and their tooltips for the MB user.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 const LT = ['LT_Carton Label', 'SCH_RobarMasterData']; // label type security so rows are visible; SCH_<item schema> or the page shows "All schemas have been disallowed due to Schema Security" (MDM integration on)
 

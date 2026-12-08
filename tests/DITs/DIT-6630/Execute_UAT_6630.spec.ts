@@ -4,6 +4,7 @@
 // the restricted group's processes are set for the run and restored afterwards.
 // HEADED (evidence = OS-level desktop screenshots cropped to the browser window, address bar included). Results go to results.json; the spec reports what it observes and never fails on a product deviation.
 import { test } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../../support/fixture-users';
 import type { Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -15,8 +16,8 @@ import * as sec from '../../support/security';
 test.use({ headless: false, actionTimeout: 15_000 });
 
 const OUT = process.env.UAT_OUT || String.raw`C:\Users\Mason\AppData\Local\Temp\claude\7a2100a52ae82747\536369f8-17dc-431f-ae5f-97225d29efe3\scratchpad\uat6630_exec`;
-const GROUP = 'MBPWLoginGrp';
-const RESTRICTED_USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const RESTRICTED_USER = MB_LOGIN_USER;
 const LABEL_TYPE = 'Carton Label';
 const TEMPLATE = 'A1SuperTemplate';
 const LC_TAB_CLOSE = 'li.ui-tabs-tab:has-text("Label Control") .ui-icon-close';

@@ -4,6 +4,7 @@
 // BarTender needed); the workflow is rejected by both voters at the end (the template stays unapproved) and the preset is deleted.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, USERNAME, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -11,8 +12,8 @@ import * as wf from '../support/workflow';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const VOTER = ['Login_WebMenu', 'Web_WorkflowManagement', 'WM_ViewAndVote', 'WM_ViewAndVoteCheckBox', 'WM_ViewAndVoteSkipComment'];
 
 test('Linked Documents security: the button is disabled without LM_View_LinkManagement and opens Link Management with it', async ({ page, browser }) => {

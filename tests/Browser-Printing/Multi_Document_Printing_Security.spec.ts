@@ -4,14 +4,15 @@
 // is safe here. The group is left without processes at the end.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const URL = 'http://vmsrvtst703/InnoPages/MultiDocPrinting/MultiDocumentPrinting?ConfigName=MultiDocPrint';
 
 test('Multi Document Printing security: tile and page need BP_MultiDocumentPrint', async ({ page, browser }) => {

@@ -5,6 +5,7 @@
 // Prerequisite: PrintEntityRequired may be Y or N (an entity is assigned when the dropdown exists).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -17,8 +18,8 @@ import { PrintByLot } from '../support/print-by-lot';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu', 'Print_Label', 'BP_PrintByLot_Option', 'LT_Carton Label']; // LT_<label type> authorizes the label type on the print screens (LabeltypeSelection)
 
 interface Seen { tile: boolean; copies?: { visible: boolean; enabled: boolean }; test?: { visible: boolean; enabled: boolean }; reprint?: { checked: boolean; disabled: boolean }; reprintOptions?: boolean; printEnabled?: boolean; body: string }

@@ -4,6 +4,7 @@
 // Signer rights (controller Authenticate): EI_Codes / EI_Codes_Upd are checked ONLY when the file contains rows that already exist (replace path) - see the last step.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as os from 'os';
@@ -222,7 +223,7 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
     const adminCtx = await (browser as Browser).newContext();
     const admin = await adminCtx.newPage();
     await sec.openSecurity(admin);
-    const MBGROUP = 'MBPWLoginGrp';
+    const MBGROUP = MB_LOGIN_GROUP;
     sec.assertMb(MBGROUP);
     const attempt = async (processes: string[], rows: Array<Record<string, string>>, tag: string, replace: boolean): Promise<string> => {
       await sec.setGroupProcesses(admin, MBGROUP, ['Login_WebMenu', ...processes]);
@@ -234,7 +235,7 @@ test('Codes Management Excel Import: template, validation errors, new rows, over
         await importFrame(page).locator('.ui-dialog:visible').last().getByRole('button', { name: 'Yes' }).click();
         await page.waitForTimeout(2500);
       }
-      await sign(page, 'Playwright signer test', 'MBPWLogin01', PASSWORD);
+      await sign(page, 'Playwright signer test', MB_LOGIN_USER, PASSWORD);
       await importFrame(page).locator('#btnBeginUpload').click();
       await page.waitForTimeout(5000);
       return (await text(importFrame(page))) + ' | ' + (await importFrame(page).locator('.ui-dialog-content').allTextContents()).join(' | ').replace(/\s+/g, ' ') + ' | top: ' + (await page.locator('.ui-dialog-content').allTextContents()).join(' | ').replace(/\s+/g, ' ');

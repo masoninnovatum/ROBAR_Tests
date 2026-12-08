@@ -2,14 +2,15 @@
 // Processes (source: PrintEntityController, requirements PE.161004.F.1.3 / F.1.4 / F.2.1 / F.2.2 / F.2.11 / F.2.12): `PE_View_PrintEntityMgmt` shows the tile and opens the page;
 // `PE_Maintain_PrintEntity` enables the Add (+) and Edit (pencil) icons. Nothing is saved: the dialogs are only opened and cancelled.
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 const deviation = (id: string, expected: string, actual: string) => {
   console.log(`DEVIATION ${id}: expected ${expected}; actual ${actual}`);

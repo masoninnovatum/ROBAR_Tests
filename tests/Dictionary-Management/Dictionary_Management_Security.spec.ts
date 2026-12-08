@@ -2,6 +2,7 @@
 // seed user edits the group (only MB groups are allowed). Formal scripts: DM_Security-1.1, DM_NewEntry-1.4 (step 2), DM_ViewEdit-1.8 (step 1). Ends with the group holding only Login_WebMenu.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -10,8 +11,8 @@ import { openMenuItem, findFrame } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 
 interface Menu { text: string; disabled: boolean; title: string }

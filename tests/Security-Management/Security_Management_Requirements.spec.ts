@@ -5,12 +5,13 @@
 //   F.7.1 / F.7.2 / F.9.2 UI gating by Security_EditUsersAndGroups and Security_EditSecurity (Add icon, process checkboxes, Select All, Copy Security Settings From).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD, BASE_URL } from '../support/robar';
 import * as sec from '../support/security';
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);

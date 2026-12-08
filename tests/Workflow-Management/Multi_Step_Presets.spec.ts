@@ -5,6 +5,7 @@
 // can be a step user and vote in a second browser context. Every scenario uses its own throw-away preset (deleted) and workflow (closed by the end).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, USERNAME, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -13,8 +14,8 @@ import type { PresetStep } from '../support/workflow';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const VOTER_PROCESSES = ['Login_WebMenu', 'Web_WorkflowManagement', 'WM_ViewAndVote', 'WM_ViewAndVoteCheckBox', 'WM_ViewAndVoteSkipComment'];
 
 test('multi-step presets: sequential groups, parallel group, Vote For Entire Group, Veto', async ({ page, browser }) => {

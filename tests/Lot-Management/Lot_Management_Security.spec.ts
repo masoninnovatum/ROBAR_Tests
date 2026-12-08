@@ -4,6 +4,7 @@
 // AddRecord (oper add / edit) and calls DeleteRecord from his own page and the changes happen. Throw-away lots CLLSEC<n><stamp> are created by the test user and deleted again.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Locator, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -12,8 +13,8 @@ import { setUserPrintEntities } from '../support/print-entity';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const ITEM = 'MI080301';
 const BASE = ['Login_WebMenu', 'LE_View_Lots'];
 

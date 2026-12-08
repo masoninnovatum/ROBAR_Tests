@@ -1,14 +1,15 @@
 // Link Management security gating (AT.170103.F.3.3 / F.6.2-6.4 / F.14 / F.20.2-20.3 / F.21.2-21.3; live 2026-10-11, headless, TST703). MB fixtures only: group MBPWLoginGrp / user MBPWLogin01 (left without processes). Read-only: nothing is linked, detached or downloaded.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 
 function deviation(requirement: string, expected: string, actual: string): void {

@@ -9,6 +9,7 @@
 // Per step the DOM facts (Manufactured input disabled/readonly, Override checkbox visible, date-picker trigger style, calendar opens on click) go to test-data/uat6356-results.json and a screenshot to the scratch folder.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER2 } from '../../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -20,7 +21,7 @@ import { PrintByLot } from '../../support/print-by-lot';
 test.use({ headless: false, actionTimeout: 20_000 });
 
 const GROUP = 'MBSome2';
-const TEST_USER = 'MBUser2';
+const TEST_USER = MB_USER2;
 const ITEM = process.env.UAT_ITEM || 'MI042801';
 const SHOTS = String.raw`C:\Users\Mason\AppData\Local\Temp\claude\C--DB-Copies-703-20198\a480f2e1-948d-42ae-aee0-d197f8c859fc\scratchpad\uat6356_exec`;
 const STATE = path.join(__dirname, '..', '..', '..', 'test-data', 'uat6356-state.json');

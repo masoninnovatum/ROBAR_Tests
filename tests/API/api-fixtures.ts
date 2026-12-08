@@ -1,6 +1,7 @@
 // Fixed fixtures for the REST API specs (TST703). Users and groups can never be deleted, so these are created once (API_00_Setup_Fixtures.spec.ts) and reused.
 // All names start with CL (the security guard in tests/support/security.ts only lets CL/MB names be written).
 import { ROBAR } from '../../seed';
+import { MB_LOGIN_GROUP } from '../support/fixture-users';
 import * as sec from '../support/security';
 
 /** Server root, e.g. http://vmsrvtst703/ (the API lives under <root>innoapi/). */
@@ -32,7 +33,7 @@ export const DB_SERVER = process.env.ROBAR_DB_SERVER ?? 'db01';
 export const DB_NAME = process.env.ROBAR_DB_NAME ?? 'ROBARTST703';
 
 /** Existing legacy group that holds only Login_WebMenu (no API_* process): home of the "authenticated but not authorized" API user. */
-export const NO_API_GROUP = 'MBPWLoginGrp';
+export const NO_API_GROUP = MB_LOGIN_GROUP;
 
 export const API_USER = 'CLAPI01'; // authorized API caller
 export const NO_API_USER = 'CLAPINoApi01'; // valid credentials, no API_* process

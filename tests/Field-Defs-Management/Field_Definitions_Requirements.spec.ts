@@ -5,6 +5,7 @@
 // F.2.4 Dictionary Language list (alphabetical, blank default); F.3.3 / F.3.5 confirmation text and No; F.2.3 unauthorized double-click message (MB user without FD_Maintain_FieldDefs).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -13,8 +14,8 @@ import * as dui from '../support/dynamic-ui';
 test.use({ actionTimeout: 20_000 });
 
 const LABEL_TYPE = 'MBLT1';
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 
 function deviation(requirement: string, expected: string, actual: string): void {
   console.log(`DEVIATION ${requirement}: expected ${expected}; actual ${actual}`);

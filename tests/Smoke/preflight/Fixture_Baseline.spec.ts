@@ -6,6 +6,7 @@
 // To add a fixture: add a line to GROUP_BASELINES (exact process set) or INFO_GROUPS (logged only) / FIXTURE_USERS (user must exist, in this group).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_USER } from '../../support/fixture-users';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BASE_URL, login } from '../../support/robar';
@@ -22,7 +23,7 @@ const GROUP_BASELINES: Array<{ group: string; processes: string[]; why: string }
 /** Groups without a fixed baseline: their process list is only logged. */
 const INFO_GROUPS = ['MBTestGroup1'];
 /** Users that must exist (they can never be deleted) and sit in the named group. MBPWLogin01 is the older login fixture. */
-const USERS: Array<{ id: string; group: string }> = [{ id: 'MBPWLogin01', group: TARGET_GROUP }, ...FIXTURE_USERS.map((u) => ({ id: u.id, group: u.group })), ...API_FIXTURE_USERS.map((u) => ({ id: u.id, group: u.group }))];
+const USERS: Array<{ id: string; group: string }> = [{ id: MB_LOGIN_USER, group: TARGET_GROUP }, ...FIXTURE_USERS.map((u) => ({ id: u.id, group: u.group })), ...API_FIXTURE_USERS.map((u) => ({ id: u.id, group: u.group }))];
 
 const names = (m: Record<string, boolean>) => Object.keys(m).filter((k) => m[k]).sort();
 

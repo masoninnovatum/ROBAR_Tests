@@ -1,11 +1,12 @@
 // DIT 6630 spike 3: scan all VLM "With Masters" rows as a user WITHOUT ViewUnapprovedLabelMasters; list rows whose status text is not a link.
 import { test } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../../support/fixture-users';
 import type { Frame, Page } from '@playwright/test';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../../support/robar';
 import * as sec from '../../support/security';
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 
 test('scan VLM statuses', async ({ page, browser }) => {
   test.setTimeout(900_000);

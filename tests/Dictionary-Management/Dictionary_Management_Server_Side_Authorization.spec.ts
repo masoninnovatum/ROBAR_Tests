@@ -5,6 +5,7 @@
 // dictionary record, so a success is recorded as a deviation (and the phrase name makes it identifiable). The group is left without processes.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -12,8 +13,8 @@ import * as dm from '../support/dictionary';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = 'http://vmsrvtst703/InnoPages/DictionaryManagement';
 
 function deviation(requirement: string, expected: string, actual: string): void {

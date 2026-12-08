@@ -7,12 +7,13 @@
 //   * a direct POST to the update endpoints as that read-only user (server-side authorization probe, MB group only)
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as sec from '../support/security';
 import { loginAs, findFrame, PASSWORD } from '../support/robar';
 
-const GROUP = 'MBPWLoginGrp';
-const USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const USER = MB_LOGIN_USER;
 
 test('Security Management changes drive the module tiles and the read-only Security page of a real MB user', async ({ page, browser }) => {
   test.setTimeout(480_000);

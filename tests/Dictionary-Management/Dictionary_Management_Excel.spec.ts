@@ -3,6 +3,7 @@
 // DM_ExcelImport_Update-1.3. Self-contained: builds its own workbooks with ExcelJS and its own phrases CLDMI<stamp>x (records cannot be deleted).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as os from 'os';
@@ -176,7 +177,7 @@ test('Dictionary Management Excel Import: template, validation errors, new rows,
     const adminCtx = await (browser as Browser).newContext();
     const admin = await adminCtx.newPage();
     await sec.openSecurity(admin);
-    const MBGROUP = 'MBPWLoginGrp';
+    const MBGROUP = MB_LOGIN_GROUP;
     sec.assertMb(MBGROUP);
     const attempt = async (processes: string[]): Promise<string> => {
       await sec.setGroupProcesses(admin, MBGROUP, ['Login_WebMenu', ...processes]);
@@ -187,7 +188,7 @@ test('Dictionary Management Excel Import: template, validation errors, new rows,
       await validate(page, file);
       await importFrame(page).locator('.ui-dialog:visible').last().getByRole('button', { name: 'Yes' }).click();
       await page.waitForTimeout(2500);
-      await sign(page, 'Playwright signer test', 'MBPWLogin01', PASSWORD);
+      await sign(page, 'Playwright signer test', MB_LOGIN_USER, PASSWORD);
       await importFrame(page).locator('#btnSubmit').click();
       await page.waitForTimeout(5000);
       return (await importFrame(page).locator('body').innerText()).replace(/\s+/g, ' ') + ' | ' + (await importFrame(page).locator('.ui-dialog:visible').allInnerTexts()).join(' | ').replace(/\s+/g, ' ');
@@ -200,7 +201,7 @@ test('Dictionary Management Excel Import: template, validation errors, new rows,
       console.log('signer with DM_Import only: ' + noOverwrite.slice(-300));
       expect(noOverwrite).toMatch(/not authorized for this task.{0,6}DM_ImportOverwrite/i);
     } finally {
-      await sec.setGroupProcesses(admin, 'MBPWLoginGrp', ['Login_WebMenu']);
+      await sec.setGroupProcesses(admin, MB_LOGIN_GROUP, ['Login_WebMenu']);
       await adminCtx.close();
     }
   });

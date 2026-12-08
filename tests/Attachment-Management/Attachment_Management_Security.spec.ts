@@ -3,6 +3,7 @@
 // Read-only on attachments: only opens the grid on the MB group MBAUT* files and lists the row actions. Nothing is edited, uploaded or downloaded.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import { login, loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
@@ -10,8 +11,8 @@ import * as sec from '../support/security';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 
 function deviation(requirement: string, expected: string, actual: string): void {

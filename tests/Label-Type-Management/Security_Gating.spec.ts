@@ -5,12 +5,13 @@
 // so: no View_LabelTypes -> no tile; View only -> read-only; + Web_LabelTypes -> Add/Edit/Excel Import. Roles are read at LOGIN.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
 import { loginAs, findFrame, openMenuItem, PASSWORD } from '../support/robar';
 
-const GROUP = 'MBPWLoginGrp';
-const USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const USER = MB_LOGIN_USER;
 
 test('Label Type Management: tile, read-only mode and edit rights follow View_LabelTypes / Web_LabelTypes', async ({ page, browser }) => {
   test.setTimeout(600_000);

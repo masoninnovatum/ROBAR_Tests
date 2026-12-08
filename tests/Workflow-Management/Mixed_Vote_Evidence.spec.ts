@@ -6,6 +6,7 @@
 //   S3  two approval groups [seed user g1, MB g2]: g2 votes FIRST (approve, while g1 is still pending), then g1 REJECTS -> Rejected
 // (S1 vs S3: the same two votes give opposite results depending only on the order they are cast; S3 also shows a later group voting before an earlier one.)
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -17,8 +18,8 @@ import type { PresetStep } from '../support/workflow';
 
 test.use({ headless: false, actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const VOTER_PROCESSES = ['Login_WebMenu', 'Web_WorkflowManagement', 'WM_ViewAndVote', 'WM_ViewAndVoteCheckBox', 'WM_ViewAndVoteSkipComment'];
 // window placement on DISPLAY2 (virtual desktop X from -1920): outer window bounds, also the crop rectangle
 const WIN = { x: -1910, y: 5, w: 1400, h: 1000 };

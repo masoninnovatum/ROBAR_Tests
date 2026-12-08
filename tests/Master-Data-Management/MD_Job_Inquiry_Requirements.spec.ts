@@ -7,6 +7,7 @@
 // Views/MasterData/JobInquiry.cshtml, Localize_MD_JobInquiry.cs. Page ids: `select[name="dvFilters[n].Column|Operator"]`, `[name="dvFilters[n].Value"]`, `#btnRetrieveJobs`, grid `tr.jqgrow`.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER1 } from '../support/fixture-users';
 import type { Frame, Page } from '@playwright/test';
 import { login, openMenuItem, findFrame, BASE_URL, USERNAME, PASSWORD } from '../support/robar';
 
@@ -158,7 +159,7 @@ test('MD Job Inquiry: page, filters, job detail per job type, error conditions, 
     await check('Bulk Action', 'Contains', 'Retire', (j) => /retire/i.test(j.action), 'Bulk Action contains Retire (Retire + Unretire: Contains ignores case)');
     await check('Display Id', 'Exactly Matches', '202407030001', (j) => j.id === '202407030001' && j.action === 'AssignGTIN', 'Display Id = 202407030001', 1);
     await check('Display Id', 'Contains', '2024070', (j) => j.id.includes('2024070'), 'Display Id contains 2024070');
-    await check('Submitting User', 'Exactly Matches', 'MBUser1', (j) => j.user === 'MBUser1', 'Submitting User = MBUser1');
+    await check('Submitting User', 'Exactly Matches', MB_USER1, (j) => j.user === MB_USER1, 'Submitting User = MBUser1');
     await check('Job Description', 'Contains', 'Mass Approve', (j) => /mass approve/i.test(j.desc), 'Job Description contains Mass Approve');
     await check('% Complete', 'Exactly Matches', '100', (j) => j.pct === '100', '% Complete = 100');
     await check('Date Completed', 'Is Blank', '', (j) => j.completed === '', 'Date Completed is blank (never finished)');

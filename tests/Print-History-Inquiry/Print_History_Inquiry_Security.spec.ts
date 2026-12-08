@@ -7,6 +7,7 @@
 // Differences from a requirement are annotated `deviation <id>` (the spec stays green).
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import { skipUnlessGlobal } from '../support/preconditions';
 import type { Browser, Page } from '@playwright/test';
 import * as fs from 'fs';
@@ -17,8 +18,8 @@ import * as du from '../support/dynamic-ui';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const FX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'test-data', 'phi-fixture.json'), 'utf8')) as { normal: { printId: string }; usrSerial: { printId: string; serials: string[] } };
 const TILE = 'Print History Inquiry';
 const ALL_ACTIONS = ['See Detail', 'See Image', 'Regnerate', 'Exact Reprint', 'Serialization Detail', 'Print Data Values'];

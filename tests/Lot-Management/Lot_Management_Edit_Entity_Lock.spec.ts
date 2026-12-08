@@ -3,6 +3,7 @@
 // test annotation `deviation <id>` (not a failure). The lot (CLLEL<stamp>) is deleted at the end; the MB user ends without entities and the group without processes. Skips unless the setting is Y.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { login, loginAs, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -12,8 +13,8 @@ import { readGlobalSetting } from '../support/global-settings';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 
 test('Lot Management Edit dialog: one Print Entity -> the Print Entity dropdown is locked (PE.161004.F.7.9)', async ({ page, browser }) => {
   test.setTimeout(1_200_000);

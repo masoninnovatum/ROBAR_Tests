@@ -1,5 +1,6 @@
 // Fixed fixtures for the Password Reset / Password Change specs (TST703). Users and groups can never be deleted, so these are created once (Setup_Fixtures.spec.ts) and reused.
 import type { Frame, Page } from '@playwright/test';
+import { MB_LOGIN_GROUP } from '../support/fixture-users';
 import * as sec from '../support/security';
 import { ROBAR } from '../../seed';
 
@@ -11,7 +12,7 @@ export const PCURL = SRV + 'Innovatum/WebMenu/ChangePwd.aspx';
 export const OP_GROUP = 'CLPRGrp';
 export const OP_PROCESSES = ['Login_WebMenu', 'ResetPassword_Option'];
 /** Target users hold only Login_WebMenu (existing legacy group). */
-export const TARGET_GROUP = 'MBPWLoginGrp';
+export const TARGET_GROUP = MB_LOGIN_GROUP;
 
 export const OP = 'CLPROp01';
 export const TGT_A = 'CLPRTgtA01'; // same facility as the operator

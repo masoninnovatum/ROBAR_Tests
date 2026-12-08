@@ -6,6 +6,7 @@
 // The Steps tab of the Detail dialog (User / Group / Department / Action) proves each result. Everything is closed and the preset deleted at the end.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER3, MB_USER4, MB_USER5 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
 import * as wf from '../support/workflow';
@@ -96,7 +97,7 @@ test('Edit Workflows: Add User > Add to Group (inside a group vs insert a new gr
     });
 
     await test.step('Add to Group (inside group 1): MBUser4 joins group 1, no new group is created', async () => {
-      await addToGroup('MBUser4', 1, 'add');
+      await addToGroup(MB_USER4, 1, 'add');
       const steps = await stepsOfA();
       expect(steps.filter((s) => s.group === 1).map((s) => s.user).sort()).toEqual([USERNAME.toLowerCase(), 'mbuser4'].sort());
       expect(steps.filter((s) => s.group === 2).map((s) => s.user)).toEqual(['mbuser3']);
@@ -104,7 +105,7 @@ test('Edit Workflows: Add User > Add to Group (inside a group vs insert a new gr
     });
 
     await test.step('Insert Group at 1: MBUser5 becomes the NEW group 1 and the old groups shift up', async () => {
-      await addToGroup('MBUser5', 1, 'insert');
+      await addToGroup(MB_USER5, 1, 'insert');
       const steps = await stepsOfA();
       expect(steps.filter((s) => s.group === 1).map((s) => s.user)).toEqual(['mbuser5']);
       expect(steps.filter((s) => s.group === 2).map((s) => s.user).sort()).toEqual([USERNAME.toLowerCase(), 'mbuser4'].sort());
@@ -113,7 +114,7 @@ test('Edit Workflows: Add User > Add to Group (inside a group vs insert a new gr
   } finally {
     await test.step('cleanup: remove MBUser3 / 4 / 5 from both workflows, vote them closed, delete the preset', async () => {
       try {
-        for (const user of ['MBUser3', 'MBUser4', 'MBUser5']) {
+        for (const user of [MB_USER3, MB_USER4, MB_USER5]) {
           const ef = await openEdit();
           await ef.locator('#drpActions').click();
           await page.waitForTimeout(500);

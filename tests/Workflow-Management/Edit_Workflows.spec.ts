@@ -8,6 +8,7 @@
 // earlier run are rejected at the start.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER3, MB_USER4, MB_USER5 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
 import * as wf from '../support/workflow';
@@ -137,7 +138,7 @@ test('Edit Workflows: add user at end / beginning, replace user, delete user on 
 
     await test.step('Add User > Add to End: MBUser3 becomes the last step of BOTH workflows', async () => {
       const ef = wf.lastFrame(page, 'WorkflowManagement/Edit');
-      await addUser(ef, 'lnkAddToEnd', 'MBUser3');
+      await addUser(ef, 'lnkAddToEnd', MB_USER3);
       const text = await jobText();
       expect(text).toMatch(/Status Completed/);
       const rows = await stepsOfA();
@@ -147,12 +148,12 @@ test('Edit Workflows: add user at end / beginning, replace user, delete user on 
     await test.step('Add User > Add to Beginning: MBUser4 becomes the FIRST step', async () => {
       const ef = await openEdit();
       expect((await stepsOnEditPage(ef)).map((s) => s.toLowerCase()).join('|')).toContain('mbuser3');
-      await addUser(ef, 'lnkAddToBeginning', 'MBUser4');
+      await addUser(ef, 'lnkAddToBeginning', MB_USER4);
       expect(await jobText()).toMatch(/Status Completed/);
       const rows = await stepsOfA();
       const idx = (u: string) => rows.findIndex((r) => new RegExp(u, 'i').test(r));
-      expect(idx('MBUser4'), 'MBUser4 first').toBeLessThan(idx(USERNAME));
-      expect(idx(USERNAME)).toBeLessThan(idx('MBUser3'));
+      expect(idx(MB_USER4), 'MBUser4 first').toBeLessThan(idx(USERNAME));
+      expect(idx(USERNAME)).toBeLessThan(idx(MB_USER3));
     });
 
     await test.step('Replace User: MBUser3 -> MBUser5', async () => {
@@ -174,7 +175,7 @@ test('Edit Workflows: add user at end / beginning, replace user, delete user on 
     });
 
     await test.step('Delete User: MBUser4 then MBUser5 -> only the test user is left', async () => {
-      for (const user of ['MBUser4', 'MBUser5']) {
+      for (const user of [MB_USER4, MB_USER5]) {
         const ef = await openEdit();
         await ef.locator('#drpActions').click();
         await page.waitForTimeout(500);

@@ -3,6 +3,7 @@
 // Excel Import menu item `menuDisable` + processName Web_Codes; FileSubmission = [ExcelUploadAuthorize]; signer rights EI_Codes / EI_Codes_Upd (see the Excel spec). Ends with the group holding only Login_WebMenu.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -15,8 +16,8 @@ function deviation(requirement: string, expected: string, actual: string): void 
   test.info().annotations.push({ type: `deviation ${requirement}`, description: `expected ${expected}; actual ${actual}` });
 }
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu'];
 
 interface Seen { warningText: string; actionsTitle: string; tile: boolean; addDisabled: boolean | null; addTitle: string; editDisabled: boolean | null; warning: boolean | null; actions: string[]; actionsDisabled: boolean | null; rows: number; updateStatus: number | null; p?: Page; close: () => Promise<void> }

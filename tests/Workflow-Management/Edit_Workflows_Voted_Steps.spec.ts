@@ -3,6 +3,7 @@
 // and the per-workflow job messages + resulting steps are logged. Throw-away preset deleted; workflows closed at the end.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER3, MB_USER4 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, USERNAME, PASSWORD } from '../support/robar';
 import * as wf from '../support/workflow';
@@ -102,7 +103,7 @@ test('Edit Workflows with an already voted step: observe warning, per-workflow m
     await test.step('cleanup: remove MBUser3/MBUser4 from each workflow, close both (closeWorkflow adds a step if all steps are voted), delete the preset', async () => {
       try {
         for (const key of ['W1', 'W2']) {
-          for (const user of ['MBUser3', 'MBUser4']) {
+          for (const user of [MB_USER3, MB_USER4]) {
             const ef = await openEdit([key]);
             await ef.locator('#drpActions').click();
             await page.waitForTimeout(500);

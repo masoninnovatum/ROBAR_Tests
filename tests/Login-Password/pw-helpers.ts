@@ -1,5 +1,6 @@
 // One-off helpers for the password-settings matrix follow-up (TST703, 2026-10-07; NeedsLetters/NeedsNumbers = N on every surface). Not a permanent suite.
 import * as fs from 'fs';
+import { MB_LOGIN_GROUP } from '../support/fixture-users';
 import * as path from 'path';
 import type { Browser, BrowserContext, Frame, Page } from '@playwright/test';
 import { ROBAR } from '../../seed';
@@ -9,7 +10,7 @@ export const SRV = ROBAR.url.replace(/innovatum\/WebMenu\/?$/i, '');
 export const NEW = SRV + 'ROBAR/';
 export const PCURL = SRV + 'Innovatum/WebMenu/ChangePwd.aspx';
 export const PRURL = SRV + 'Innovatum/PasswordReset/';
-export const GROUP = 'MBPWLoginGrp';
+export const GROUP = MB_LOGIN_GROUP;
 const RES = path.join(__dirname, '..', '..', 'test-data', 'pwmatrix-results-n.json');
 
 export function record(id: string, actual: string, result: 'Pass' | 'Gap' | 'Blocked' | 'N/A', notes = ''): void {

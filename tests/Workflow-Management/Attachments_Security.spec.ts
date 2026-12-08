@@ -6,6 +6,7 @@
 // A and to B. Then the group's processes are changed step by step and MBPWLogin01 looks at A and B in a second browser context.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import * as path from 'path';
 import { login, loginAs, USERNAME, PASSWORD } from '../support/robar';
@@ -14,8 +15,8 @@ import * as wf from '../support/workflow';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const FILE1 = path.resolve('test-data/wm-attachments/pw_attach_1.txt');
 const FILE2 = path.resolve('test-data/wm-attachments/pw_attach_2.txt');
 const BASE = ['Login_WebMenu', 'Web_WorkflowManagement', 'WM_ViewAndVote'];

@@ -4,6 +4,7 @@
 // MB fixtures only (MBPWLoginGrp / MBPWLogin01); one throw-away lot CLLPO<stamp>; the MB user ends without entities, the group without processes. Skipped automatically when the setting is Y.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as os from 'os';
@@ -16,8 +17,8 @@ import { setUserPrintEntities } from '../support/print-entity';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const PROCESSES = ['Login_WebMenu', 'LE_View_Lots', 'LE_Add_Lots', 'LE_Chg_Lots'];
 
 test('Lot Management with PrintEntityRequired = N: ROBAR only, lots visible to every user, import accepts only ROBAR (invalid value message)', async ({ page, browser }) => {

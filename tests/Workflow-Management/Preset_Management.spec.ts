@@ -8,6 +8,7 @@
 // Validation / errors appear as a jQuery UI dialog "Error ... OK" or an inline message under the field.
 
 import { test, expect } from '@playwright/test';
+import { MB_USER1 } from '../support/fixture-users';
 import type { Frame } from '@playwright/test';
 import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
 
@@ -133,7 +134,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await page.waitForTimeout(2500);
       const afterTwo = (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' ').trim();
       console.log(`steps after two: ${afterTwo}`);
-      expect(afterTwo).toContain('MBUser1');
+      expect(afterTwo).toContain(MB_USER1);
     });
 
     await test.step('Edit Step: Update and Delete Step (with a confirmation)', async () => {
@@ -162,7 +163,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await expect.poll(async () => (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' '), { message: 'the remaining step is shown again after the delete', timeout: 15_000 }).toContain(USERNAME);
       const left = (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' ');
       expect(left).toContain(USERNAME);
-      expect(left).not.toContain('MBUser1');
+      expect(left).not.toContain(MB_USER1);
     });
 
     await test.step('Save As clones the steps into a new preset (name validated)', async () => {

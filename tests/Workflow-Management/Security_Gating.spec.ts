@@ -10,6 +10,7 @@
 // Two throw-away workflows (closed by the end) and a throw-away preset (deleted) are created by seed user. The group is left with no processes.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import { loginAs, findFrame, PASSWORD, USERNAME } from '../support/robar';
 import * as sec from '../support/security';
@@ -17,8 +18,8 @@ import * as wf from '../support/workflow';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const USER = MB_LOGIN_USER;
 const BASE = ['Login_WebMenu', 'Web_WorkflowManagement'];
 
 test('Workflow Management security: menu gating per process and the comment-required-on-reject rule', async ({ page, browser }) => {

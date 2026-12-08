@@ -3,12 +3,13 @@
 // (which label types' definitions are visible everywhere in the module). Roles are read at LOGIN.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame } from '@playwright/test';
 import * as sec from '../support/security';
 import { loginAs, findFrame, openMenuItem, PASSWORD } from '../support/robar';
 
-const GROUP = 'MBPWLoginGrp';
-const USER = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const USER = MB_LOGIN_USER;
 const LT = 'LT_MBLT1';
 
 test('Field Defs Management: tile, label-type visibility and edit rights follow Web_Field_Definitions / LT_ / FD_Maintain_FieldDefs', async ({ page, browser }) => {

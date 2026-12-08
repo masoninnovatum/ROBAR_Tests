@@ -5,6 +5,7 @@
 // The seed user changes the MB user's entities (User Print Entity Management); at the end the MB user has no entities and the group no processes. Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -13,8 +14,8 @@ import { readGlobalSetting } from '../support/global-settings';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const PROCS = ['Login_WebMenu', 'Print_Label', 'BP_PrintByOrder_Option', 'BP_PrintByLot_Option', 'BP_PrintByOrderMulti_Option', 'BP_PrintByLotMulti_Option', 'BP_PrintByOrderLot_Option', 'BP_MultiDocumentPrint'];
 // tile text, URL part of the frame, label next to the dropdown
 const SCREENS: Array<{ tile: string; url: string; legacy: boolean }> = [

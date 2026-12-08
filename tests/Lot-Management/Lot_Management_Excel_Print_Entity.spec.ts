@@ -3,6 +3,7 @@
 // (MBPWLoginGrp / MBPWLogin01 with LE_View_Lots + EI_Lots and the single entity England); one throw-away lot CLLPI<stamp> is imported with England and deleted by the seed user. Skips unless the setting is Y.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Frame, Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import * as os from 'os';
@@ -15,8 +16,8 @@ import { setUserPrintEntities } from '../support/print-entity';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const PROCESSES = ['Login_WebMenu', 'LE_View_Lots', 'EI_Lots'];
 
 test('Lot Management Excel Import with PrintEntityRequired = Y: the PrintEntity column is checked against the importing user', async ({ page, browser }) => {

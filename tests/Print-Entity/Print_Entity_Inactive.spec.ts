@@ -4,6 +4,7 @@
 // (User Print Entity Management, MB user only), never created or changed. At the end the MB user has no entities and the group no processes. Skips unless PrintEntityRequired = Y.
 
 import { test, expect } from '@playwright/test';
+import { MB_LOGIN_GROUP, MB_LOGIN_USER } from '../support/fixture-users';
 import type { Browser, Page } from '@playwright/test';
 import { login, loginAs, openMenuItem, PASSWORD } from '../support/robar';
 import * as sec from '../support/security';
@@ -13,8 +14,8 @@ import { readGlobalSetting } from '../support/global-settings';
 
 test.use({ actionTimeout: 20_000 });
 
-const GROUP = 'MBPWLoginGrp';
-const MB = 'MBPWLogin01';
+const GROUP = MB_LOGIN_GROUP;
+const MB = MB_LOGIN_USER;
 const PROCS = ['Login_WebMenu', 'Print_Label', 'BP_PrintByOrder_Option', 'BP_PrintByLot_Option', 'BP_MultiDocumentPrint', 'LE_View_Lots', 'LE_Add_Lots', 'LE_Chg_Lots'];
 const NONE = 'No active Print Entities associated with this user. Cannot proceed.';
 
