@@ -11,7 +11,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
-import { sql } from '../Informal/informal-support';
+import { sql } from '../DITs/Informal/informal-support';
 
 const U01 = CLROAll01, U02 = CLRONoFdMaint01, U03 = CLRONoWebFd01, U04 = CLRONoLtFD01;
 const LT1 = CLROLtP2, LT2 = CLROLtFD;

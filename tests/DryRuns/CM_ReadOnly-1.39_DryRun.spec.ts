@@ -10,7 +10,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { loginAs, openMenuItem, findFrame, PASSWORD } from '../support/robar';
 import * as cm from '../support/campaign-manager';
-import { sql } from '../Informal/informal-support';
+import { sql } from '../DITs/Informal/informal-support';
 
 const U01 = CLROAll01, U02 = CLRONoEdit01, LT1 = CLROLtP1, ITM1 = CLROMIU1, ITM2 = process.env.DR_ITM2 ?? CLROEXI2, ITM3 = CLROEXI3;
 const VAL1 = 'CL RO VAL1', VAL2 = 'CL RO VAL2', VAL3 = 'CL RO VAL3', VAL4 = 'CL RO VAL4';
