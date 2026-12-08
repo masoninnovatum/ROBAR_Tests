@@ -7,6 +7,7 @@
 //   A spec process that ends WITHOUT a result file (killed, closed console window, crash) leaves a marker <spec>.json {"crashed":true,...}: the report lists that file under Failures as "crashed"
 //   (before 2026-11-20 its tests were silently missing), and --resume always runs it again.
 //   (headed specs are always run first)
+//   node scripts/suite-run.js --headless-only   leave out every headed spec (real mouse/keyboard); everything else runs
 //   node scripts/suite-run.js --datadog         upload the run's JUnit reports to Datadog when it ends (env DD_API_KEY, DD_SITE; service robar-e2e)
 //   node scripts/suite-run.js --fix-fixtures     before the run, restore the shared MB/CL fixture groups to their baseline if a killed spec left them changed (default: stop and say what is wrong)
 //   node scripts/suite-run.js --no-canary        skip the fixture baseline check that normally runs first (tests/Smoke/preflight/Fixture_Baseline.spec.ts)
@@ -126,7 +127,8 @@ const only = opt('--only');
 const exclude = opt('--exclude'); // skip files whose path contains this text (the live page's "E2E" button uses --exclude tests/API/, its "API" button --only tests/API/)
 // Headed specs (they use the real mouse/keyboard, so the desktop must stay unlocked) run first, so a person can supervise that part; the rest is headless.
 const isHeaded = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('headless: false');
-const files = specFiles().filter((f) => !only || f.includes(only)).filter((f) => !exclude || !f.includes(exclude)).sort((a, b) => Number(isHeaded(b)) - Number(isHeaded(a)) || (a < b ? -1 : 1));
+const headlessOnly = argv.includes('--headless-only'); // skip every spec that opens a headed browser (real mouse/keyboard), so nobody has to stay away from the computer
+const files = specFiles().filter((f) => !headlessOnly || !isHeaded(f)).filter((f) => !only || f.includes(only)).filter((f) => !exclude || !f.includes(exclude)).sort((a, b) => Number(isHeaded(b)) - Number(isHeaded(a)) || (a < b ? -1 : 1));
 const d = new Date();
 const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 // --resume <run folder>: continue an interrupted run in the same folder, skipping every spec file that already has its JSON result
