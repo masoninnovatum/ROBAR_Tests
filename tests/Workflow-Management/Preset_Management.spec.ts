@@ -9,7 +9,7 @@
 
 import { test, expect } from '@playwright/test';
 import type { Frame } from '@playwright/test';
-import { login, openMenuItem, findFrame } from '../support/robar';
+import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
 
 test('Preset Management: create, add and edit steps, Save As, deactivate and delete a preset', async ({ page }) => {
   test.setTimeout(480_000);
@@ -109,15 +109,15 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       expect(await dialogText()).toContain('User must be selected');
       await dismissDialog();
 
-      const claude = (await f.locator('#drpUser option').allInnerTexts()).find((t) => /^Claude01 \(/.test(t.trim()));
-      expect(claude, 'Claude01 is selectable as a step user').toBeTruthy();
+      const claude = (await f.locator('#drpUser option').allInnerTexts()).find((t) => new RegExp(`^${USERNAME} \\(`).test(t.trim()));
+      expect(claude, `${USERNAME} is selectable as a step user`).toBeTruthy();
       await f.locator('#drpUser').selectOption({ label: claude!.trim() });
       await f.locator('#txtDepartment').fill('QA');
       await f.locator('#btCreateStep').click();
       await page.waitForTimeout(2500);
       const afterOne = (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' ').trim();
       console.log(`steps after one: ${afterOne}`);
-      expect(afterOne).toContain('Claude01');
+      expect(afterOne).toContain(USERNAME);
 
       // a second step: Approval Group auto-increments
       await f.locator('#steps-container').getByText('Add Step').click({ timeout: 5000 });
@@ -159,9 +159,9 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await f.locator('#btDeleteStep').click();
       await page.waitForTimeout(2200);
       expect(await f.locator('.ui-dialog:visible').count(), 'no confirmation dialog for Delete Step in Preset Management').toBe(0);
-      await expect.poll(async () => (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' '), { message: 'the remaining step is shown again after the delete', timeout: 15_000 }).toContain('Claude01');
+      await expect.poll(async () => (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' '), { message: 'the remaining step is shown again after the delete', timeout: 15_000 }).toContain(USERNAME);
       const left = (await f.locator('#steps-container').innerText()).replace(/\s+/g, ' ');
-      expect(left).toContain('Claude01');
+      expect(left).toContain(USERNAME);
       expect(left).not.toContain('MBUser1');
     });
 
@@ -182,7 +182,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await page.waitForTimeout(2500);
       expect(await presets()).toContain(saveAs);
       await expect(f.locator('#ddlSelectPreset').evaluate((s) => (s as HTMLSelectElement).selectedOptions[0].text)).resolves.toBe(saveAs);
-      expect(await f.locator('#steps-container').innerText(), 'the steps were cloned').toContain('Claude01');
+      expect(await f.locator('#steps-container').innerText(), 'the steps were cloned').toContain(USERNAME);
       await expect(f.locator('#txtPresetDescription')).toHaveValue('Playwright Save As');
     });
 
@@ -213,7 +213,7 @@ test('Preset Management: create, add and edit steps, Save As, deactivate and del
       await expect(f.locator('#ddlSelectPreset').evaluate((s) => (s as HTMLSelectElement).selectedOptions[0].text)).resolves.toBe(emptyDesc);
       await expect(f.locator('#chkActive'), 'the deactivated preset shows Active off').not.toBeChecked();
       await expect(f.locator('#txtPresetDescription')).toHaveValue('');
-      expect(await f.locator('#steps-container').innerText(), 'its steps are shown').toContain('Claude01');
+      expect(await f.locator('#steps-container').innerText(), 'its steps are shown').toContain(USERNAME);
       expect(pageErrors.slice(before), 'script errors while selecting the deactivated preset').toEqual([]);
       await deletePreset(emptyDesc);
     });

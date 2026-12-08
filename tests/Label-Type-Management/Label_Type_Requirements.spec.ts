@@ -7,6 +7,7 @@
 import { test, expect } from '@playwright/test';
 import type { Frame, Page } from '@playwright/test';
 import * as dui from '../support/dynamic-ui';
+import { USERNAME } from '../support/robar';
 import * as sec from '../support/security';
 import { CL_DESCRIPTION, CL_LABEL_TYPE, TILE, ensureClLabelType } from './lt-helpers';
 
@@ -172,7 +173,7 @@ test('Label Type Management: grid footer, Retrieve-first, filters AND / OR, doub
     const added = await auditQuery(a1.af, 'A');
     console.log('ADD audit records of CLLabelType:', JSON.stringify(added.rows));
     expect(added.total, 'exactly one ADD record: the creation (F.2.8)').toBe(1);
-    expect(added.rows[0]).toMatch(/^A Claude01 /);
+    expect(added.rows[0]).toMatch(new RegExp(`^A ${USERNAME} `));
     const before = await auditQuery(a1.af);
     console.log('audit records of CLLabelType before the edit:', before.total);
     expect(before.total).toBeGreaterThanOrEqual(1);

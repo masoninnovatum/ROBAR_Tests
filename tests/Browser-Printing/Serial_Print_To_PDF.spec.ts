@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import type { Frame, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
-import { login } from '../support/robar';
+import { login, USERNAME } from '../support/robar';
 import * as du from '../support/dynamic-ui';
 import { PrintByLot, PDF } from '../support/print-by-lot';
 import { viewPrintHistory } from '../support/print-history';
@@ -167,7 +167,7 @@ for (const v of VARIANTS) {
       await test.step('InnoView > View Print History lists the print (PDF printer, serial count, copies)', async () => {
         await page.locator('li.ui-tabs-tab:has-text("Print by lot") .ui-icon-close').click({ timeout: 3000 }).catch(() => {});
         const { reportText } = await viewPrintHistory(page, { lot });
-        console.log(`[${v.key}] PRINT HISTORY: ${reportText.slice(reportText.indexOf('Claude01')).slice(0, 360)}`);
+        console.log(`[${v.key}] PRINT HISTORY: ${reportText.slice(reportText.indexOf(USERNAME)).slice(0, 360)}`);
         expect(reportText).toContain(lot);
         expect(reportText).toContain(PDF);
       });

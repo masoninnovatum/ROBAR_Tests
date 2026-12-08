@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { login, loginAs, BASE_URL, PASSWORD } from '../support/robar';
+import { login, loginAs, BASE_URL, PASSWORD, USERNAME } from '../support/robar';
 import { OP } from '../Password-Management/pr-fixtures';
 
 test.use({ actionTimeout: 20_000 });
@@ -48,7 +48,7 @@ test('InnoView: reports with values, Export file content, menu collapse, report 
   await test.step('Login History with a user and a date range returns only that user (IVFRS-3.12, IVFRS-2.1 prompts)', async () => {
     await page.goto(report('Login History'));
     await page.locator('select').first().waitFor();
-    await page.locator('select').first().selectOption({ label: 'Claude01' });
+    await page.locator('select').first().selectOption({ label: USERNAME });
     await setDate(page, 0, '1/1/2024');
     await setDate(page, 1, today);
     await submit(page);
@@ -57,7 +57,7 @@ test('InnoView: reports with values, Export file content, menu collapse, report 
     expect(loginHistory.headers).toEqual(['Logged', 'User ID', 'Workstation', 'Time Zone', 'Full Name', 'Action', 'Object Type', 'Object Name', 'Object Version', 'Reason Code', 'Comments', 'Signature', 'Sequence Number', 'Rowguid']);
     expect(loginHistory.rows.length).toBeGreaterThan(0);
     const u = loginHistory.headers.indexOf('User ID');
-    expect(loginHistory.rows.every((r) => r[u] === 'Claude01')).toBe(true);
+    expect(loginHistory.rows.every((r) => r[u] === USERNAME)).toBe(true);
   });
 
   await test.step('A narrower date range returns a subset, all inside the range', async () => {
@@ -108,7 +108,7 @@ test('InnoView: reports with values, Export file content, menu collapse, report 
   await test.step('Export button: an .xlsx with the same headers and rows as the table (IVFRS-3.3.1)', async () => {
     await page.goto(report('Login History'));
     await page.locator('select').first().waitFor();
-    await page.locator('select').first().selectOption({ label: 'Claude01' });
+    await page.locator('select').first().selectOption({ label: USERNAME });
     await setDate(page, 0, today);
     await setDate(page, 1, today);
     await submit(page);

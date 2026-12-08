@@ -8,7 +8,7 @@
 
 import { test, expect } from '@playwright/test';
 import type { Frame, Page } from '@playwright/test';
-import { login, openMenuItem, findFrame } from '../support/robar';
+import { login, openMenuItem, findFrame, USERNAME } from '../support/robar';
 
 test.use({ actionTimeout: 20_000 });
 
@@ -109,7 +109,7 @@ test('Label History Inquiry: menu entry, fields, item + lot search, View Detail,
     console.log('detail text:', text.slice(0, 400));
     // the row data (Column Name / Value)
     expect(text).toContain('Column Name Value');
-    for (const [k, v] of [['LabelType', 'Carton Label'], ['UserId', 'Claude01'], ['OrderNum', SINGLE.order], ['Lot', SINGLE.lot], ['LCN', 'LCN0000557'], ['Printer', 'Microsoft Print to PDF'], ['Reprint', 'No']]) expect(text).toContain(`${k} ${v}`);
+    for (const [k, v] of [['LabelType', 'Carton Label'], ['UserId', USERNAME], ['OrderNum', SINGLE.order], ['Lot', SINGLE.lot], ['LCN', 'LCN0000557'], ['Printer', 'Microsoft Print to PDF'], ['Reprint', 'No']]) expect(text).toContain(`${k} ${v}`);
     // the print data values (ShareName / ShareValue)
     expect(text).toContain('ShareName ShareValue');
     expect(text).toContain(`I_Num ${SINGLE.item}`);

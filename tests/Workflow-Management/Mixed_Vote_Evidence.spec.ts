@@ -135,9 +135,9 @@ test('mixed votes: reject then approve, one parallel group, approve-before-rejec
     // ------------------------------------------------------------------ S1
     await test.step('S1 two groups: group 1 rejects, group 2 approves', async () => {
       const sc = 'Scenario 1 - two approval groups, reject first then approve';
-      const id = await scenario('S1', 'S1', [{ user: me, group: 1 }, { user: mb, group: 2 }], '1.1', 'Create New Workflow with preset: step 1 = Claude01 (approval group 1), step 2 = MBPWLogin01 (approval group 2).');
+      const id = await scenario('S1', 'S1', [{ user: me, group: 1 }, { user: mb, group: 2 }], '1.1', 'Create New Workflow with preset: step 1 = ' + USERNAME + ' (approval group 1), step 2 = MBPWLogin01 (approval group 2).');
       results.S1 = { id };
-      await vote(pA, USERNAME, id, 'reject', true, sc, '1.2', `Claude01 (group 1) ticks REJECT on workflow ${id} in View And Vote.`, '1.3', 'Vote job completed for the reject.');
+      await vote(pA, USERNAME, id, 'reject', true, sc, '1.2', `${USERNAME} (group 1) ticks REJECT on workflow ${id} in View And Vote.`, '1.3', 'Vote job completed for the reject.');
       const s1 = await inspect(id, sc, '1.4', `Workflow Management after the group 1 reject: the workflow ${id} is still {status}.`, '1.5', 'Detail > Steps tab: the group 1 step is Rejected, the group 2 step is still Open.');
       expect(s1, 'one reject (veto off) does not close the workflow').toBe('Open');
       await vote(pB, MB, id, 'approve', false, sc, '1.6', `MBPWLogin01 (group 2) ticks APPROVE on workflow ${id}.`, '1.7', 'Vote job completed for the approve.');
@@ -150,10 +150,10 @@ test('mixed votes: reject then approve, one parallel group, approve-before-rejec
     // ------------------------------------------------------------------ S2
     await test.step('S2 one parallel group: one reject, one approve', async () => {
       const sc = 'Scenario 2 - one parallel approval group, one reject and one approve';
-      const id = await scenario('S2', 'S2', [{ user: me, group: 1 }, { user: mb, group: 1 }], '2.1', 'Create New Workflow with preset: Claude01 and MBPWLogin01 are BOTH in approval group 1.');
+      const id = await scenario('S2', 'S2', [{ user: me, group: 1 }, { user: mb, group: 1 }], '2.1', 'Create New Workflow with preset: ' + USERNAME + ' and MBPWLogin01 are BOTH in approval group 1.');
       results.S2 = { id };
-      await vote(pA, USERNAME, id, 'reject', true, sc, '2.2', `Claude01 ticks REJECT on workflow ${id}.`, '2.3', 'Vote job completed for the reject.');
-      const s1 = await inspect(id, sc, '2.4', `Workflow Management after Claude01's reject: ${id} is still {status}.`, '2.5', 'Detail > Steps tab: Claude01 Rejected, MBPWLogin01 still Open.');
+      await vote(pA, USERNAME, id, 'reject', true, sc, '2.2', `${USERNAME} ticks REJECT on workflow ${id}.`, '2.3', 'Vote job completed for the reject.');
+      const s1 = await inspect(id, sc, '2.4', `Workflow Management after ${USERNAME}'s reject: ${id} is still {status}.`, '2.5', 'Detail > Steps tab: ' + USERNAME + ' Rejected, MBPWLogin01 still Open.');
       expect(s1).toBe('Open');
       await vote(pB, MB, id, 'approve', false, sc, '2.6', `MBPWLogin01 (same group) ticks APPROVE on workflow ${id}.`, '2.7', 'Vote job completed for the approve.');
       const s2 = await inspect(id, sc, '2.8', `Workflow Management after the second vote: ${id} is {status}, although one voter rejected.`, '2.9', 'Detail > Steps tab: one step Rejected, one Approved - header Approved.');
@@ -165,12 +165,12 @@ test('mixed votes: reject then approve, one parallel group, approve-before-rejec
     // ------------------------------------------------------------------ S3
     await test.step('S3 group 2 votes before group 1, then group 1 rejects', async () => {
       const sc = 'Scenario 3 - the later approval group votes first, then the earlier group rejects';
-      const id = await scenario('S3', 'S3', [{ user: me, group: 1 }, { user: mb, group: 2 }], '3.1', 'Create New Workflow with preset: step 1 = Claude01 (approval group 1), step 2 = MBPWLogin01 (approval group 2).');
+      const id = await scenario('S3', 'S3', [{ user: me, group: 1 }, { user: mb, group: 2 }], '3.1', 'Create New Workflow with preset: step 1 = ' + USERNAME + ' (approval group 1), step 2 = MBPWLogin01 (approval group 2).');
       results.S3 = { id };
       await vote(pB, MB, id, 'approve', false, sc, '3.2', `MBPWLogin01 (group 2) is offered workflow ${id} and ticks APPROVE although group 1 has not voted yet.`, '3.3', 'Vote job completed: the group 2 vote was accepted.');
       const s1 = await inspect(id, sc, '3.4', `Workflow Management: ${id} is still {status} (group 1 has not voted).`, '3.5', 'Detail > Steps tab: group 2 is already Approved, group 1 still Open.');
       expect(s1).toBe('Open');
-      await vote(pA, USERNAME, id, 'reject', true, sc, '3.6', `Claude01 (group 1) now ticks REJECT on workflow ${id}.`, '3.7', 'Vote job completed for the reject.');
+      await vote(pA, USERNAME, id, 'reject', true, sc, '3.6', `${USERNAME} (group 1) now ticks REJECT on workflow ${id}.`, '3.7', 'Vote job completed for the reject.');
       const s2 = await inspect(id, sc, '3.8', `Workflow Management: ${id} is {status}. The same two votes as scenario 1, cast in the other order, give the opposite result.`, '3.9', 'Detail > Steps tab: group 1 Rejected, group 2 Approved - header Rejected.');
       (results.S3 as Record<string, unknown>).final = s2;
       expect(s2).toBe('Rejected');

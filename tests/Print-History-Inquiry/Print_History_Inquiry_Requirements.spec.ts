@@ -9,7 +9,7 @@ import type { Frame, Page, BrowserContext } from '@playwright/test';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import { login, BASE_URL } from '../support/robar';
+import { login, BASE_URL, USERNAME } from '../support/robar';
 import * as du from '../support/dynamic-ui';
 
 test.use({ actionTimeout: 20_000 });
@@ -197,7 +197,7 @@ test('Print History Inquiry vs ValMaster: security entry, search criteria, resul
     expect(pop, 'a new window opens').toBeTruthy();
     const text = (await pop!.locator('body').innerText()).replace(/\s+/g, ' ');
     console.log(`SEE DETAIL ${text.slice(0, 700)}`);
-    for (const v of ['Print History Detail', FX.normal.printId, FX.normal.item, FX.normal.lot, FX.normal.order, 'UserID: Claude01', 'ItemNumber:']) expect.soft(text, `detail shows ${v}`).toContain(v);
+    for (const v of ['Print History Detail', FX.normal.printId, FX.normal.item, FX.normal.lot, FX.normal.order, `UserID: ${USERNAME}`, 'ItemNumber:']) expect.soft(text, `detail shows ${v}`).toContain(v);
     expect.soft(text, 'a reprint section is part of the detail page').toMatch(/Reprint/i);
     await pop!.close();
   });

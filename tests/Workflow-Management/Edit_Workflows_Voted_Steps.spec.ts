@@ -95,7 +95,7 @@ test('Edit Workflows with an already voted step: observe warning, per-workflow m
       const w1 = await stepsOf('W1');
       const w2 = await stepsOf('W2');
       console.log(`W1 steps after: ${JSON.stringify(w1)} | W2 steps after: ${JSON.stringify(w2)}`);
-      expect(w1[0]).toMatch(/^Claude01 1 QA Approved/);
+      expect(w1[0]).toMatch(new RegExp(`^${USERNAME} 1 QA Approved`));
       expect(w2[0]).toMatch(/^mbuser4 1 /);
     });
   } finally {

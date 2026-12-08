@@ -145,7 +145,7 @@ test('Workflow Management security: menu gating per process and the comment-requ
       await u.close();
     });
 
-    await test.step('S1 (+ WM_ViewAndVote): Claude01 sets up a preset whose step is the MB user, and two workflows', async () => {
+    await test.step(`S1 (+ WM_ViewAndVote): ${USERNAME} sets up a preset whose step is the MB user, and two workflows`, async () => {
       await setGroupSet([...BASE, 'WM_ViewAndVote']);
       const g = await wf.openWorkflowManagement(page);
       const pf = await wf.openPresetManagement(page, g);
