@@ -60,6 +60,8 @@ export interface CreateItemOptions {
   labelType?: string;
   template?: string;
   description?: string;
+  /** wanted item number; default TESTPW + a stamp */
+  itemNumber?: string;
 }
 
 export interface CreatedItem {
@@ -75,9 +77,8 @@ export interface CreatedItem {
 export async function createItem(
   page: Page,
   cmFrame: Frame,
-  { labelType = LABEL_TYPE, template = TEMPLATE, description = 'Playwright automated test item' }: CreateItemOptions = {}
+  { labelType = LABEL_TYPE, template = TEMPLATE, description = 'Playwright automated test item', itemNumber = 'TESTPW' + Date.now().toString().slice(-6) }: CreateItemOptions = {}
 ): Promise<CreatedItem> {
-  const itemNumber = 'TESTPW' + Date.now().toString().slice(-6);
 
   await cmFrame.click('#btnCreateNew');
   await cmFrame.waitForSelector('#txtItemNumber', { state: 'visible' });
