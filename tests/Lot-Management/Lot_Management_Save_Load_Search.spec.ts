@@ -101,7 +101,7 @@ test('Lot Management: Save Search (new / overwrite / duplicate / required) and L
     g = await du.reopenDynamicUi(page, 'Lot Management');
     // OBSERVED: Load only restores the criteria row (LotNum / Contains / MBMDPL); the grid stays empty until Retrieve Data is clicked
     expect(await du.rows(g)).toHaveLength(0);
-    expect(await g.locator('input').evaluateAll((e) => e.some((x) => (x as HTMLInputElement).value === MBMDPL))).toBe(true);
+    expect(await g.locator('input').evaluateAll((e, v) => e.some((x) => (x as HTMLInputElement).value === v), MBMDPL)).toBe(true);
     await g.locator('button:has-text("Retrieve Data"), input[value="Retrieve Data"]').first().click();
     await g.locator('tr.jqgrow').first().waitFor({ timeout: 40_000 });
     const rows = await du.rows(g);

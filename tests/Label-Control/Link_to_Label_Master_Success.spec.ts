@@ -247,10 +247,10 @@ test('Link to Label Master: exact match, latest fallback, already-linked and upd
   });
 
   await test.step('E. View Label Master offers the View Master link for the linked item to a user without ViewUnapprovedLabelMasters', async () => {
-    // the master is only offered as "View Master" once its Label Control Number is released: release the version-0 record (Manage Production Availability, Allow Print)
+    // the master is only offered as "View Master" once its Label Control Number is released: release BOTH records, version 0 and version 1 (Manage Production Availability, Allow Print). Since 2026-12-09 a user without ViewUnapprovedLabelMasters sees "LCN not released" while the newest LCN of the item is unreleased (LMV.190313.F.1.1)
     {
       const frame = await openLabelControlAndQuery(page, itemNumber);
-      await selectRowsAndOpenAction(page, frame, [lcnV0()], '#actManageProduct');
+      await selectRowsAndOpenAction(page, frame, [lcnV0(), lcnV1()], '#actManageProduct');
       const rel = await findFrame(page, 'ManageProduction/JobSubmission');
       await rel.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
       await page.waitForTimeout(1000);
