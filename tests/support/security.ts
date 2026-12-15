@@ -131,6 +131,25 @@ export async function setGroupProcesses(page: Page, group: string, processes: st
   const current = await readProcesses(f);
   const already = Object.keys(current).filter((k) => current[k]).sort();
   if (JSON.stringify(already) === JSON.stringify([...processes].sort())) return f;
+  // a small change is made one process at a time: the Select All round trip sometimes leaves the group holding EVERY process (seen 2026-12-14, Attachments_Security)
+  const toRemove = already.filter((p) => !processes.includes(p));
+  if (toRemove.length > 0 && toRemove.length <= 20) {
+    for (const p of toRemove) {
+      const r = await toggleProcess(page, f, group, p, false);
+      if (!r.Success) throw new Error(`could not remove ${p} from ${group}: ${JSON.stringify(r)}`);
+    }
+    for (const p of processes.filter((x) => !already.includes(x))) {
+      const r = await toggleProcess(page, f, group, p, true);
+      if (!r.Success) throw new Error(`could not authorize ${p} for ${group}: ${JSON.stringify(r)}`);
+    }
+    f = await reopenSecurity(page);
+    await setView(f, 'GROUP');
+    await selectRow(page, f, groupRow(f, group));
+    const done = await readProcesses(f);
+    const nowSmall = Object.keys(done).filter((k) => done[k]).sort();
+    if (JSON.stringify(nowSmall) !== JSON.stringify([...processes].sort())) throw new Error(`${group} holds ${nowSmall.join(',')} instead of ${processes.join(',')}`);
+    return f;
+  }
   if (already.length > 0) {
     const selectAll = f.locator('#cbSelectAll');
     if (!(await selectAll.isChecked())) {
